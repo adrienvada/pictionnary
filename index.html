@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pictionary des fêtes</title>
+<meta name="description" content="Jeu de Pictionary familial en trois langues (français, anglais, arabe) avec plateau 3D, dé animé, équipes, chrono et cartes de mots dans cinq catégories. Un écran principal affiche le plateau, les joueurs dessinent sur papier et peuvent rejoindre la partie depuis leur téléphone en scannant un QR code. Ressemble à un jeu de société de dessin et de devinettes, version soirée de Noël.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a0a10;--pan:rgba(34,9,14,.9);--ink:#fff6ea;--mut:#e6cbbd;--line:rgba(255,246,234,.16);--acc:#ffc531;--red:#ef233c;--O:#ffc531;--N:#2fbf71;--A:#ff6b35;--P:#3a86ff;--D:#a26bf5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Baloo 2","Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+[dir=rtl] body,.ar{font-family:"Baloo Bhaijaan 2","Baloo 2",system-ui,sans-serif}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:rgba(255,246,234,.1);font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.big{background:var(--acc);color:#2a0a10;font-size:20px;min-height:56px;width:100%}
+button.ok{background:var(--N);color:#06240f}button.no{background:var(--red);color:#fff}
+input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;font-size:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Plateau de jeu en 3D"></canvas>
+
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#top{position:fixed;top:0;inset-inline:0;z-index:3;display:flex;gap:8px;align-items:center;padding:10px 16px;background:linear-gradient(var(--bg),rgba(42,10,16,0))}
+#top h1{font-size:22px;flex:1}
+#top h1 b{color:var(--acc)}
+@media(max-width:520px){#tTitle{display:none}#top h1{font-size:20px;white-space:nowrap}#top{padding:10px 12px;gap:6px}#top button{padding:6px 10px}}
+@media(max-width:430px){#codeChip{display:none}}
+#codeChip{font-weight:800;letter-spacing:.06em;background:rgba(255,246,234,.1);border-radius:999px;padding:6px 12px}
+#langSel{min-height:40px;padding:4px 8px}
+</style>
+<header id="top">
+  <h1><b>Pictionary</b> <span id="tTitle">des fêtes</span></h1>
+  <span id="codeChip" class="hide"></span>
+  <button id="bInvite" class="hide" data-a="qr">QR</button>
+  <button id="bWords" class="hide" data-a="words">Mots</button>
+  <select id="langSel" aria-label="Langue / Language / اللغة">
+    <option value="fr">FR</option><option value="en">EN</option><option value="ar">ع</option>
+  </select>
+</header>
+
+<style>
+#home{position:relative;z-index:2;min-height:100dvh;display:grid;place-items:end center;padding:80px 16px 32px;background:linear-gradient(rgba(42,10,16,0) 30%,rgba(42,10,16,.92) 70%)}
+#home .card{width:min(560px,100%);text-align:center}
+#home h2{font-size:clamp(34px,8vw,52px)}
+#home p{color:var(--mut);margin:8px 0 20px;font-size:17px}
+#home .row{display:flex;gap:8px;margin-top:10px}
+#home .row input{flex:1;text-transform:lowercase;text-align:center;letter-spacing:.2em;font-weight:800}
+.cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+.cat{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-weight:700;font-size:14px;color:#1d0509}
+</style>
+<section id="home">
+  <div class="card">
+    <h2 id="hTitle">Pictionary des fêtes</h2>
+    <p id="hSub">Plateau, dé, mots et chrono : vous dessinez sur papier.</p>
+    <button class="big" data-a="host" id="hHost">Ouvrir le plateau</button>
+    <button class="hide" data-a="resume" id="hResume" style="width:100%;margin-top:10px">Reprendre la partie</button>
+    <div class="row">
+      <input id="joinCode" maxlength="4" placeholder="code" aria-label="Code de la partie" autocomplete="off">
+      <button data-a="join" id="hJoin">Rejoindre</button>
+    </div>
+    <div class="cats" id="hCats"></div>
+  </div>
+</section>
+
+<style>
+#panel{position:fixed;z-index:2;top:64px;inset-inline-end:16px;bottom:16px;width:min(390px,calc(100% - 32px));overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(6px)}
+#panel h3{font-size:24px}
+.teams{display:grid;gap:6px}
+.team{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,246,234,.06)}
+.team.on{background:rgba(255,197,49,.16);outline:2px solid var(--acc)}
+.dot{width:14px;height:14px;border-radius:50%}
+.team small{color:var(--mut)}
+.team .sc{font-weight:800;font-size:18px;text-align:end;line-height:1.1}
+.badge{display:inline-block;padding:4px 14px;border-radius:999px;color:#1d0509;font-weight:800;font-size:18px}
+.allp{background:#fff;color:var(--red);border-radius:14px;padding:8px 12px;font-weight:800;text-align:center}
+.allp small{display:block;color:#5a1420;font-weight:600;font-size:13px;line-height:1.3}
+.word{border-radius:18px;background:#fff6ea;color:#2a0a10;padding:14px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
+.word .w1{font-size:30px;font-weight:800;line-height:1.1}
+.word .w2{font-size:18px;color:#6b3440}
+.word .ar{direction:rtl}
+.word.veil{background:repeating-linear-gradient(45deg,#3a1018 0 12px,#45141d 12px 24px);color:var(--ink);font-weight:700;min-height:110px;display:grid;place-items:center;cursor:pointer}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.msg{color:var(--mut);font-size:15px}
+.die{font-size:64px;font-weight:800;text-align:center;line-height:1;color:var(--acc)}
+.ring{display:grid;place-items:center;position:relative;margin:0 auto;width:150px;height:150px}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font-size:52px;line-height:1}
+.ring.low b{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.lob label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:var(--acc);color:#2a0a10}
+.tin{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:center;margin-top:6px}
+.plist{font-size:14px;color:var(--mut)}
+.plist span{display:inline-block;background:rgba(255,246,234,.08);border-radius:999px;padding:2px 10px;margin:2px;color:var(--ink)}
+#track{display:none}
+@media(max-width:760px){
+  body.host #cv{height:42dvh}
+  #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;width:auto;margin:calc(42dvh + 4px) 12px 16px;overflow:visible}
+}
+body.no3d #cv{display:none}
+body.no3d #track{display:grid}
+body.no3d #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;width:min(560px,calc(100% - 24px));margin:12px auto 16px;overflow:visible}
+</style>
+<section id="hostUi" class="hide">
+  <div id="track" style="margin:72px 12px 0"></div>
+  <aside id="panel" aria-live="polite"></aside>
+</section>
+
+<style>
+#phone{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:72px 16px 24px;display:flex;flex-direction:column;gap:14px}
+body.phone #cv{display:none}
+#phone .who{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
+#phone .bigword{font-size:clamp(36px,11vw,56px)}
+.mini{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr}
+.mini i{aspect-ratio:1;border-radius:4px;position:relative;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;color:#1d0509}
+.mini i b{position:absolute;width:42%;height:42%;border-radius:50%;border:2px solid #fff}
+</style>
+<section id="phone" class="hide"></section>
+
+<style>
+.modal{position:fixed;inset:0;z-index:10;background:rgba(20,4,8,.8);display:grid;place-items:center;padding:16px}
+.modal .box{background:#3a0f17;border:1px solid var(--line);border-radius:22px;padding:18px;width:min(680px,100%);max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.qr{background:#fff;border-radius:16px;padding:12px;width:min(300px,80vw);margin:0 auto}
+.qr svg{display:block;width:100%;height:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button.on{outline:3px solid var(--acc)}
+#edTxt{width:100%;min-height:46dvh;font-size:15px;line-height:1.6}
+</style>
+<div id="qrBox" class="modal hide"><div class="box" style="width:min(420px,100%);text-align:center">
+  <h3 id="qTitle">Scannez pour rejoindre</h3>
+  <div class="qr" id="qrImg"></div>
+  <div id="qCode" style="font-size:28px;font-weight:800;letter-spacing:.2em"></div>
+  <p class="msg" id="qNote"></p>
+  <button data-a="closeqr" id="qClose">Fermer</button>
+</div></div>
+<div id="edBox" class="modal hide"><div class="box">
+  <h3 id="eTitle">Modifier les mots</h3>
+  <div class="tabs" id="edTabs"></div>
+  <p class="msg" id="eHint"></p>
+  <textarea id="edTxt" spellcheck="false" aria-label="Liste de mots"></textarea>
+  <div class="btns">
+    <button class="ok" data-a="edsave" id="eSave">Enregistrer</button>
+    <button data-a="edcopy" id="eCopy">Copier</button>
+    <button data-a="edexport" id="eExport">Exporter</button>
+    <button data-a="edreset" id="eReset">Mots d'origine</button>
+    <button data-a="edclose" id="eClose">Fermer</button>
+  </div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script>
+/* Liste de mots intégrée (repli si words.json ne se charge pas) : français | anglais | arabe, une ligne par mot.
+   La liste de référence est words.json ; les modifications faites dans le jeu restent sur l'appareil. */
+const WORDS={
+O:`chaise|chair|كرسي
+table|table|طاولة
+lampe|lamp|مصباح
+ampoule|light bulb|لمبة
+parapluie|umbrella|مظلة
+lunettes|glasses|نظارة
+clé|key|مفتاح
+téléphone|phone|هاتف
+ciseaux|scissors|مقص
+marteau|hammer|مطرقة
+bougie|candle|شمعة
+horloge|clock|ساعة حائط
+montre|watch|ساعة يد
+bouteille|bottle|زجاجة
+tasse|cup|فنجان
+cuillère|spoon|ملعقة
+fourchette|fork|شوكة
+couteau|knife|سكين
+assiette|plate|صحن
+casserole|saucepan|قدر
+brosse à dents|toothbrush|فرشاة أسنان
+peigne|comb|مشط
+miroir|mirror|مرآة
+lit|bed|سرير
+oreiller|pillow|وسادة
+canapé|sofa|أريكة
+fenêtre|window|نافذة
+porte|door|باب
+échelle|ladder|سلّم
+ballon|ball|كرة
+cerf-volant|kite|طائرة ورقية
+vélo|bicycle|دراجة
+voiture|car|سيارة
+avion|airplane|طائرة
+bateau|boat|قارب
+train|train|قطار
+fusée|rocket|صاروخ
+hélicoptère|helicopter|مروحية
+livre|book|كتاب
+crayon|pencil|قلم رصاص
+enveloppe|envelope|ظرف
+appareil photo|camera|كاميرا
+télévision|television|تلفاز
+ordinateur|computer|حاسوب
+casque audio|headphones|سماعات رأس
+guitare|guitar|غيتار
+piano|piano|بيانو
+tambour|drum|طبل
+trompette|trumpet|بوق
+cadeau|present|هدية
+sapin de Noël|Christmas tree|شجرة عيد الميلاد
+couronne|crown|تاج
+bague|ring|خاتم
+collier|necklace|قلادة
+chapeau|hat|قبعة
+chaussure|shoe|حذاء
+chaussette|sock|جورب
+gant|glove|قفاز
+écharpe|scarf|وشاح
+pantalon|trousers|بنطال
+robe|dress|فستان
+cravate|tie|ربطة عنق
+sac à dos|backpack|حقيبة ظهر
+valise|suitcase|حقيبة سفر
+portefeuille|wallet|محفظة
+pile|battery|بطارية
+aimant|magnet|مغناطيس
+boussole|compass|بوصلة
+loupe|magnifying glass|عدسة مكبرة
+balance|scales|ميزان
+seau|bucket|دلو
+balai|broom|مكنسة
+aspirateur|vacuum cleaner|مكنسة كهربائية
+réfrigérateur|fridge|ثلاجة
+four|oven|فرن
+grille-pain|toaster|محمصة خبز
+ventilateur|fan|مروحة
+tente|tent|خيمة
+drapeau|flag|علم
+ancre|anchor|مرساة
+cadenas|padlock|قفل
+pelle|shovel|مجرفة
+arrosoir|watering can|إبريق سقي
+brouette|wheelbarrow|عربة يد
+dé|dice|نرد
+puzzle|jigsaw puzzle|أحجية
+poupée|doll|دمية
+robot|robot|روبوت
+trophée|trophy|كأس البطولة
+médaille|medal|ميدالية
+sablier|hourglass|ساعة رملية
+télescope|telescope|تلسكوب
+microscope|microscope|مجهر
+gâteau|cake|كعكة
+pizza|pizza|بيتزا
+glace|ice cream|مثلجات
+sandwich|sandwich|شطيرة
+œuf|egg|بيضة
+pain|bread|خبز
+fromage|cheese|جبن`,
+N:`soleil|sun|شمس
+lune|moon|قمر
+étoile|star|نجمة
+nuage|cloud|غيمة
+pluie|rain|مطر
+neige|snow|ثلج
+arc-en-ciel|rainbow|قوس قزح
+éclair|lightning|برق
+volcan|volcano|بركان
+montagne|mountain|جبل
+île|island|جزيرة
+désert|desert|صحراء
+forêt|forest|غابة
+rivière|river|نهر
+cascade|waterfall|شلال
+plage|beach|شاطئ
+vague|wave|موجة
+grotte|cave|كهف
+lac|lake|بحيرة
+océan|ocean|محيط
+iceberg|iceberg|جبل جليدي
+tornade|tornado|إعصار
+étoile filante|shooting star|شهاب
+planète|planet|كوكب
+la Terre|the Earth|الأرض
+arbre|tree|شجرة
+fleur|flower|زهرة
+rose|rose|وردة
+tournesol|sunflower|عباد الشمس
+cactus|cactus|صبار
+champignon|mushroom|فطر
+feuille|leaf|ورقة شجر
+herbe|grass|عشب
+graine|seed|بذرة
+palmier|palm tree|نخلة
+pomme|apple|تفاحة
+banane|banana|موزة
+fraise|strawberry|فراولة
+cerise|cherry|كرز
+ananas|pineapple|أناناس
+carotte|carrot|جزرة
+citron|lemon|ليمونة
+raisin|grapes|عنب
+pastèque|watermelon|بطيخ
+citrouille|pumpkin|يقطين
+noix de coco|coconut|جوز الهند
+chat|cat|قطة
+chien|dog|كلب
+cheval|horse|حصان
+vache|cow|بقرة
+mouton|sheep|خروف
+chèvre|goat|عنزة
+poule|hen|دجاجة
+canard|duck|بطة
+lapin|rabbit|أرنب
+souris|mouse|فأر
+lion|lion|أسد
+tigre|tiger|نمر
+éléphant|elephant|فيل
+girafe|giraffe|زرافة
+zèbre|zebra|حمار وحشي
+singe|monkey|قرد
+ours|bear|دب
+loup|wolf|ذئب
+renard|fox|ثعلب
+chameau|camel|جمل
+kangourou|kangaroo|كنغر
+crocodile|crocodile|تمساح
+serpent|snake|ثعبان
+tortue|turtle|سلحفاة
+grenouille|frog|ضفدع
+poisson|fish|سمكة
+requin|shark|قرش
+baleine|whale|حوت
+dauphin|dolphin|دلفين
+pieuvre|octopus|أخطبوط
+crabe|crab|سلطعون
+escargot|snail|حلزون
+papillon|butterfly|فراشة
+abeille|bee|نحلة
+araignée|spider|عنكبوت
+fourmi|ant|نملة
+coccinelle|ladybird|دعسوقة
+oiseau|bird|طائر
+hibou|owl|بومة
+aigle|eagle|نسر
+perroquet|parrot|ببغاء
+pingouin|penguin|بطريق
+paon|peacock|طاووس
+chauve-souris|bat|خفاش
+dinosaure|dinosaur|ديناصور
+coquillage|seashell|صدفة
+plume|feather|ريشة
+nid|nest|عش
+os|bone|عظمة
+toile d'araignée|spider web|شبكة عنكبوت
+bonhomme de neige|snowman|رجل الثلج
+flocon de neige|snowflake|ندفة ثلج
+igloo|igloo|كوخ ثلجي
+pyramide|pyramid|هرم`,
+A:`nager|swim|سباحة
+courir|run|ركض
+sauter|jump|قفز
+danser|dance|رقص
+chanter|sing|غناء
+dormir|sleep|نوم
+manger|eat|أكل
+boire|drink|شرب
+pleurer|cry|بكاء
+rire|laugh|ضحك
+lire|read|قراءة
+écrire|write|كتابة
+cuisiner|cook|طبخ
+conduire|drive|قيادة السيارة
+voler (comme un oiseau)|fly|طيران
+tomber|fall|سقوط
+pousser|push|دفع
+tirer|pull|سحب
+lancer|throw|رمي
+attraper|catch|إمساك
+frapper à la porte|knock|طرق الباب
+applaudir|clap|تصفيق
+saluer de la main|wave|تلويح باليد
+faire un câlin|hug|عناق
+se brosser les dents|brush your teeth|تنظيف الأسنان
+se doucher|take a shower|استحمام
+se laver les mains|wash your hands|غسل اليدين
+s'habiller|get dressed|ارتداء الملابس
+se réveiller|wake up|استيقاظ
+bâiller|yawn|تثاؤب
+éternuer|sneeze|عطس
+siffler|whistle|صفير
+crier|shout|صراخ
+chuchoter|whisper|همس
+écouter|listen|استماع
+sentir une odeur|smell|شمّ
+goûter|taste|تذوّق
+penser|think|تفكير
+rêver|dream|حلم
+grimper|climb|تسلّق
+ramper|crawl|زحف
+glisser|slip|انزلاق
+patiner|ice-skate|تزلج على الجليد
+skier|ski|تزلج على الثلج
+pêcher|go fishing|صيد السمك
+planter|plant|زراعة
+arroser|water the plants|سقي النباتات
+couper|cut|قصّ
+coudre|sew|خياطة
+tricoter|knit|حياكة
+construire|build|بناء
+casser|break|كسر
+réparer|repair|إصلاح
+ouvrir|open|فتح
+fermer|close|إغلاق
+se cacher|hide|اختباء
+chercher|search|بحث
+gagner|win|فوز
+perdre|lose|خسارة
+acheter|buy|شراء
+vendre|sell|بيع
+téléphoner|make a phone call|اتصال هاتفي
+envoyer un message|send a text|إرسال رسالة
+prendre une photo|take a photo|التقاط صورة
+faire du vélo|ride a bike|ركوب الدراجة
+monter à cheval|ride a horse|ركوب الخيل
+plonger|dive|غوص
+surfer|surf|ركوب الأمواج
+boxer|box|ملاكمة
+marcher|walk|مشي
+s'asseoir|sit down|جلوس
+se lever|stand up|وقوف
+porter|carry|حمل
+soulever|lift|رفع
+creuser|dig|حفر
+balayer|sweep|كنس
+repasser|iron|كيّ الملابس
+faire la vaisselle|wash the dishes|غسل الصحون
+nourrir|feed|إطعام
+souffler les bougies|blow out the candles|إطفاء الشموع
+emballer un cadeau|wrap a present|تغليف هدية
+décorer le sapin|decorate the tree|تزيين الشجرة
+voyager|travel|سفر
+camper|camp|تخييم
+mesurer|measure|قياس
+compter|count|عدّ
+peser|weigh|وزن
+gonfler un ballon|blow up a balloon|نفخ بالون
+éclater|pop|فرقعة
+fondre|melt|ذوبان
+geler|freeze|تجمّد
+bouillir|boil|غليان
+verser|pour|سكب
+mélanger|mix|خلط
+jouer aux cartes|play cards|لعب الورق
+se maquiller|put on make-up|التبرّج
+se raser|shave|حلاقة الذقن
+tirer à l'arc|shoot an arrow|رمي السهم
+faire la sieste|take a nap|قيلولة
+tondre la pelouse|mow the lawn|قصّ العشب`,
+P:`médecin|doctor|طبيب
+infirmière|nurse|ممرضة
+pompier|firefighter|رجل إطفاء
+policier|police officer|شرطي
+cuisinier|chef|طاهٍ
+boulanger|baker|خبّاز
+professeur|teacher|معلّم
+élève|pupil|تلميذ
+pilote|pilot|طيّار
+astronaute|astronaut|رائد فضاء
+marin|sailor|بحّار
+pirate|pirate|قرصان
+soldat|soldier|جندي
+facteur|postman|ساعي البريد
+jardinier|gardener|بستاني
+agriculteur|farmer|مزارع
+pêcheur|fisherman|صيّاد سمك
+peintre|painter|رسّام
+musicien|musician|موسيقي
+chanteur|singer|مغنٍّ
+danseuse|dancer|راقصة
+acteur|actor|ممثل
+photographe|photographer|مصوّر
+juge|judge|قاضٍ
+roi|king|ملك
+reine|queen|ملكة
+prince|prince|أمير
+princesse|princess|أميرة
+chevalier|knight|فارس
+magicien|magician|ساحر
+clown|clown|مهرّج
+sorcière|witch|ساحرة
+fantôme|ghost|شبح
+super-héros|superhero|بطل خارق
+Père Noël|Santa Claus|بابا نويل
+bébé|baby|رضيع
+enfant|child|طفل
+grand-père|grandfather|جدّ
+grand-mère|grandmother|جدّة
+mariée|bride|عروس
+marié|groom|عريس
+jumeaux|twins|توأم
+famille|family|عائلة
+ami|friend|صديق
+voisin|neighbour|جار
+touriste|tourist|سائح
+détective|detective|محقّق
+espion|spy|جاسوس
+scientifique|scientist|عالِم
+inventeur|inventor|مخترع
+architecte|architect|مهندس معماري
+mécanicien|mechanic|ميكانيكي
+plombier|plumber|سبّاك
+électricien|electrician|كهربائي
+coiffeur|hairdresser|حلّاق
+dentiste|dentist|طبيب أسنان
+vétérinaire|vet|طبيب بيطري
+serveur|waiter|نادل
+chauffeur de taxi|taxi driver|سائق أجرة
+footballeur|footballer|لاعب كرة قدم
+boxeur|boxer|ملاكم
+arbitre|referee|حَكَم
+cow-boy|cowboy|راعي بقر
+berger|shepherd|راعي غنم
+explorateur|explorer|مستكشف
+alpiniste|mountaineer|متسلّق جبال
+plongeur|diver|غوّاص
+chef d'orchestre|conductor|قائد أوركسترا
+bibliothécaire|librarian|أمين مكتبة
+sirène|mermaid|حورية البحر
+géant|giant|عملاق
+ange|angel|ملاك
+extraterrestre|alien|كائن فضائي
+momie|mummy|مومياء
+ninja|ninja|نينجا
+viking|Viking|فايكنغ
+homme des cavernes|caveman|رجل الكهف
+bonhomme en pain d'épice|gingerbread man|رجل خبز الزنجبيل
+main|hand|يد
+pied|foot|قدم
+œil|eye|عين
+nez|nose|أنف
+oreille|ear|أذن
+bouche|mouth|فم
+dent|tooth|سن
+cœur|heart|قلب
+cerveau|brain|دماغ
+cheveux|hair|شَعر
+moustache|moustache|شارب
+barbe|beard|لحية
+squelette|skeleton|هيكل عظمي
+genou|knee|ركبة
+doigt|finger|إصبع
+langue (bouche)|tongue|لسان
+empreinte digitale|fingerprint|بصمة إصبع
+sourire|smile|ابتسامة
+clin d'œil|wink|غمزة
+pouce levé|thumbs up|إبهام مرفوع
+muscle|muscle|عضلة
+maître-nageur|lifeguard|منقذ سباحة`,
+D:`amour|love|حب
+amitié|friendship|صداقة
+liberté|freedom|حرية
+paix|peace|سلام
+le temps qui passe|time|الوقت
+mémoire|memory|ذاكرة
+idée|idea|فكرة
+silence|silence|صمت
+bruit|noise|ضجيج
+vitesse|speed|سرعة
+gravité|gravity|جاذبية
+électricité|electricity|كهرباء
+internet|internet|الإنترنت
+musique|music|موسيقى
+chance|luck|حظ
+justice|justice|عدالة
+colère|anger|غضب
+peur|fear|خوف
+joie|joy|فرح
+tristesse|sadness|حزن
+jalousie|jealousy|غيرة
+surprise|surprise|مفاجأة
+gêne|embarrassment|إحراج
+fatigue|tiredness|تعب
+faim|hunger|جوع
+soif|thirst|عطش
+froid|cold|برد
+chaleur|heat|حرارة
+anniversaire|birthday|عيد ميلاد
+mariage|wedding|زفاف
+vacances|holidays|إجازة
+week-end|weekend|عطلة نهاية الأسبوع
+nouvel an|New Year|رأس السنة
+réveillon de Noël|Christmas Eve|ليلة عيد الميلاد
+avenir|future|المستقبل
+passé|past|الماضي
+histoire|story|قصة
+secret|secret|سر
+mensonge|lie|كذبة
+promesse|promise|وعد
+question|question|سؤال
+réponse|answer|جواب
+problème|problem|مشكلة
+erreur|mistake|خطأ
+victoire|victory|انتصار
+équipe|team|فريق
+voyage dans le temps|time travel|السفر عبر الزمن
+réalité virtuelle|virtual reality|الواقع الافتراضي
+intelligence artificielle|artificial intelligence|الذكاء الاصطناعي
+réchauffement climatique|global warming|الاحتباس الحراري
+recyclage|recycling|إعادة التدوير
+argent|money|مال
+travail|work|عمل
+santé|health|صحة
+sport|sport|رياضة
+mathématiques|mathematics|الرياضيات
+poésie|poetry|شِعر
+art|art|فن
+science|science|علم
+croissance|growth|نمو
+vieillesse|old age|الشيخوخة
+naissance|birth|ولادة
+écho|echo|صدى
+ombre|shadow|ظل
+reflet|reflection|انعكاس
+équilibre|balance|توازن
+embouteillage|traffic jam|ازدحام مروري
+coup de foudre|love at first sight|حب من أول نظرة
+cauchemar|nightmare|كابوس
+mal de tête|headache|صداع
+mal de mer|seasickness|دوار البحر
+fête|party|حفلة
+pique-nique|picnic|نزهة
+feu d'artifice|fireworks|ألعاب نارية
+coucher de soleil|sunset|غروب الشمس
+lever de soleil|sunrise|شروق الشمس
+éclipse|eclipse|كسوف
+tremblement de terre|earthquake|زلزال
+mirage|mirage|سراب
+labyrinthe|maze|متاهة
+alphabet|alphabet|الأبجدية
+langue (langage)|language|لغة
+traduction|translation|ترجمة
+Wi-Fi|Wi-Fi|واي فاي
+mot de passe|password|كلمة السر
+selfie|selfie|صورة سيلفي
+gratte-ciel|skyscraper|ناطحة سحاب
+hospitalité|hospitality|كرم الضيافة
+patience|patience|صبر
+courage|courage|شجاعة
+paresse|laziness|كسل
+curiosité|curiosity|فضول
+nostalgie|nostalgia|حنين
+rumeur|rumour|إشاعة
+invisible|invisible|خفي
+infini|infinity|اللانهاية
+démarrage en côte|hill start|الانطلاق على منحدر
+pleine lune|full moon|بدر
+énergie|energy|طاقة
+bonheur|happiness|سعادة`
+};
+</script>
+
+<script>
+{
+/* Adresse publique du jeu (QR code = APP_URL + "#r-" + code).
+   En test local (http://localhost…), on prend l'adresse de la page pour que le QR reste utilisable. */
+const SITE_URL="https://adrienvada.fr/pictionnary/";
+const APP_URL=/^https?:$/.test(location.protocol)&&!/(^|\.)adrienvada\.(fr|github\.io)$/.test(location.hostname)?location.origin+location.pathname:SITE_URL;
+const PEER_PREFIX="adrienvada-pict-";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ORDER=["O","N","A","P","D"];
+const CC={O:"#ffc531",N:"#2fbf71",A:"#ff6b35",P:"#3a86ff",D:"#a26bf5"};
+const TEAMC=["#ef233c","#3a86ff","#2fbf71","#ffc531"];
+const LAST=43;
+
+const T={
+fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Ouvrir le plateau",join:"Rejoindre",code:"Code",
+teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
+noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
+turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
+drawer:"Dessine",hold:"Dessinateur : maintenez ici pour voir le mot",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
+won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
+editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
+youDraw:"C'est toi qui dessines !",guess:"Devine ce que dessine ton équipe !",watch:"Regarde le plateau",foundMsg:"trouve le mot",missMsg:"n'a pas trouvé. Équipe suivante.",
+gainPts:"pt",invite:"QR",change:"Changer",phoneHint:"Le plateau est sur l'écran principal : ton téléphone sert de manette.",noPhone:"Cette page ne peut pas se connecter à la partie ici. Jouez sur l'écran principal.",
+saved:"Enregistré",teamWord:"Équipe",found2:"a trouvé",ctl:"Manette",
+connecting:"Connexion au serveur des téléphones…",netRetry:"Serveur des téléphones injoignable, nouvelle tentative… La partie continue sur cet écran.",newCode:"Ce code était déjà pris : nouveau code, faites rescanner le QR code.",
+lost:"Connexion perdue, reconnexion…",notFound:"Partie introuvable pour l'instant (vérifie le code). Nouvelle tentative…",export:"Exporter (words.json)",resume:"Reprendre la partie",
+cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},tn:["Rouges","Bleus","Verts","Jaunes"]},
+en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Open the board",join:"Join",code:"Code",
+teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
+noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
+turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
+drawer:"Drawing",hold:"Drawer: press and hold to see the word",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
+won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
+editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
+youDraw:"You're drawing!",guess:"Guess what your team is drawing!",watch:"Watch the board",foundMsg:"got the word",missMsg:"missed. Next team.",
+gainPts:"pt",invite:"QR",change:"Change",phoneHint:"The board is on the main screen: your phone is the controller.",noPhone:"This page can't connect to the game here. Play on the main screen.",
+saved:"Saved",teamWord:"Team",found2:"got it",ctl:"Controller",
+connecting:"Connecting to the phone server…",netRetry:"Phone server unreachable, retrying… The game goes on on this screen.",newCode:"This code was already taken: new code, please rescan the QR code.",
+lost:"Connection lost, reconnecting…",notFound:"Game not found yet (check the code). Retrying…",export:"Export (words.json)",resume:"Resume game",
+cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},tn:["Reds","Blues","Greens","Yellows"]},
+ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"افتح اللوحة",join:"انضمام",code:"الرمز",
+teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
+noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
+turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
+drawer:"يرسم",hold:"الرسّام: اضغط مطولاً هنا لرؤية الكلمة",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
+won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
+editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
+youDraw:"أنت من يرسم!",guess:"خمّن ما يرسمه فريقك!",watch:"انظر إلى اللوحة",foundMsg:"وجد الكلمة",missMsg:"لم يجدها. الفريق التالي.",
+gainPts:"نقطة",invite:"QR",change:"تغيير",phoneHint:"اللوحة على الشاشة الرئيسية، وهاتفك هو جهاز التحكم.",noPhone:"لا يمكن لهذه الصفحة الاتصال باللعبة هنا. العبوا على الشاشة الرئيسية.",
+saved:"تم الحفظ",teamWord:"فريق",found2:"وجد",ctl:"التحكم",
+connecting:"جارٍ الاتصال بخادم الهواتف…",netRetry:"تعذّر الوصول إلى خادم الهواتف، محاولة جديدة… تستمر اللعبة على هذه الشاشة.",newCode:"هذا الرمز مستخدم: رمز جديد، أعيدوا مسح رمز QR.",
+lost:"انقطع الاتصال، جارٍ إعادة الاتصال…",notFound:"لم يتم العثور على اللعبة بعد (تحقق من الرمز). محاولة جديدة…",export:"تصدير (words.json)",resume:"استئناف اللعبة",
+cat:{O:"أشياء",N:"طبيعة",A:"أفعال",P:"أشخاص",D:"صعب"},tn:["الأحمر","الأزرق","الأخضر","الأصفر"]}
+};
+let L=lsGet("pict-lang","fr"); if(!T[L])L="fr";
+const t=k=>T[L][k]??T.fr[k];
+
+/* ---------- mots ---------- */
+const parseW=s=>String(s||"").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]).map(a=>a.slice(0,3));
+const cleanW=a=>Array.isArray(a)?a.filter(w=>Array.isArray(w)&&w.length>=3&&w.slice(0,3).every(x=>typeof x==="string"&&x.trim())).map(w=>w.slice(0,3).map(x=>x.trim())):[];
+let DEF={};ORDER.forEach(k=>DEF[k]=parseW(WORDS[k]));   // liste intégrée ; remplacée par words.json dès qu'il est chargé
+const EDITS=lsGet("pict-words-v2",{})||{};              // catégories modifiées sur cet appareil (localStorage)
+const DB={},decks={};
+function buildDB(){ORDER.forEach(k=>{const e=cleanW(EDITS[k]);DB[k]=e.length?e:DEF[k].map(w=>w.slice());decks[k]=null})}
+buildDB();
+async function loadWords(){
+  try{
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch("words.json",{cache:"no-cache",signal:ctl.signal});clearTimeout(to);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json(),d={};
+    ORDER.forEach(k=>{d[k]=cleanW(j[k]);if(!d[k].length)throw new Error("catégorie vide : "+k)});
+    DEF=d;buildDB();renderCats();if(!$("#edBox").classList.contains("hide"))edTabs();
+  }catch(e){console.warn("words.json indisponible, liste intégrée utilisée :",e.message||e)}
+}
+function exportWords(){
+  const body="{\n"+ORDER.map(k=>"  "+JSON.stringify(k)+": [\n"+DB[k].map(w=>"    "+JSON.stringify(w)).join(",\n")+"\n  ]").join(",\n")+"\n}\n";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"application/json"}));a.download="words.json";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawWord(c){if(!decks[c]||!decks[c].length)decks[c]=shuffle(DB[c].map((_,i)=>i));return DB[c][decks[c].pop()]||DB[c][0]}
+
+/* ---------- plateau ---------- */
+const TILES=[...Array(LAST+1)].map((_,i)=>i===0?{s:1}:i===LAST?{f:1}:{cat:ORDER[(i-1)%5],all:i%7===0});
+function tileXZ(i){const row=Math.floor(i/11);let col=i%11;if(row%2)col=10-col;return[(col-5)*1.2,(1.5-row)*1.6]}
+
+/* ---------- état ---------- */
+let mode="home",code=lsGet("pict-code",null),resumeSnap=null;
+if(!code||!/^[a-z0-9]{4}$/.test(code)){code=Math.random().toString(36).slice(2,6).padEnd(4,"x");lsSet("pict-code",code)}
+const fresh=()=>({ph:"lobby",tm:[],turn:0,die:0,cat:null,all:false,w:null,left:60,dur:60,m:null,win:-1,dr:{},nT:2,names:null});
+let S=fresh();
+let endAt=0,tmr=null,reveal=false;
+const players=[],lastAct={};   // players : téléphones identifiés {peer:pid,nm,tm,lg}
+
+/* ---------- son ---------- */
+let AC=null;
+function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+
+/* ---------- 3D ---------- */
+let G=null;const anims=[];
+function tween(d,f,done){anims.push({t0:performance.now(),d,f,done})}
+function canvasTex(draw){const c=document.createElement("canvas");c.width=c.height=128;draw(c.getContext("2d"));const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx}
+function init3D(){
+  if(!window.THREE)return false;
+  try{
+  const cv=$("#cv");
+  const rn=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  rn.setPixelRatio(Math.min(devicePixelRatio||1,2));rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=new THREE.Scene();sc.background=new THREE.Color("#2a0a10");sc.fog=new THREE.Fog("#2a0a10",18,38);
+  const cam=new THREE.PerspectiveCamera(42,1,.1,100);
+  sc.add(new THREE.HemisphereLight("#ffe9d6","#3a0d16",.8));
+  const dl=new THREE.DirectionalLight("#fff1dc",.85);dl.position.set(5,12,7);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);
+  Object.assign(dl.shadow.camera,{left:-10,right:10,top:10,bottom:-10});sc.add(dl);
+  const warm=new THREE.PointLight("#ff9a5a",.6,20);warm.position.set(-6,4,4);sc.add(warm);
+  const tb=new THREE.Mesh(new THREE.CircleGeometry(16,64),new THREE.MeshStandardMaterial({color:"#5c1624",roughness:.95}));tb.rotation.x=-Math.PI/2;tb.receiveShadow=true;sc.add(tb);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(14.4,.3,7.6),new THREE.MeshStandardMaterial({color:"#f4ead8",roughness:.8}));base.position.y=.15;base.receiveShadow=true;base.castShadow=true;sc.add(base);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(14.8,.22,8),new THREE.MeshStandardMaterial({color:"#b8862b",roughness:.5,metalness:.3}));edge.position.y=.11;sc.add(edge);
+  const tGeo=new THREE.BoxGeometry(1.06,.22,1.06),pGeo=new THREE.PlaneGeometry(.86,.86);
+  TILES.forEach((ti,i)=>{
+    const[x,z]=tileXZ(i);const col=ti.s?"#ffffff":ti.f?"#ffd166":CC[ti.cat];
+    const m=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({color:col,roughness:.55}));m.position.set(x,.41,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);
+    const lbl=ti.s?"GO":ti.f?"★":ti.cat;
+    const tx=canvasTex(g=>{g.clearRect(0,0,128,128);if(ti.all){g.fillStyle="#fff";g.beginPath();g.arc(64,64,54,0,7);g.fill()}g.fillStyle=ti.all?"#ef233c":"rgba(29,5,9,.8)";g.font="800 "+(ti.s?50:68)+"px 'Baloo 2',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(ti.all?"★":lbl,64,70);if(!ti.s&&!ti.f){g.fillStyle="rgba(29,5,9,.55)";g.font="700 22px sans-serif";g.fillText(String(i),104,22)}});
+    const p=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({map:tx,transparent:true}));p.rotation.x=-Math.PI/2;p.position.set(x,.525,z);sc.add(p);
+  });
+  // dé
+  const pip={1:[[64,64]],2:[[36,36],[92,92]],3:[[34,34],[64,64],[94,94]],4:[[36,36],[92,36],[36,92],[92,92]],5:[[34,34],[94,34],[64,64],[34,94],[94,94]],6:[[36,30],[92,30],[36,64],[92,64],[36,98],[92,98]]};
+  const dmat=[3,4,1,6,2,5].map(v=>new THREE.MeshStandardMaterial({roughness:.4,map:canvasTex(g=>{g.fillStyle="#fff6ea";g.fillRect(0,0,128,128);g.fillStyle=v===1?"#ef233c":"#2a0a10";pip[v].forEach(([a,b])=>{g.beginPath();g.arc(a,b,v===1?17:12,0,7);g.fill()})})}));
+  const dieG=new THREE.Group(),cube=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8),dmat);cube.castShadow=true;dieG.add(cube);dieG.position.set(0,.4,5.1);sc.add(dieG);
+  // flocons
+  const n=420,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*30;pos[i*3+1]=Math.random()*12;pos[i*3+2]=(Math.random()-.5)*24}
+  const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:"#fff",size:.07,transparent:true,opacity:.75}));sc.add(snow);
+  G={rn,sc,cam,cube,dieG,pawns:[],snow,tgt:new THREE.Vector3(0,0,.4),idle:0};
+  const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(cv);
+  let last=performance.now();
+  const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+    for(let i=anims.length-1;i>=0;i--){const a=anims[i],k=Math.min(1,(now-a.t0)/a.d);a.f(k);if(k>=1){anims.splice(i,1);a.done&&a.done()}}
+    const pa=snow.geometry.attributes.position;for(let i=0;i<n;i++){let y=pa.array[i*3+1]-dt*.5;if(y<0)y=12;pa.array[i*3+1]=y}pa.needsUpdate=true;
+    let want=new THREE.Vector3(0,0,.4);
+    if(mode==="home"){G.idle+=dt*.12}
+    else if(S.tm[S.turn]&&G.pawns[S.turn]){want=G.pawns[S.turn].position.clone().multiplyScalar(.35);want.y=0}
+    if(mode==="host"&&innerWidth>760)want.x+=(document.documentElement.dir==="rtl"?-1:1)*1.2;
+    G.tgt.lerp(want,.04);
+    const far=Math.min(3,Math.max(1,1.75/cam.aspect)),sx=mode==="home"?Math.sin(G.idle)*4:0;
+    cam.position.set(G.tgt.x+sx,G.tgt.y+9.2*far,G.tgt.z+8.6*far);cam.lookAt(G.tgt);
+    if(!document.body.classList.contains("phone"))rn.render(sc,cam);requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+  return true;
+  }catch(e){G=null;return false}
+}
+const OFF=[[-.24,-.24],[.24,-.24],[-.24,.24],[.24,.24]];
+function pawnXYZ(ti,i){const[x,z]=tileXZ(i);return new THREE.Vector3(x+OFF[ti][0],.53,z+OFF[ti][1])}
+function setPawns(){
+  if(!G)return;G.pawns.forEach(p=>G.sc.remove(p));G.pawns=[];
+  S.tm.forEach((tm,ti)=>{const g=new THREE.Group(),mat=new THREE.MeshStandardMaterial({color:tm.c,roughness:.35,metalness:.1});
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(.06,.2,.42,20),mat);b.position.y=.21;const h=new THREE.Mesh(new THREE.SphereGeometry(.14,20,16),mat);h.position.y=.48;
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.06,20),mat);r.position.y=.03;[b,h,r].forEach(m=>{m.castShadow=true;g.add(m)});
+    g.position.copy(pawnXYZ(ti,tm.p));G.sc.add(g);G.pawns.push(g)});
+}
+const FACE={1:[0,0,0],6:[Math.PI,0,0],2:[-Math.PI/2,0,0],5:[Math.PI/2,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2]};
+function animDie(v,done){
+  if(!G){setTimeout(done,700);return}
+  const c=G.cube,q0=c.quaternion.clone(),tq=new THREE.Quaternion().setFromEuler(new THREE.Euler(...FACE[v])),
+  ax=new THREE.Vector3(Math.random()-.5,Math.random()+.2,Math.random()-.5).normalize(),sp=7+Math.random()*4,yaw=(Math.random()-.5)*1.4,y0=G.dieG.rotation.y;
+  tween(1400,k=>{const e=1-Math.pow(1-k,3);
+    if(k<.72){c.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(ax,sp*e*Math.PI))}else c.quaternion.slerp(tq,(k-.72)/.28);
+    G.dieG.position.y=.4+Math.abs(Math.sin(k*Math.PI*3))*(1-k)*1.6;G.dieG.rotation.y=y0+yaw*e},()=>{c.quaternion.copy(tq);done()});
+}
+function hop(ti,a,b,done){
+  if(!G||!G.pawns[ti]){setTimeout(done,180);return}
+  const p0=pawnXYZ(ti,a),p1=pawnXYZ(ti,b),pw=G.pawns[ti];
+  tween(300,k=>{pw.position.lerpVectors(p0,p1,k);pw.position.y=.53+Math.sin(k*Math.PI)*.7},()=>{pw.position.copy(p1);beep(520+b*6,.05);done()});
+}
+
+/* ---------- logique hôte ---------- */
+const team=i=>S.tm[i]||{n:"?",c:"#888",p:0,s:0};
+function members(ti){return players.filter(p=>p.tm===ti).sort((a,b)=>a.peer<b.peer?-1:1)}
+function assignDrawers(){
+  S.dr={};const list=S.all?S.tm.map((_,i)=>i):[S.turn];
+  list.forEach(ti=>{const m=members(ti),tm=S.tm[ti];if(m.length){S.dr[ti]=m[tm.k%m.length].peer;tm.k++}});
+}
+function startGame(){
+  const names=[...Array(S.nT)].map((_,i)=>{const el=$("#tn"+i);return(el&&el.value.trim().slice(0,18))||t("tn")[i]});
+  S.tm=names.map((n,i)=>({n,c:TEAMC[i],p:0,s:0,k:0}));S.turn=0;S.ph="roll";S.m=null;S.win=-1;S.w=null;setPawns();full();
+}
+function doRoll(){
+  if(S.ph!=="roll")return;beep(300,.05);
+  S.die=1+Math.floor(Math.random()*6);S.ph="rolling";S.m=null;full();
+  animDie(S.die,()=>{S.ph="moving";const tm=S.tm[S.turn],to=Math.min(LAST,tm.p+S.die);S.m={k:"move",ti:S.turn,n:S.die};full();
+    const step=()=>{if(tm.p>=to){land();return}const a=tm.p;tm.p++;pub();hop(S.turn,a,tm.p,step)};setTimeout(step,250)});
+}
+function land(){
+  const tm=S.tm[S.turn];
+  if(tm.p>=LAST){S.ph="win";S.win=S.turn;beep(660,.2);setTimeout(()=>beep(880,.4),200);full();return}
+  const ti=TILES[tm.p];S.cat=ti.cat;S.all=!!ti.all;S.w=drawWord(S.cat);assignDrawers();S.ph="word";reveal=false;full();
+}
+function skipWord(){if(S.ph!=="word")return;S.w=drawWord(S.cat);reveal=false;full()}
+function startTimer(){
+  if(S.ph!=="word")return;S.ph="draw";S.left=S.dur;endAt=Date.now()+S.dur*1000;reveal=false;clearInterval(tmr);tmr=setInterval(tick,200);beep(700,.1);full();
+}
+function tick(){
+  const l=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+  if(l!==S.left){S.left=l;if(l<=5&&l>0)beep(900,.07);updTimer();pub()}
+  if(l<=0){clearInterval(tmr);S.ph="judge";beep(260,.7);full()}
+}
+function found(ti){
+  if(S.ph!=="draw"&&S.ph!=="judge")return;if(!S.all)ti=S.turn;if(!S.tm[ti])return;
+  clearInterval(tmr);const g=S.cat==="D"?2:1;S.tm[ti].s+=g;S.m={k:"found",ti,n:g};S.turn=ti;S.ph="roll";S.w=null;beep(660,.12);setTimeout(()=>beep(990,.2),120);full();
+}
+function missed(){
+  if(S.ph!=="draw"&&S.ph!=="judge")return;clearInterval(tmr);S.m={k:"miss",ti:S.turn};S.turn=(S.turn+1)%S.tm.length;S.ph="roll";S.w=null;full();
+}
+function newGame(){clearInterval(tmr);const k={nT:S.nT,dur:S.dur};S=fresh();Object.assign(S,k);setPawns();full()}
+
+function handleAct(p,a){
+  const pl=players.find(x=>x.peer===p.peer);const ti=pl?pl.tm:-1;
+  if(a.t==="roll"&&S.ph==="roll"&&ti===S.turn)doRoll();
+  else if(a.t==="skip"&&S.ph==="word"&&(S.dr[ti]===p.peer||ti===S.turn))skipWord();
+  else if(a.t==="start"&&S.ph==="word"&&(ti===S.turn||S.all))startTimer();
+  else if(a.t==="found"&&(S.ph==="draw"||S.ph==="judge")&&(S.all?ti>=0:ti===S.turn))found(ti);
+  else if(a.t==="miss"&&(S.ph==="draw"||S.ph==="judge")&&!S.all&&ti===S.turn)missed();
+}
+
+/* ---------- rendu hôte ---------- */
+function msgText(m){
+  if(!m)return"";const n=esc(team(m.ti).n);
+  if(m.k==="move")return`${n} ${t("moving")} ${m.n} ${t("cases")}`;
+  if(m.k==="found")return`${n} ${t("foundMsg")} : +${m.n} ${t("gainPts")}`;
+  if(m.k==="miss")return`${n} ${t("missMsg")}`;
+  return"";
+}
+const catBadge=c=>c?`<span class="badge" style="background:${CC[c]}">${esc(t("cat")[c])}</span>`:"";
+function wordCard(w,show,lg){
+  if(!w)return"";
+  if(!show)return`<div class="word veil" data-hold="1" role="button" tabindex="0">${esc(t("hold"))}</div>`;
+  const ord=lg==="ar"?[2,0,1]:lg==="en"?[1,0,2]:[0,1,2];
+  return`<div class="word" data-hold="1">${ord.map((i,j)=>`<div class="${j?"w2":"w1"} ${i===2?"ar":""}">${esc(w[i])}</div>`).join("")}</div>`;
+}
+function ringHtml(left,dur){
+  const r=66,C=2*Math.PI*r,f=dur?left/dur:0;
+  return`<div class="ring ${left<=10?"low":""}" id="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="rgba(255,246,234,.15)" stroke-width="10"/><circle id="ringArc" cx="75" cy="75" r="${r}" fill="none" stroke="${left<=10?"#ef233c":"#ffc531"}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><b id="ringNum">${left}</b></div>`;
+}
+function updTimer(){
+  const n=$("#ringNum"),a=$("#ringArc"),rg=$("#ring");if(!n)return;
+  const C=2*Math.PI*66,dur=S.dur||60;n.textContent=S.left;a.setAttribute("stroke-dashoffset",C*(1-S.left/dur));
+  const low=S.left<=10;rg.classList.toggle("low",low);a.setAttribute("stroke",low?"#ef233c":"#ffc531");
+}
+function teamsHtml(){
+  return`<div class="teams">${S.tm.map((tm,i)=>{const pl=members(i).map(p=>esc(p.nm)).join(", ");
+    return`<div class="team ${i===S.turn&&S.ph!=="win"?"on":""}"><span class="dot" style="background:${tm.c}"></span><div><b>${esc(tm.n)}</b><br><small>${t("sq")} ${tm.p}/${LAST}${pl?" · "+pl:""}</small></div><div class="sc">${tm.s}<br><small>${t("pts")}</small></div></div>`}).join("")}</div>`;
+}
+const legend=()=>`<div class="legend">${ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${c} · ${esc(t("cat")[c])}</span>`).join("")}<span class="cat" style="background:#fff;color:#ef233c">★ ${esc(t("allPlay"))}</span></div>`;
+function drawerNames(){
+  const ids=Object.entries(S.dr);if(!ids.length)return"";
+  return`<div class="msg">${esc(t("drawer"))} : ${ids.map(([ti,peer])=>{const p=players.find(x=>x.peer===peer);return`<b style="color:${team(+ti).c}">${esc(p?p.nm:"?")}</b>`}).join(" · ")}</div>`;
+}
+function renderHost(){
+  const P=$("#panel");let h="";
+  if(S.ph==="lobby"){
+    h=`<div class="lob"><h3>${esc(t("teams"))}</h3>
+    <div class="seg">${[2,3,4].map(n=>`<button data-a="nt" data-n="${n}" class="${S.nT===n?"on":""}">${n}</button>`).join("")}</div>
+    ${[...Array(S.nT)].map((_,i)=>`<div class="tin"><span class="dot" style="background:${TEAMC[i]}"></span><input id="tn${i}" value="${esc((S.names&&S.names[i])||t("tn")[i])}" maxlength="18" aria-label="${esc(t("teamWord"))} ${i+1}"></div>`).join("")}
+    <label>${esc(t("timer"))}</label>
+    <div class="seg">${[45,60,90].map(n=>`<button data-a="dur" data-n="${n}" class="${S.dur===n?"on":""}">${n} s</button>`).join("")}</div>
+    <label>${esc(t("players"))}</label><div class="plist" id="plist">${playersHtml()}</div>
+    <p class="msg" id="roomNote">${esc(netNote())}</p>
+    <div class="btns"><button data-a="qr" id="lobQr" class="${net==="ready"?"":"hide"}">${esc(t("scan"))}</button><button class="big" data-a="start">${esc(t("start"))}</button></div></div>${legend()}`;
+  }else{
+    h=teamsHtml();const tm=team(S.turn);
+    if(S.ph==="roll")h+=`<div><div class="msg">${msgText(S.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3></div><button class="big" data-a="roll">🎲 ${esc(t("roll"))}</button>`;
+    else if(S.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
+    else if(S.ph==="moving")h+=`<div class="die">${S.die}</div><div class="msg" style="text-align:center">${msgText(S.m)}</div>`;
+    else if(S.ph==="word"||S.ph==="draw"||S.ph==="judge"){
+      h+=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${catBadge(S.cat)}<b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p}</span></div>`;
+      if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
+      h+=drawerNames();
+      if(S.ph!=="word")h+=S.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,S.dur)}`:ringHtml(S.left,S.dur);
+      h+=wordCard(S.w,reveal,L);
+      if(S.ph==="word")h+=`<div class="btns"><button data-a="skip">↻ ${esc(t("another"))}</button><button class="big" data-a="timer">⏱ ${esc(t("startT"))}</button></div>`;
+      else if(S.all)h+=`<div class="btns">${S.tm.map((x,i)=>`<button data-a="found" data-n="${i}" style="background:${x.c};color:#1d0509">${esc(x.n)} ✓</button>`).join("")}<button class="no" data-a="miss">${esc(t("nobody"))}</button></div>`;
+      else h+=`<div class="btns"><button class="ok" data-a="found" data-n="${S.turn}">✓ ${esc(t("found"))}</button><button class="no" data-a="miss">✗ ${esc(t("missed"))}</button></div>`;
+    }else if(S.ph==="win"){const w=team(S.win);h+=`<div style="text-align:center"><div class="die" style="color:${w.c}">★</div><h3 style="color:${w.c};font-size:38px">${esc(w.n)} ${esc(t("won"))}</h3></div><button class="big" data-a="again">${esc(t("again"))}</button>`}
+    h+=legend();
+  }
+  P.innerHTML=h;renderTrack($("#track"),true);
+}
+function playersHtml(){return players.length?players.map(p=>`<span style="border-inline-start:4px solid ${team(p.tm).c||"#888"}">${esc(p.nm)}</span>`).join(""):esc(t("none"))}
+function renderTrack(el,big){
+  if(!el)return;const rows=[[],[],[],[]];
+  TILES.forEach((ti,i)=>{const row=Math.floor(i/11),dots=S.tm.map((tm,k)=>tm.p===i?`<b style="background:${tm.c};inset:${k<2?"6%":"auto"} ${k%2?"6%":"auto"} ${k>1?"6%":"auto"} ${k%2?"auto":"6%"}"></b>`:"").join("");
+    rows[row].push(`<i style="background:${ti.s?"#fff":ti.f?"#ffd166":CC[ti.cat]};${ti.all?"outline:2px solid #fff;outline-offset:-4px;":""}">${ti.s?"GO":ti.f?"★":ti.all?"★":ti.cat}${dots}</i>`)});
+  rows.forEach((r,i)=>{if(i%2)r.reverse()});
+  el.className="mini";el.style.fontSize=big?"14px":"";el.innerHTML=rows.reverse().map(r=>r.join("")).join("");
+}
+
+/* ---------- réseau (PeerJS) ----------
+   L'écran principal est la seule autorité : il ouvre le pair PEER_PREFIX+code et diffuse l'état complet.
+   Téléphone → hôte : {id:{pid,nm,tm,lg}} identité · {act:{k,t}} action · {hb:1} signe de vie
+   Hôte → téléphone : {s:pack()} état complet (à chaque changement et à chaque connexion) · {hb:1}
+   pid = identifiant stable du téléphone (sessionStorage) : il survit aux reconnexions et sert pour S.dr. */
+const HB_MS=4000,DEAD_MS=13000;
+let peer=null,hbTimer=null;
+const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(e){}};
+const newCode=()=>{let c="";while(c.length<4)c+=Math.random().toString(36).slice(2);return c.slice(0,4)};
+function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dr:S.dr}}
+function pub(){if(mode!=="host")return;const d={s:pack()};conns.forEach(x=>send(x.conn,d))}
+function full(){if(mode==="host"){renderHost();pub();snap()}}
+function snap(){if(mode==="host")lsSet("pict-host-snap",{at:Date.now(),code,S})}
+
+/* --- hôte --- */
+let net="off";             // "connecting" | "ready" | "retry" | "off" (pas de PeerJS : mode un seul écran)
+const conns=new Map();     // id PeerJS du téléphone → {conn,pid,seen}
+let everOpen=false,takenTries=0,codeChanged=false,hostTries=0,hostRetry=null;
+function hostPeer(){
+  clearTimeout(hostRetry);
+  if(mode!=="host")return;
+  if(!window.Peer){net="off";refreshNet();return}
+  if(peer){const old=peer;peer=null;try{old.destroy()}catch(e){}}
+  net=everOpen?"retry":"connecting";refreshNet();
+  const p=peer=new Peer(PEER_PREFIX+code,{debug:0});
+  p.on("open",()=>{if(p!==peer)return;everOpen=true;takenTries=0;hostTries=0;net="ready";refreshNet()});
+  p.on("connection",c=>{if(p===peer)hostConn(c)});
+  // Perte du serveur de signalisation : les téléphones déjà connectés continuent de jouer, on se réenregistre.
+  p.on("disconnected",()=>{if(p===peer&&!p.destroyed){net="retry";refreshNet();hostSchedule()}});
+  p.on("error",e=>{
+    if(p!==peer)return;
+    console.warn("PeerJS (hôte) :",e.type,e.message);
+    if(e.type==="peer-unavailable")return;
+    if(e.type==="unavailable-id"&&!everOpen){
+      // ID déjà pris : soit un reste de la session précédente (libéré en quelques secondes), soit un autre écran.
+      // Après 3 essais, on tire un nouveau code (il faudra rescanner le QR code).
+      if(++takenTries>=3){code=newCode();lsSet("pict-code",code);takenTries=0;codeChanged=true;updCode();hostPeer()}
+      else{clearTimeout(hostRetry);hostRetry=setTimeout(hostPeer,2000)}
+      return;
+    }
+    net=everOpen?"retry":"connecting";refreshNet();hostSchedule();
+  });
+}
+function hostSchedule(){
+  clearTimeout(hostRetry);const ms=Math.min(15000,1500*2**Math.min(hostTries++,4));
+  hostRetry=setTimeout(()=>{
+    if(mode!=="host")return;
+    if(peer&&!peer.destroyed){if(peer.disconnected){try{peer.reconnect();return}catch(e){}}else return}
+    hostPeer();
+  },ms);
+}
+function hostConn(c){
+  const x={conn:c,pid:null,seen:Date.now()};conns.set(c.peer,x);
+  const openTO=setTimeout(()=>{if(!c.open)dropConn(c)},15000);
+  c.on("open",()=>{clearTimeout(openTO);x.seen=Date.now();send(c,{s:pack()})});
+  c.on("data",d=>{x.seen=Date.now();onPhoneData(x,d)});
+  c.on("close",()=>dropConn(c));
+  c.on("error",()=>dropConn(c));
+}
+function dropConn(c){
+  const x=conns.get(c.peer);if(!x||x.conn!==c)return;
+  conns.delete(c.peer);try{c.close()}catch(e){}
+  if(x.pid&&![...conns.values()].some(o=>o.pid===x.pid)){const i=players.findIndex(p=>p.peer===x.pid);if(i>=0){players.splice(i,1);playersChanged()}}
+}
+function onPhoneData(x,d){
+  if(!d||typeof d!=="object")return;
+  if(d.id&&typeof d.id==="object")setPlayer(x,d.id);
+  if(d.act&&typeof d.act==="object"&&x.pid){
+    const k=Number(d.act.k)||0;
+    if(k>(lastAct[x.pid]||0)){lastAct[x.pid]=k;handleAct({peer:x.pid},d.act)}
+  }
+}
+function setPlayer(x,id){
+  const pid=typeof id.pid==="string"&&/^[a-z0-9]{6,16}$/.test(id.pid)?id.pid:x.conn.peer;
+  // Le même téléphone revient par une nouvelle connexion : on ferme l'ancienne sans le retirer de la partie.
+  conns.forEach((o,k)=>{if(o!==x&&o.pid===pid){conns.delete(k);try{o.conn.close()}catch(e){}}});
+  x.pid=pid;
+  const nm=typeof id.nm==="string"?id.nm.trim().slice(0,20):"",i=players.findIndex(p=>p.peer===pid);
+  if(!nm){if(i>=0)players.splice(i,1)}
+  else{const v={peer:pid,nm,tm:Number.isInteger(id.tm)?id.tm:-1,lg:["fr","en","ar"].includes(id.lg)?id.lg:"fr"};if(i>=0)Object.assign(players[i],v);else players.push(v)}
+  playersChanged();
+}
+function playersChanged(){
+  if(mode!=="host")return;
+  if(S.ph==="lobby"){const pl=$("#plist");if(pl)pl.innerHTML=playersHtml()}
+  else if(S.ph!=="draw")renderHost();
+}
+function hostBeat(){
+  const now=Date.now();
+  conns.forEach(x=>{if(!x.conn.open)return;if(now-x.seen>DEAD_MS)dropConn(x.conn);else send(x.conn,{hb:1})});
+}
+function netNote(){
+  if(net==="ready")return(codeChanged?t("newCode")+" ":"")+t("roomOk");
+  return t(net==="connecting"?"connecting":net==="retry"?"netRetry":"noRoom");
+}
+function refreshNet(){
+  if(mode!=="host")return;
+  $("#codeChip").style.opacity=net==="ready"?"1":".55";
+  const n=$("#roomNote");if(n)n.textContent=netNote();
+  const q=$("#lobQr");if(q)q.classList.toggle("hide",net!=="ready");
+  if(!$("#qrBox").classList.contains("hide"))showQR();
+}
+function updCode(){$("#codeChip").textContent=code.toUpperCase();if(!$("#qrBox").classList.contains("hide"))showQR()}
+async function startHost(){
+  mode="host";document.body.className="host"+(G?"":" no3d");
+  $("#home").classList.add("hide");$("#hostUi").classList.remove("hide");$("#phone").classList.add("hide");
+  ["#bInvite","#bWords","#codeChip"].forEach(s=>$(s).classList.remove("hide"));updCode();
+  setPawns();full();
+  hostPeer();
+  clearInterval(hbTimer);hbTimer=setInterval(hostBeat,HB_MS);
+  keepAwake();
+}
+function resumeHost(d){
+  S=Object.assign(fresh(),d.S);
+  if(["rolling","moving"].includes(S.ph))S.ph=S.tm[S.turn]&&S.tm[S.turn].p>=LAST?"win":"roll";
+  if(S.ph==="draw")S.ph="judge";
+  if(typeof d.code==="string"&&/^[a-z0-9]{4}$/.test(d.code)){code=d.code;lsSet("pict-code",code)}
+  startHost();
+}
+
+/* --- confort : écran allumé, vibration --- */
+let wake=null;
+async function keepAwake(){
+  if(mode==="home"||wake||document.visibilityState!=="visible"||!navigator.wakeLock)return;
+  try{wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}catch(e){wake=null}
+}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- téléphone ---------- */
+let me=lsGet("pict-me",{nm:"",tm:-1,lg:L}),hostS=null,actK=Date.now(),phoneKey="",phoneState="wait";
+let pnet="connecting",hconn=null,lastHost=0,phoneTries=0,phoneRetry=null;   // pnet : "connecting" | "ok" | "lost" | "notfound"
+const myPid=(()=>{let v=null;try{v=sessionStorage.getItem("pict-pid")}catch(e){}
+  if(!v||!/^[a-z0-9]{6,16}$/.test(v)){v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,12);try{sessionStorage.setItem("pict-pid",v)}catch(e){}}return v})();
+function sendId(){if(me.nm)send(hconn,{id:{pid:myPid,nm:me.nm,tm:me.tm,lg:me.lg||L}})}
+function sendAct(type){actK++;send(hconn,{act:{k:actK,t:type}})}
+function setPnet(v){if(pnet!==v){pnet=v;renderPhone()}}
+function phoneConnect(){
+  clearTimeout(phoneRetry);
+  if(mode!=="phone")return;
+  if(!window.Peer){phoneState="fail";renderPhone();return}
+  if(!peer||peer.destroyed){
+    const p=peer=new Peer({debug:0});
+    p.on("open",()=>{if(p===peer)dialHost()});   // aussi après une reconnexion au serveur
+    p.on("disconnected",()=>{if(p===peer&&!p.destroyed)phoneSchedule()});
+    p.on("error",e=>{
+      if(p!==peer)return;
+      console.warn("PeerJS (téléphone) :",e.type,e.message);
+      if(e.type==="peer-unavailable"){hconn=null;setPnet("notfound")}
+      else if(pnet==="ok"&&!(hconn&&hconn.open))setPnet("lost");
+      phoneSchedule();
+    });
+    return;
+  }
+  if(peer.disconnected){try{peer.reconnect()}catch(e){peer.destroy();phoneSchedule()}return}
+  if(peer.open)dialHost();
+}
+function phoneSchedule(){clearTimeout(phoneRetry);phoneRetry=setTimeout(phoneConnect,Math.min(8000,1000*++phoneTries))}
+function dialHost(){
+  if(mode!=="phone"||!peer||peer.destroyed||(hconn&&hconn.open))return;
+  if(hconn){try{hconn.close()}catch(e){}}
+  const c=hconn=peer.connect(PEER_PREFIX+code,{reliable:true});
+  const to=setTimeout(()=>{if(c===hconn&&!c.open){hconn=null;try{c.close()}catch(e){}phoneSchedule()}},12000);
+  c.on("open",()=>{if(c!==hconn)return;clearTimeout(to);phoneTries=0;lastHost=Date.now();sendId();setPnet("ok")});
+  c.on("data",d=>{if(c===hconn)onHostData(d)});
+  const lost=()=>{if(c!==hconn)return;clearTimeout(to);hconn=null;if(pnet==="ok")setPnet("lost");phoneSchedule()};
+  c.on("close",lost);c.on("error",lost);
+}
+function onHostData(d){
+  lastHost=Date.now();
+  if(!d||!d.s||d.s.h!==1)return;
+  const prev=hostS;hostS=d.s;
+  if(prev&&prev.ph==="draw"&&hostS.ph==="judge")buzz([300,120,300]);   // fin du chrono
+  const key=JSON.stringify({...hostS,left:0});
+  if(key!==phoneKey){phoneKey=key;renderPhone()}else updPhoneTimer();
+}
+function phoneBeat(){
+  if(!hconn||!hconn.open)return;
+  if(Date.now()-lastHost>DEAD_MS){try{hconn.close()}catch(e){}return}   // hôte muet : on relance la connexion
+  send(hconn,{hb:1});
+}
+function startPhone(c){
+  mode="phone";code=c;document.body.className="phone";
+  if(location.hash!=="#r-"+c)history.replaceState(null,"","#r-"+c);   // un rechargement garde la manette
+  $("#home").classList.add("hide");$("#hostUi").classList.add("hide");$("#phone").classList.remove("hide");
+  ["#bInvite","#bWords"].forEach(s=>$(s).classList.add("hide"));$("#codeChip").classList.remove("hide");$("#codeChip").textContent=c.toUpperCase();
+  phoneState="wait";pnet="connecting";renderPhone();
+  phoneConnect();
+  clearInterval(hbTimer);hbTimer=setInterval(phoneBeat,HB_MS);
+  keepAwake();
+}
+function updPhoneTimer(){const n=$("#ringNum");if(!n||!hostS)return;S.left=hostS.left;S.dur=hostS.dur;updTimer()}
+function renderPhone(){
+  const P=$("#phone");const lg=me.lg||L;
+  if(phoneState==="fail"){P.innerHTML=`<h2>${esc(t("hTitle"))}</h2><p class="msg">${esc(t("noPhone"))}</p>`;return}
+  const s=hostS,netMsg=pnet==="ok"?"":t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost");
+  const joinForm=(tms)=>`<h2>${esc(t("ctl"))}</h2>
+    <label class="msg" for="pName">${esc(t("name"))}</label><input id="pName" maxlength="20" value="${esc(me.nm)}" autocomplete="given-name">
+    <label class="msg">${esc(t("lang"))}</label><div class="seg">${[["fr","Français"],["en","English"],["ar","العربية"]].map(([k,v])=>`<button data-a="plang" data-n="${k}" class="${lg===k?"on":""}">${v}</button>`).join("")}</div>
+    <label class="msg">${esc(t("pick"))}</label>${tms.length?`<div class="btns">${tms.map((x,i)=>`<button data-a="pteam" data-n="${i}" style="background:${x.c};color:#1d0509;${me.tm===i?"outline:3px solid #fff":""}">${esc(x.n)}</button>`).join("")}</div>`:`<p class="msg">${esc(t("waitHost"))}</p>`}`;
+  const banner=netMsg?`<div class="allp" role="status">${esc(netMsg)}</div>`:"";
+  if(!s){P.innerHTML=joinForm([])+(pnet==="ok"?"":`<p class="msg">${esc(netMsg)}</p>`);return}
+  if(me.tm<0||!s.tm[me.tm]||!me.nm||phoneState==="edit"){P.innerHTML=banner+joinForm(s.tm.length?s.tm:[]);return}
+  const my=s.tm[me.tm],cur=s.tm[s.turn]||my,isDr=s.dr&&s.dr[me.tm]===myPid,myTurn=s.turn===me.tm,inPlay=s.all||myTurn;
+  Object.assign(S,{tm:s.tm,turn:s.turn,dur:s.dur,left:s.left});
+  let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(me.nm)} · ${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px" data-a="pedit">${esc(t("change"))}</button></div>`;
+  if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitHost"))}</p>`;
+  else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
+  else if(s.ph==="rolling"||s.ph==="moving")h+=`<div class="die">${s.ph==="moving"?s.die:"?"}</div><p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
+  else if(["word","draw","judge"].includes(s.ph)){
+    h+=`<div>${catBadge(s.cat)}</div>`;if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
+    if(s.ph!=="word")h+=s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>`:ringHtml(s.left,s.dur);
+    if(isDr&&s.w){const ord=lg==="ar"?[2,0,1]:lg==="en"?[1,0,2]:[0,1,2];
+      h+=`<h3>${esc(t("youDraw"))}</h3><div class="word"><div class="w1 bigword ${ord[0]===2?"ar":""}">${esc(s.w[ord[0]])}</div><div class="w2 ${ord[1]===2?"ar":""}">${esc(s.w[ord[1]])}</div><div class="w2 ${ord[2]===2?"ar":""}">${esc(s.w[ord[2]])}</div></div>`}
+    else h+=`<h3>${esc(inPlay?t("guess"):t("watch"))}</h3>`;
+    if(s.ph==="word"&&(isDr||(myTurn&&!s.dr[me.tm])))h+=`<div class="btns"><button data-a="pskip">↻ ${esc(t("another"))}</button><button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button></div>`;
+    if(s.ph!=="word"&&inPlay)h+=`<div class="btns"><button class="ok" data-a="pfound">✓ ${esc(t("found"))}</button>${!s.all&&myTurn?`<button class="no" data-a="pmiss">✗ ${esc(t("missed"))}</button>`:""}</div>`;
+  }else if(s.ph==="win"){const w=s.tm[s.win]||my;h+=`<h2 style="color:${w.c};text-align:center">★ ${esc(w.n)} ${esc(t("won"))}</h2>`}
+  h+=`<div id="ptrack"></div>`;
+  P.innerHTML=h;renderTrack($("#ptrack"),false);
+}
+
+/* ---------- éditeur de mots ---------- */
+let edCat="O";
+function openEd(){$("#edBox").classList.remove("hide");edTabs()}
+function edTabs(){$("#edTabs").innerHTML=ORDER.map(c=>`<button data-a="edtab" data-n="${c}" class="${c===edCat?"on":""}" style="border-inline-start:6px solid ${CC[c]}">${esc(t("cat")[c])} (${DB[c].length})</button>`).join("");$("#edTxt").value=DB[edCat].map(w=>w.join(" | ")).join("\n")}
+function edSave(){const a=parseW($("#edTxt").value);if(a.length){EDITS[edCat]=a;DB[edCat]=a;decks[edCat]=null;lsSet("pict-words-v2",EDITS)}edTabs();$("#eSave").textContent=t("saved");setTimeout(()=>$("#eSave").textContent=t("save"),1200)}
+
+/* ---------- textes statiques ---------- */
+function applyLang(){
+  document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";$("#langSel").value=L;
+  $("#tTitle").textContent=t("title");$("#hTitle").textContent=t("hTitle");$("#hSub").textContent=t("hSub");$("#hHost").textContent=t("host");$("#hJoin").textContent=t("join");
+  $("#joinCode").placeholder=t("code");$("#bWords").textContent=t("words");$("#bInvite").textContent=t("invite");
+  $("#qTitle").textContent=t("scan");$("#qClose").textContent=t("close");$("#eTitle").textContent=t("editW");$("#eHint").textContent=t("editHint");
+  $("#eSave").textContent=t("save");$("#eCopy").textContent=t("copy");$("#eReset").textContent=t("reset");$("#eClose").textContent=t("close");
+  $("#eExport").textContent=t("export");$("#hResume").textContent=t("resume");renderCats();
+  if(mode==="host")renderHost();if(mode==="phone")renderPhone();if(!$("#edBox").classList.contains("hide"))edTabs();
+}
+function renderCats(){$("#hCats").innerHTML=ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${esc(t("cat")[c])} · ${DB[c].length}</span>`).join("")}
+function showQR(){
+  $("#qrBox").classList.remove("hide");$("#qCode").textContent=code.toUpperCase();
+  const url=APP_URL?APP_URL+"#r-"+code:"";
+  if(url&&window.qrcode){try{const q=qrcode(0,"M");q.addData(url);q.make();$("#qrImg").innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});$("#qrImg").classList.remove("hide")}catch(e){$("#qrImg").classList.add("hide")}}
+  else $("#qrImg").classList.add("hide");
+  $("#qNote").textContent=mode==="host"?netNote():t("roomOk");
+}
+
+/* ---------- événements ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,n=b.dataset.n;
+  if(S.ph==="lobby"&&mode==="host"){S.names=[0,1,2,3].map(i=>{const el=$("#tn"+i);return el?el.value:(S.names&&S.names[i])})}
+  switch(a){
+    case"host":beep(500,.05);startHost();break;
+    case"resume":beep(500,.05);if(resumeSnap)resumeHost(resumeSnap);break;
+    case"join":{const c=$("#joinCode").value.trim().toLowerCase();if(/^[a-z0-9]{4}$/.test(c))startPhone(c);else $("#joinCode").focus();break}
+    case"nt":S.nT=+n;renderHost();break;
+    case"dur":S.dur=+n;S.left=+n;renderHost();break;
+    case"start":startGame();break;
+    case"roll":doRoll();break;
+    case"skip":skipWord();break;
+    case"timer":startTimer();break;
+    case"found":found(+n);break;
+    case"miss":missed();break;
+    case"again":newGame();break;
+    case"qr":showQR();break;
+    case"closeqr":$("#qrBox").classList.add("hide");break;
+    case"words":openEd();break;
+    case"edtab":edCat=n;edTabs();break;
+    case"edsave":edSave();break;
+    case"edreset":delete EDITS[edCat];DB[edCat]=DEF[edCat].map(w=>w.slice());decks[edCat]=null;lsSet("pict-words-v2",EDITS);edTabs();break;
+    case"edexport":exportWords();break;
+    case"edcopy":{const txt=JSON.stringify(DB);const ta=$("#edTxt");navigator.clipboard?.writeText(txt).then(()=>{$("#eCopy").textContent=t("copied");setTimeout(()=>$("#eCopy").textContent=t("copy"),1200)}).catch(()=>{ta.value=txt;ta.select()});break}
+    case"edclose":$("#edBox").classList.add("hide");applyLang();break;
+    case"plang":me.lg=n;lsSet("pict-me",me);L=n;lsSet("pict-lang",L);applyLang();sendId();break;
+    case"pteam":{const nm=($("#pName")?.value||"").trim().slice(0,20);if(!nm){$("#pName")?.focus();break}me.nm=nm;me.tm=+n;lsSet("pict-me",me);phoneState="wait";sendId();renderPhone();break}
+    case"pedit":phoneState="edit";renderPhone();break;
+    case"proll":sendAct("roll");break;
+    case"pskip":sendAct("skip");break;
+    case"pstart":sendAct("start");break;
+    case"pfound":sendAct("found");break;
+    case"pmiss":sendAct("miss");break;
+  }
+});
+const holdOn=e=>{if(mode!=="host")return;const h=e.target.closest("[data-hold]");if(!h)return;e.preventDefault();if(!reveal){reveal=true;renderHost()}};
+const holdOff=()=>{if(reveal&&mode==="host"){reveal=false;renderHost()}};
+document.addEventListener("pointerdown",holdOn);
+["pointerup","pointercancel"].forEach(x=>document.addEventListener(x,holdOff));
+document.addEventListener("keydown",e=>{if(e.key===" "&&document.activeElement?.dataset?.hold)holdOn(e)});
+document.addEventListener("keyup",e=>{if(e.key===" ")holdOff()});
+document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-hold]"))e.preventDefault()});
+$("#langSel").addEventListener("change",e=>{L=e.target.value;lsSet("pict-lang",L);if(mode==="phone"){me.lg=L;lsSet("pict-me",me)}applyLang()});
+$("#joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("#hJoin").click()});
+
+/* ---------- démarrage ---------- */
+const has3d=init3D();if(!has3d)document.body.classList.add("no3d");
+applyLang();
+loadWords();
+document.addEventListener("pointerdown",keepAwake);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible")return;
+  keepAwake();
+  if(mode==="phone"&&!(hconn&&hconn.open)){phoneTries=0;phoneConnect()}
+});
+// Libère proprement l'ID PeerJS quand on quitte la page (sinon le serveur le garde quelques instants).
+addEventListener("pagehide",()=>{try{if(peer)peer.destroy()}catch(e){}});
+addEventListener("pageshow",e=>{if(!e.persisted)return;if(mode==="host")hostPeer();else if(mode==="phone"){phoneTries=0;phoneConnect()}});
+function boot(){
+  const m=location.hash.match(/^#r-([a-z0-9]{4})$/i);
+  if(m){startPhone(m[1].toLowerCase());return}
+  // Partie en cours sur cet écran (sauvegardée dans localStorage) : reprise auto après un rechargement, sinon bouton « Reprendre ».
+  const d=lsGet("pict-host-snap",null);
+  if(!(d&&d.S&&Array.isArray(d.S.tm)&&d.S.tm.length&&Date.now()-(d.at||0)<12*3600e3&&!["lobby","win"].includes(d.S.ph)))return;
+  const nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+  if(nav&&nav.type==="reload")resumeHost(d);else{resumeSnap=d;$("#hResume").classList.remove("hide")}
+}
+boot();
+}
+</script>
+</body>
+</html>
