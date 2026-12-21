@@ -107,7 +107,7 @@ input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--li
   #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;width:auto;margin:calc(42dvh + 4px) 12px 16px;overflow:visible}
 }
 body.no3d #cv{display:none}
-body.no3d #track{display:grid}
+body.no3d #track{display:grid;max-width:560px;margin:72px auto 0!important}
 body.no3d #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;width:min(560px,calc(100% - 24px));margin:12px auto 16px;overflow:visible}
 </style>
 <section id="hostUi" class="hide">
@@ -120,8 +120,9 @@ body.no3d #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;wi
 body.phone #cv{display:none}
 #phone .who{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
 #phone .bigword{font-size:clamp(36px,11vw,56px)}
-.mini{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr}
-.mini i{aspect-ratio:1;border-radius:4px;position:relative;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;color:#1d0509}
+.mini{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr;font-size:10px;background:#5b2a8c;border:3px solid #b8862b;border-radius:12px;padding:6px}
+.mini i{aspect-ratio:1;border-radius:4px;position:relative;display:grid;place-items:center;font-style:normal;font-size:inherit;font-weight:800;color:#1d0509;box-shadow:inset 0 0 0 1px rgba(29,5,9,.35)}
+.mini i.ap{color:#fff}
 .mini i b{position:absolute;width:42%;height:42%;border-radius:50%;border:2px solid #fff}
 </style>
 <section id="phone" class="hide"></section>
@@ -679,7 +680,9 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ORDER=["O","N","A","P","D"];
-const CC={O:"#ffc531",N:"#2fbf71",A:"#ff6b35",P:"#3a86ff",D:"#a26bf5"};
+/* Couleurs du plateau historique : objets bleu, actions beige, personnes jaune, difficile vert, « tous jouent » rouge.
+   La nature (absente du jeu d'origine) prend l'orange. */
+const CC={O:"#4aa3e8",N:"#ff7a2e",A:"#c79a62",P:"#ffd23f",D:"#2fbf71"},APC="#ef233c";
 const TEAMC=["#ef233c","#3a86ff","#2fbf71","#ffc531"];
 const LAST=43;
 
@@ -696,7 +699,7 @@ gainPts:"pt",invite:"QR",change:"Changer",phoneHint:"Le plateau est sur l'écran
 saved:"Enregistré",teamWord:"Équipe",found2:"a trouvé",ctl:"Manette",
 connecting:"Connexion au serveur des téléphones…",netRetry:"Serveur des téléphones injoignable, nouvelle tentative… La partie continue sur cet écran.",newCode:"Ce code était déjà pris : nouveau code, faites rescanner le QR code.",
 lost:"Connexion perdue, reconnexion…",notFound:"Partie introuvable pour l'instant (vérifie le code). Nouvelle tentative…",export:"Exporter (words.json)",resume:"Reprendre la partie",
-cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},tn:["Rouges","Bleus","Verts","Jaunes"]},
+cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:"N",A:"A",P:"P",D:"D",all:"TJ",go:"Départ",end:"Arrivée"},tn:["Rouges","Bleus","Verts","Jaunes"]},
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Open the board",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
 noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
@@ -709,7 +712,7 @@ gainPts:"pt",invite:"QR",change:"Change",phoneHint:"The board is on the main scr
 saved:"Saved",teamWord:"Team",found2:"got it",ctl:"Controller",
 connecting:"Connecting to the phone server…",netRetry:"Phone server unreachable, retrying… The game goes on on this screen.",newCode:"This code was already taken: new code, please rescan the QR code.",
 lost:"Connection lost, reconnecting…",notFound:"Game not found yet (check the code). Retrying…",export:"Export (words.json)",resume:"Resume game",
-cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},tn:["Reds","Blues","Greens","Yellows"]},
+cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"A",P:"P",D:"H",all:"AP",go:"Start",end:"End"},tn:["Reds","Blues","Greens","Yellows"]},
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"افتح اللوحة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
@@ -722,10 +725,11 @@ gainPts:"نقطة",invite:"QR",change:"تغيير",phoneHint:"اللوحة عل�
 saved:"تم الحفظ",teamWord:"فريق",found2:"وجد",ctl:"التحكم",
 connecting:"جارٍ الاتصال بخادم الهواتف…",netRetry:"تعذّر الوصول إلى خادم الهواتف، محاولة جديدة… تستمر اللعبة على هذه الشاشة.",newCode:"هذا الرمز مستخدم: رمز جديد، أعيدوا مسح رمز QR.",
 lost:"انقطع الاتصال، جارٍ إعادة الاتصال…",notFound:"لم يتم العثور على اللعبة بعد (تحقق من الرمز). محاولة جديدة…",export:"تصدير (words.json)",resume:"استئناف اللعبة",
-cat:{O:"أشياء",N:"طبيعة",A:"أفعال",P:"أشخاص",D:"صعب"},tn:["الأحمر","الأزرق","الأخضر","الأصفر"]}
+cat:{O:"أشياء",N:"طبيعة",A:"أفعال",P:"أشخاص",D:"صعب"},ab:{O:"أ",N:"ط",A:"ف",P:"ش",D:"ص",all:"ج",go:"البداية",end:"النهاية"},tn:["الأحمر","الأزرق","الأخضر","الأصفر"]}
 };
 let L=lsGet("pict-lang","fr"); if(!T[L])L="fr";
 const t=k=>T[L][k]??T.fr[k];
+const ab=k=>t("ab")[k];   // lettre (ou mot court) affichée sur les cases, selon la langue
 
 /* ---------- mots ---------- */
 const parseW=s=>String(s||"").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]).map(a=>a.slice(0,3));
@@ -755,7 +759,15 @@ function drawWord(c){if(!decks[c]||!decks[c].length)decks[c]=shuffle(DB[c].map((
 
 /* ---------- plateau ---------- */
 const TILES=[...Array(LAST+1)].map((_,i)=>i===0?{s:1}:i===LAST?{f:1}:{cat:ORDER[(i-1)%5],all:i%7===0});
-function tileXZ(i){const row=Math.floor(i/11);let col=i%11;if(row%2)col=10-col;return[(col-5)*1.2,(1.5-row)*1.6]}
+/* Parcours inspiré du plateau historique : une boucle autour d'un plateau violet, départ et arrivée côte à côte en bas au centre,
+   avec un décroché sur chaque côté. Grille 11 × 9, une lettre = une direction (D bas, U haut, L gauche, R droite) suivie du nombre de cases. */
+const GRID_W=11,GRID_H=9,SP=1.15;
+const PATH=(()=>{const p=[[4,7]];
+  "D L4 U3 R U2 L U3 R4 D R2 U R4 D3 L D2 R D3 L4 U2".split(" ").forEach(m=>{for(let k=0;k<(+m.slice(1)||1);k++){const[x,y]=p[p.length-1];
+    p.push(m[0]==="D"?[x,y+1]:m[0]==="U"?[x,y-1]:m[0]==="L"?[x-1,y]:[x+1,y])}});
+  return p})();   // PATH.length === LAST+1
+function tileXZ(i){const[c,r]=PATH[i];return[(c-(GRID_W-1)/2)*SP,(r-(GRID_H-1)/2)*SP]}
+const tileCol=ti=>ti.s?"#ffffff":ti.f?"#ffd166":ti.all?APC:CC[ti.cat];
 
 /* ---------- état ---------- */
 let mode="home",code=lsGet("pict-code",null),resumeSnap=null;
@@ -772,7 +784,23 @@ function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContex
 /* ---------- 3D ---------- */
 let G=null;const anims=[];
 function tween(d,f,done){anims.push({t0:performance.now(),d,f,done})}
-function canvasTex(draw){const c=document.createElement("canvas");c.width=c.height=128;draw(c.getContext("2d"));const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx}
+function canvasTex(draw,w=128,h=w){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"));const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx}
+const canvasFont=()=>L==="ar"?"'Baloo Bhaijaan 2','Baloo 2',sans-serif":"'Baloo 2','Baloo Bhaijaan 2',sans-serif";
+function fitText(g,txt,x,y,maxW,size,weight=800){do{g.font=`${weight} ${size}px ${canvasFont()}`;size-=2}while(g.measureText(txt).width>maxW&&size>10);g.fillText(txt,x,y)}
+/* Étiquette d'une case (256 × 256) : lettre de la catégorie dans la langue choisie, numéro en coin. */
+function drawTileLabel(g,ti,i){
+  g.clearRect(0,0,256,256);g.textAlign="center";g.textBaseline="middle";g.direction=L==="ar"?"rtl":"ltr";
+  const dark="rgba(29,5,9,.85)";
+  if(ti.s){g.fillStyle=dark;fitText(g,ab("go"),128,138,224,76);return}
+  if(ti.f){g.fillStyle="#b3261e";g.font=`800 120px ${canvasFont()}`;g.fillText("★",128,104);g.fillStyle=dark;fitText(g,ab("end"),128,200,224,58);return}
+  if(ti.all){ // case rouge « Tous jouent » : la pastille rappelle la catégorie du mot
+    g.fillStyle="#fff";fitText(g,ab("all"),128,146,220,ab("all").length>1?112:140);
+    g.fillStyle=CC[ti.cat];g.beginPath();g.arc(42,42,30,0,7);g.fill();g.fillStyle=dark;g.font=`800 38px ${canvasFont()}`;g.fillText(ab(ti.cat),42,46);
+    g.fillStyle="rgba(255,255,255,.75)";g.font="700 40px sans-serif";g.fillText(String(i),208,44);return}
+  g.fillStyle=dark;fitText(g,ab(ti.cat),128,146,220,150);
+  g.fillStyle="rgba(29,5,9,.55)";g.font="700 40px sans-serif";g.fillText(String(i),208,44);
+}
+function drawLabels(){if(!G)return;G.labels.forEach(l=>{drawTileLabel(l.g,l.ti,l.i);l.tx.needsUpdate=true})}
 function init3D(){
   if(!window.THREE)return false;
   try{
@@ -786,25 +814,40 @@ function init3D(){
   Object.assign(dl.shadow.camera,{left:-10,right:10,top:10,bottom:-10});sc.add(dl);
   const warm=new THREE.PointLight("#ff9a5a",.6,20);warm.position.set(-6,4,4);sc.add(warm);
   const tb=new THREE.Mesh(new THREE.CircleGeometry(16,64),new THREE.MeshStandardMaterial({color:"#5c1624",roughness:.95}));tb.rotation.x=-Math.PI/2;tb.receiveShadow=true;sc.add(tb);
-  const base=new THREE.Mesh(new THREE.BoxGeometry(14.4,.3,7.6),new THREE.MeshStandardMaterial({color:"#f4ead8",roughness:.8}));base.position.y=.15;base.receiveShadow=true;base.castShadow=true;sc.add(base);
-  const edge=new THREE.Mesh(new THREE.BoxGeometry(14.8,.22,8),new THREE.MeshStandardMaterial({color:"#b8862b",roughness:.5,metalness:.3}));edge.position.y=.11;sc.add(edge);
-  const tGeo=new THREE.BoxGeometry(1.06,.22,1.06),pGeo=new THREE.PlaneGeometry(.86,.86);
+  // plateau violet bordé d'or, comme le plateau historique
+  const BW=GRID_W*SP+.9,BD=GRID_H*SP+.9;
+  const base=new THREE.Mesh(new THREE.BoxGeometry(BW,.3,BD),new THREE.MeshStandardMaterial({color:"#5b2a8c",roughness:.85}));base.position.y=.15;base.receiveShadow=true;base.castShadow=true;sc.add(base);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(BW+.4,.22,BD+.4),new THREE.MeshStandardMaterial({color:"#b8862b",roughness:.5,metalness:.3}));edge.position.y=.11;sc.add(edge);
+  const tGeo=new THREE.BoxGeometry(1.04,.22,1.04),pGeo=new THREE.PlaneGeometry(.94,.94),labels=[];
   TILES.forEach((ti,i)=>{
-    const[x,z]=tileXZ(i);const col=ti.s?"#ffffff":ti.f?"#ffd166":CC[ti.cat];
-    const m=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({color:col,roughness:.55}));m.position.set(x,.41,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);
-    const lbl=ti.s?"GO":ti.f?"★":ti.cat;
-    const tx=canvasTex(g=>{g.clearRect(0,0,128,128);if(ti.all){g.fillStyle="#fff";g.beginPath();g.arc(64,64,54,0,7);g.fill()}g.fillStyle=ti.all?"#ef233c":"rgba(29,5,9,.8)";g.font="800 "+(ti.s?50:68)+"px 'Baloo 2',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(ti.all?"★":lbl,64,70);if(!ti.s&&!ti.f){g.fillStyle="rgba(29,5,9,.55)";g.font="700 22px sans-serif";g.fillText(String(i),104,22)}});
+    const[x,z]=tileXZ(i);
+    const m=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({color:tileCol(ti),roughness:.55}));m.position.set(x,.41,z);m.castShadow=true;m.receiveShadow=true;sc.add(m);
+    let g2=null;const tx=canvasTex(g=>{g2=g;drawTileLabel(g,ti,i)},256);labels.push({g:g2,tx,ti,i});
     const p=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({map:tx,transparent:true}));p.rotation.x=-Math.PI/2;p.position.set(x,.525,z);sc.add(p);
   });
+  // au centre : la boîte de cartes et le sablier
+  const box=new THREE.Group();box.position.set(.2,.3,-1.15);sc.add(box);
+  const side=canvasTex(g=>{g.fillStyle="#f6f1e7";g.fillRect(0,0,512,160);g.fillStyle="#2a0a10";g.font="800 84px Georgia,'Times New Roman',serif";g.textAlign="center";g.textBaseline="middle";g.fillText("PICTIONARY",256,88)},512,160);
+  const white=new THREE.MeshStandardMaterial({color:"#f6f1e7",roughness:.7}),front=new THREE.MeshStandardMaterial({map:side,roughness:.7});
+  const crate=new THREE.Mesh(new THREE.BoxGeometry(3.2,.8,1.2),[white,white,white,white,front,front]);crate.position.y=.4;crate.castShadow=true;crate.receiveShadow=true;box.add(crate);
+  const cards=new THREE.Mesh(new THREE.BoxGeometry(3,.3,1.04),new THREE.MeshStandardMaterial({color:"#fffaf0",roughness:.9}));cards.position.y=.92;cards.castShadow=true;box.add(cards);
+  for(let k=0;k<14;k++){const c=new THREE.Mesh(new THREE.BoxGeometry(.02,.34,1),new THREE.MeshStandardMaterial({color:"#e9e1d2"}));c.position.set(-1.4+k*.215,.95,0);box.add(c)}
+  const hg=new THREE.Group();hg.position.set(-2.35,.3,.85);sc.add(hg);
+  const wood=new THREE.MeshStandardMaterial({color:"#7a4a22",roughness:.6}),glass=new THREE.MeshStandardMaterial({color:"#dff3ff",transparent:true,opacity:.35,roughness:.1}),sand=new THREE.MeshStandardMaterial({color:"#f2c46b",roughness:.9});
+  [[.04,wood,.06],[1.06,wood,.06]].forEach(([y,mt,h])=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,h,24),mt);d.position.y=y;d.castShadow=true;hg.add(d)});
+  [[.05,.28,.32],[.28,.05,.78]].forEach(([rTop,rBot,y])=>{const gl=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBot,.46,24,1,true),glass);gl.position.y=y;hg.add(gl)});   // deux bulbes de verre
+  const s1=new THREE.Mesh(new THREE.ConeGeometry(.22,.22,24),sand);s1.position.y=.19;hg.add(s1);
+  const s2=new THREE.Mesh(new THREE.ConeGeometry(.12,.14,24),sand);s2.rotation.x=Math.PI;s2.position.y=.62;hg.add(s2);
+  for(let k=0;k<3;k++){const a=k*Math.PI*2/3,po=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,8),wood);po.position.set(Math.cos(a)*.3,.55,Math.sin(a)*.3);po.castShadow=true;hg.add(po)}
   // dé
   const pip={1:[[64,64]],2:[[36,36],[92,92]],3:[[34,34],[64,64],[94,94]],4:[[36,36],[92,36],[36,92],[92,92]],5:[[34,34],[94,34],[64,64],[34,94],[94,94]],6:[[36,30],[92,30],[36,64],[92,64],[36,98],[92,98]]};
   const dmat=[3,4,1,6,2,5].map(v=>new THREE.MeshStandardMaterial({roughness:.4,map:canvasTex(g=>{g.fillStyle="#fff6ea";g.fillRect(0,0,128,128);g.fillStyle=v===1?"#ef233c":"#2a0a10";pip[v].forEach(([a,b])=>{g.beginPath();g.arc(a,b,v===1?17:12,0,7);g.fill()})})}));
-  const dieG=new THREE.Group(),cube=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8),dmat);cube.castShadow=true;dieG.add(cube);dieG.position.set(0,.4,5.1);sc.add(dieG);
+  const dieG=new THREE.Group(),cube=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8),dmat);cube.castShadow=true;dieG.add(cube);dieG.position.set(2.3,.7,.9);sc.add(dieG);
   // flocons
   const n=420,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*30;pos[i*3+1]=Math.random()*12;pos[i*3+2]=(Math.random()-.5)*24}
   const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(pos,3));
   const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:"#fff",size:.07,transparent:true,opacity:.75}));sc.add(snow);
-  G={rn,sc,cam,cube,dieG,pawns:[],snow,tgt:new THREE.Vector3(0,0,.4),idle:0};
+  G={rn,sc,cam,cube,dieG,labels,pawns:[],snow,tgt:new THREE.Vector3(0,0,.4),idle:0};
   const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(cv);
   let last=performance.now();
   const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -813,9 +856,9 @@ function init3D(){
     let want=new THREE.Vector3(0,0,.4);
     if(mode==="home"){G.idle+=dt*.12}
     else if(S.tm[S.turn]&&G.pawns[S.turn]){want=G.pawns[S.turn].position.clone().multiplyScalar(.35);want.y=0}
-    if(mode==="host"&&innerWidth>760)want.x+=(document.documentElement.dir==="rtl"?-1:1)*1.2;
+    if(mode==="host"&&innerWidth>760)want.x+=(document.documentElement.dir==="rtl"?-1:1)*2;
     G.tgt.lerp(want,.04);
-    const far=Math.min(3,Math.max(1,1.75/cam.aspect)),sx=mode==="home"?Math.sin(G.idle)*4:0;
+    const far=Math.min(3.2,Math.max(1.2,2.05/cam.aspect)),sx=mode==="home"?Math.sin(G.idle)*4:0;
     cam.position.set(G.tgt.x+sx,G.tgt.y+9.2*far,G.tgt.z+8.6*far);cam.lookAt(G.tgt);
     if(!document.body.classList.contains("phone"))rn.render(sc,cam);requestAnimationFrame(loop)};
   requestAnimationFrame(loop);
@@ -838,7 +881,7 @@ function animDie(v,done){
   ax=new THREE.Vector3(Math.random()-.5,Math.random()+.2,Math.random()-.5).normalize(),sp=7+Math.random()*4,yaw=(Math.random()-.5)*1.4,y0=G.dieG.rotation.y;
   tween(1400,k=>{const e=1-Math.pow(1-k,3);
     if(k<.72){c.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(ax,sp*e*Math.PI))}else c.quaternion.slerp(tq,(k-.72)/.28);
-    G.dieG.position.y=.4+Math.abs(Math.sin(k*Math.PI*3))*(1-k)*1.6;G.dieG.rotation.y=y0+yaw*e},()=>{c.quaternion.copy(tq);done()});
+    G.dieG.position.y=.7+Math.abs(Math.sin(k*Math.PI*3))*(1-k)*1.6;G.dieG.rotation.y=y0+yaw*e},()=>{c.quaternion.copy(tq);done()});
 }
 function hop(ti,a,b,done){
   if(!G||!G.pawns[ti]){setTimeout(done,180);return}
@@ -923,7 +966,7 @@ function teamsHtml(){
   return`<div class="teams">${S.tm.map((tm,i)=>{const pl=members(i).map(p=>esc(p.nm)).join(", ");
     return`<div class="team ${i===S.turn&&S.ph!=="win"?"on":""}"><span class="dot" style="background:${tm.c}"></span><div><b>${esc(tm.n)}</b><br><small>${t("sq")} ${tm.p}/${LAST}${pl?" · "+pl:""}</small></div><div class="sc">${tm.s}<br><small>${t("pts")}</small></div></div>`}).join("")}</div>`;
 }
-const legend=()=>`<div class="legend">${ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${c} · ${esc(t("cat")[c])}</span>`).join("")}<span class="cat" style="background:#fff;color:#ef233c">★ ${esc(t("allPlay"))}</span></div>`;
+const legend=()=>`<div class="legend">${ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${esc(ab(c))} · ${esc(t("cat")[c])}</span>`).join("")}<span class="cat" style="background:${APC};color:#fff">${esc(ab("all"))} · ${esc(t("allPlay"))}</span></div>`;
 function drawerNames(){
   const ids=Object.entries(S.dr);if(!ids.length)return"";
   return`<div class="msg">${esc(t("drawer"))} : ${ids.map(([ti,peer])=>{const p=players.find(x=>x.peer===peer);return`<b style="color:${team(+ti).c}">${esc(p?p.nm:"?")}</b>`}).join(" · ")}</div>`;
@@ -959,12 +1002,14 @@ function renderHost(){
   P.innerHTML=h;renderTrack($("#track"),true);
 }
 function playersHtml(){return players.length?players.map(p=>`<span style="border-inline-start:4px solid ${team(p.tm).c||"#888"}">${esc(p.nm)}</span>`).join(""):esc(t("none"))}
+/* Mini-plateau (téléphones et mode sans 3D) : même parcours que le plateau 3D, sur la grille 11 × 9. */
 function renderTrack(el,big){
-  if(!el)return;const rows=[[],[],[],[]];
-  TILES.forEach((ti,i)=>{const row=Math.floor(i/11),dots=S.tm.map((tm,k)=>tm.p===i?`<b style="background:${tm.c};inset:${k<2?"6%":"auto"} ${k%2?"6%":"auto"} ${k>1?"6%":"auto"} ${k%2?"auto":"6%"}"></b>`:"").join("");
-    rows[row].push(`<i style="background:${ti.s?"#fff":ti.f?"#ffd166":CC[ti.cat]};${ti.all?"outline:2px solid #fff;outline-offset:-4px;":""}">${ti.s?"GO":ti.f?"★":ti.all?"★":ti.cat}${dots}</i>`)});
-  rows.forEach((r,i)=>{if(i%2)r.reverse()});
-  el.className="mini";el.style.fontSize=big?"14px":"";el.innerHTML=rows.reverse().map(r=>r.join("")).join("");
+  if(!el)return;
+  el.className="mini";el.style.fontSize=big?"14px":"";
+  el.innerHTML=TILES.map((ti,i)=>{const[c,r]=PATH[i];
+    const dots=S.tm.map((tm,k)=>tm.p===i?`<b style="background:${tm.c};inset:${k<2?"6%":"auto"} ${k%2?"6%":"auto"} ${k>1?"6%":"auto"} ${k%2?"auto":"6%"}"></b>`:"").join("");
+    const lbl=ti.s?"▶":ti.f?"★":ti.all?ab("all"):ab(ti.cat);
+    return`<i class="${ti.all?"ap":""}" style="grid-column:${c+1};grid-row:${r+1};background:${tileCol(ti)}">${esc(lbl)}${dots}</i>`}).join("");
 }
 
 /* ---------- réseau (PeerJS) ----------
@@ -1201,7 +1246,8 @@ function applyLang(){
   $("#joinCode").placeholder=t("code");$("#bWords").textContent=t("words");$("#bInvite").textContent=t("invite");
   $("#qTitle").textContent=t("scan");$("#qClose").textContent=t("close");$("#eTitle").textContent=t("editW");$("#eHint").textContent=t("editHint");
   $("#eSave").textContent=t("save");$("#eCopy").textContent=t("copy");$("#eReset").textContent=t("reset");$("#eClose").textContent=t("close");
-  $("#eExport").textContent=t("export");$("#hResume").textContent=t("resume");renderCats();
+  $("#eExport").textContent=t("export");
+  drawLabels();if(document.fonts)document.fonts.load(`800 40px ${canvasFont().split(",")[0]}`,"Aأ").then(drawLabels).catch(()=>{});$("#hResume").textContent=t("resume");renderCats();
   if(mode==="host")renderHost();if(mode==="phone")renderPhone();if(!$("#edBox").classList.contains("hide"))edTabs();
 }
 function renderCats(){$("#hCats").innerHTML=ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${esc(t("cat")[c])} · ${DB[c].length}</span>`).join("")}
@@ -1261,6 +1307,7 @@ $("#joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("#hJoin").cli
 
 /* ---------- démarrage ---------- */
 const has3d=init3D();if(!has3d)document.body.classList.add("no3d");
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawLabels);   // redessine les cases une fois les polices chargées
 applyLang();
 loadWords();
 document.addEventListener("pointerdown",keepAwake);
