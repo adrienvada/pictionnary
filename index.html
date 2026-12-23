@@ -808,6 +808,18 @@ const players=[],lastAct={};   // players : téléphones identifiés {peer:pid,n
 
 /* ---------- son ---------- */
 let AC=null;
+/* Son de fin du chrono, différent des bips : trois notes descendantes puis une sonnerie grave (buzzer). */
+function timeUpSound(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime;
+    const tone=(f,type,start,dur,vol)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t0+start);g.gain.exponentialRampToValueAtTime(vol,t0+start+.02);g.gain.setValueAtTime(vol,t0+start+dur-.08);g.gain.exponentialRampToValueAtTime(.0001,t0+start+dur);
+      o.connect(g).connect(AC.destination);o.start(t0+start);o.stop(t0+start+dur+.05)};
+    [988,784,587].forEach((f,i)=>tone(f,"triangle",i*.16,.15,.3));
+    tone(150,"sawtooth",.5,1,.22);tone(157,"sawtooth",.5,1,.22);tone(75,"square",.5,1,.08);
+  }catch(e){}
+}
+// Les navigateurs de téléphone n'autorisent le son qu'après un appui : on « débloque » l'audio au premier contact
+addEventListener("pointerdown",()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}},{passive:true});
 function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 /* ---------- 3D ---------- */
@@ -958,7 +970,7 @@ function startTimer(){
 function tick(){
   const l=Math.max(0,Math.ceil((endAt-Date.now())/1000));
   if(l!==S.left){S.left=l;if(l<=5&&l>0)beep(900,.07);updTimer();pub()}
-  if(l<=0){clearInterval(tmr);S.ph="judge";beep(260,.7);full()}
+  if(l<=0){clearInterval(tmr);S.ph="judge";timeUpSound();full()}
 }
 function found(ti){
   if(S.ph!=="draw"&&S.ph!=="judge")return;if(!S.all)ti=S.turn;if(!S.tm[ti])return;
@@ -1344,7 +1356,7 @@ function onHostData(d,via){
   const prev=hostS;hostS=d.s;setAp(hostS.ap);
   // Nouvelle partie (autre identifiant) : on oublie l'équipe et les prénoms de la précédente, on repart du choix de l'équipe
   if(!viewOnly&&hostS.gid&&me.gid!==hostS.gid){if(me.tm>=0||(me.ppl||[]).length){me.tm=-1;me.ppl=[];dTm=-1;dPpl="";phoneState="wait"}me.gid=hostS.gid;lsSet("pict-me",me)}
-  if(prev&&prev.ph==="draw"&&hostS.ph==="judge")buzz([300,120,300]);   // fin du chrono
+  if(prev&&prev.ph==="draw"&&hostS.ph==="judge"){buzz([300,120,300]);timeUpSound()}   // fin du chrono : vibration et son
   if(!viewOnly&&prev&&prev.ph!=="word"&&hostS.ph==="word"&&(hostS.all||hostS.turn===me.tm))buzz(200);   // à notre équipe de dessiner
   const key=JSON.stringify({...hostS,left:0,q:0});
   if(key!==phoneKey){phoneKey=key;renderPhone()}else updPhoneTimer();
