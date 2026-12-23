@@ -75,6 +75,7 @@ input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--li
 <style>
 #panel{position:fixed;z-index:2;top:64px;inset-inline-end:16px;bottom:16px;width:min(390px,calc(100% - 32px));overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(6px)}
 #panel h3{font-size:24px}
+#panel>*{flex-shrink:0}   /* le panneau défile plutôt que d'écraser son contenu */
 .teams{display:grid;gap:6px}
 .team{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,246,234,.06)}
 .team.on{background:rgba(255,197,49,.16);outline:2px solid var(--acc)}
@@ -88,6 +89,7 @@ input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--li
 .word .w1{font-size:30px;font-weight:800;line-height:1.1}
 .word .w2{font-size:18px;color:#6b3440}
 .word .ar{direction:rtl}
+[data-hold]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .word.veil{background:repeating-linear-gradient(45deg,#3a1018 0 12px,#45141d 12px 24px);color:var(--ink);font-weight:700;min-height:110px;display:grid;place-items:center;cursor:pointer}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .msg{color:var(--mut);font-size:15px}
@@ -109,6 +111,12 @@ input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--li
 }
 body.no3d #cv{display:none}
 body.no3d #track{display:grid;max-width:560px;margin:72px auto 0!important}
+/* écran peu haut (téléphone à l'horizontale posé au centre) : panneau compact pour garder le chrono visible */
+@media(max-height:520px) and (min-width:761px){
+  #top{padding:6px 12px}#panel{top:52px;bottom:8px;padding:10px;gap:8px;width:min(320px,calc(100% - 32px))}
+  #panel h3{font-size:18px}.team{padding:3px 8px;gap:8px}.team .sc{font-size:15px}
+  .ring{width:96px;height:96px}.ring b{font-size:34px}#panel .legend{display:none}#panel .die{font-size:40px}
+}
 body.no3d #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;width:min(560px,calc(100% - 24px));margin:12px auto 16px;overflow:visible}
 </style>
 <section id="hostUi" class="hide">
@@ -691,12 +699,12 @@ const T={
 fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Ouvrir le plateau",join:"Rejoindre",code:"Code",
 teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
 noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
-turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",apSet:"Défi « Tous jouent »",apN:n=>`1 tour sur ${n}`,apNext:"Prochain mot : défi « Tous jouent » !",allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
+turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone. Maintiens la carte pour voir le mot.`,passAny:"✏️ Un joueur de l'équipe dessine : maintiens la carte pour voir le mot.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 tour sur ${n}`,apNext:"Prochain mot : défi « Tous jouent » !",allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
 drawer:"Dessine",hold:"Dessinateur : maintenez ici pour voir le mot",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
 won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
 editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
 youDraw:"C'est toi qui dessines !",guess:"Devine ce que dessine ton équipe !",watch:"Regarde le plateau",foundMsg:"trouve le mot",missMsg:"n'a pas trouvé. Équipe suivante.",
-gainPts:"pt",invite:"QR",change:"Changer",phoneHint:"Le plateau est sur l'écran principal : ton téléphone sert de manette.",noPhone:"Cette page ne peut pas se connecter à la partie ici. Jouez sur l'écran principal.",
+gainPts:"pt",invite:"QR",change:"Changer",phoneHint:"Le plateau est sur l'écran central : ce téléphone sert à toute l'équipe.",noPhone:"Cette page ne peut pas se connecter à la partie ici. Jouez sur l'écran principal.",
 saved:"Enregistré",teamWord:"Équipe",found2:"a trouvé",ctl:"Manette",
 connecting:"Connexion au serveur des téléphones…",netRetry:"Serveur des téléphones injoignable, nouvelle tentative… La partie continue sur cet écran.",newCode:"Ce code était déjà pris : nouveau code, faites rescanner le QR code.",
 lost:"Connexion perdue, reconnexion…",notFound:"Partie introuvable pour l'instant (vérifie le code). Nouvelle tentative…",export:"Exporter (words.json)",resume:"Reprendre la partie",full:"Plein écran",
@@ -705,7 +713,7 @@ cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Open the board",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
 noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
-turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",apSet:"“All play” challenge",apN:n=>`1 turn in ${n}`,apNext:"Next word: “All play” challenge!",allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
+turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone. Hold the card to see the word.`,passAny:"✏️ A team member draws: hold the card to see the word.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 turn in ${n}`,apNext:"Next word: “All play” challenge!",allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
 drawer:"Drawing",hold:"Drawer: press and hold to see the word",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
 won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
 editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
@@ -719,7 +727,7 @@ cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"افتح اللوحة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
-turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",apSet:"تحدّي «الجميع يلعب»",apN:n=>`دور من كل ${n}`,apNext:"الكلمة التالية: تحدّي «الجميع يلعب»!",allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
+turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف. اضغط مطولاً على البطاقة لرؤية الكلمة.`,passAny:"✏️ أحد لاعبي الفريق يرسم: اضغط مطولاً على البطاقة لرؤية الكلمة.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`دور من كل ${n}`,apNext:"الكلمة التالية: تحدّي «الجميع يلعب»!",allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
 drawer:"يرسم",hold:"الرسّام: اضغط مطولاً هنا لرؤية الكلمة",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
 won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
 editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
@@ -776,7 +784,7 @@ const tileCol=ti=>ti.s?"#ffffff":ti.f?"#ffd166":CC[ti.cat];
 /* ---------- état ---------- */
 let mode="home",code=lsGet("pict-code",null),resumeSnap=null;
 if(!code||!/^[a-z0-9]{4}$/.test(code)){code=Math.random().toString(36).slice(2,6).padEnd(4,"x");lsSet("pict-code",code)}
-const fresh=()=>({ph:"lobby",tm:[],turn:0,die:0,cat:null,all:false,w:null,left:60,dur:60,m:null,win:-1,dr:{},nT:2,names:null,ap:3,nd:0});
+const fresh=()=>({ph:"lobby",tm:[],turn:0,die:0,cat:null,all:false,w:null,left:60,dur:60,m:null,win:-1,dn:{},nT:2,names:null,ap:3,nd:0,ros:[[],[],[],[]]});
 let S=fresh();
 let endAt=0,tmr=null,reveal=false;
 const players=[],lastAct={};   // players : téléphones identifiés {peer:pid,nm,tm,lg}
@@ -891,10 +899,13 @@ function hop(ti,a,b,done){
 
 /* ---------- logique hôte ---------- */
 const team=i=>S.tm[i]||{n:"?",c:"#888",p:0,s:0};
-function members(ti){return players.filter(p=>p.tm===ti).sort((a,b)=>a.peer<b.peer?-1:1)}
+/* Joueurs d'une équipe (saisis sur le téléphone de l'équipe). Dans chaque équipe, les dessinateurs se succèdent à tour de rôle :
+   tm.k compte les mots déjà dessinés par l'équipe. */
+const ros=i=>(S.ros&&S.ros[i])||[];
+const cleanPpl=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>String(x).trim().slice(0,20)).filter(Boolean))].slice(0,12);
 function assignDrawers(){
-  S.dr={};const list=S.all?S.tm.map((_,i)=>i):[S.turn];
-  list.forEach(ti=>{const m=members(ti),tm=S.tm[ti];if(m.length){S.dr[ti]=m[tm.k%m.length].peer;tm.k++}});
+  S.dn={};const list=S.all?S.tm.map((_,i)=>i):[S.turn];
+  list.forEach(ti=>{const r=ros(ti),tm=S.tm[ti];if(r.length){S.dn[ti]=r[(tm.k||0)%r.length];tm.k=(tm.k||0)+1}});
 }
 function startGame(){
   const names=[...Array(S.nT)].map((_,i)=>{const el=$("#tn"+i);return(el&&el.value.trim().slice(0,18))||t("tn")[i]});
@@ -928,12 +939,12 @@ function found(ti){
 function missed(){
   if(S.ph!=="draw"&&S.ph!=="judge")return;clearInterval(tmr);S.m={k:"miss",ti:S.turn};S.turn=(S.turn+1)%S.tm.length;S.ph="roll";S.w=null;full();
 }
-function newGame(){clearInterval(tmr);const k={nT:S.nT,dur:S.dur,ap:S.ap};S=fresh();Object.assign(S,k);setPawns();full()}
+function newGame(){clearInterval(tmr);const k={nT:S.nT,dur:S.dur,ap:S.ap,names:S.names,ros:S.ros};S=fresh();Object.assign(S,k);setPawns();full()}
 
 function handleAct(p,a){
   const pl=players.find(x=>x.peer===p.peer);const ti=pl?pl.tm:-1;
   if(a.t==="roll"&&S.ph==="roll"&&ti===S.turn)doRoll();
-  else if(a.t==="skip"&&S.ph==="word"&&(S.dr[ti]===p.peer||ti===S.turn))skipWord();
+  else if(a.t==="skip"&&S.ph==="word"&&((S.dn||{})[ti]!==undefined||ti===S.turn))skipWord();
   else if(a.t==="start"&&S.ph==="word"&&(ti===S.turn||S.all))startTimer();
   else if(a.t==="found"&&(S.ph==="draw"||S.ph==="judge")&&(S.all?ti>=0:ti===S.turn))found(ti);
   else if(a.t==="miss"&&(S.ph==="draw"||S.ph==="judge")&&!S.all&&ti===S.turn)missed();
@@ -964,16 +975,22 @@ function updTimer(){
   const low=S.left<=10;rg.classList.toggle("low",low);a.setAttribute("stroke",low?"#ef233c":"#ffc531");
 }
 function teamsHtml(){
-  return`<div class="teams">${S.tm.map((tm,i)=>{const pl=members(i).map(p=>esc(p.nm)).join(", ");
+  const inWord=["word","draw","judge"].includes(S.ph);
+  return`<div class="teams">${S.tm.map((tm,i)=>{const pl=ros(i).map(n=>inWord&&(S.dn||{})[i]===n?`<u>✏️ ${esc(n)}</u>`:esc(n)).join(", ");
     return`<div class="team ${i===S.turn&&S.ph!=="win"?"on":""}"><span class="dot" style="background:${tm.c}"></span><div><b>${esc(tm.n)}</b><br><small>${t("sq")} ${tm.p}/${LAST}${pl?" · "+pl:""}</small></div><div class="sc">${tm.s}<br><small>${t("pts")}</small></div></div>`}).join("")}</div>`;
 }
 const nextAll=s=>s&&s.ap&&((s.nd||0)+1)%s.ap===0;   // le prochain mot sera-t-il un défi ?
 const apBanner=s=>nextAll(s)?`<div class="allp">★ ${esc(t("apNext"))}</div>`:"";
 const legend=()=>`<div class="legend">${ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${esc(ab(c))} · ${esc(t("cat")[c])}</span>`).join("")}<span class="cat" style="background:${APC};color:#fff">${esc(ab("all"))} · ${esc(t("allPlay"))} (${esc(t("apN")(S.ap||3))})</span></div>`;
 function drawerNames(){
-  const ids=Object.entries(S.dr);if(!ids.length)return"";
-  return`<div class="msg">${esc(t("drawer"))} : ${ids.map(([ti,peer])=>{const p=players.find(x=>x.peer===peer);return`<b style="color:${team(+ti).c}">${esc(p?p.nm:"?")}</b>`}).join(" · ")}</div>`;
+  const e=Object.entries(S.dn||{});if(!e.length)return"";
+  return`<div class="msg">✏️ ${esc(t("drawer"))} : ${e.map(([ti,n])=>`<b style="color:${team(+ti).c}">${esc(n)}</b>`).join(" · ")}</div>`;
 }
+// Qui dessinera au prochain mot de l'équipe dont c'est le tour (s = état de l'hôte ou S)
+function nextDrHtml(s){const tm=s.tm[s.turn],r=(s.ros||[])[s.turn]||[];return tm&&r.length?`<div class="msg">${esc(t("nextDr")(r[(tm.k||0)%r.length]))}</div>`:""}
+// Liste des équipes et de leurs joueurs (téléphones, salon de l'écran « plateau seul »)
+function rosterHtml(tms,rs,dn){return`<div class="plist">${tms.map((x,i)=>{const r=(rs||[])[i]||[];
+  return`<span style="display:block;border-radius:10px;border-inline-start:6px solid ${x.c}"><b>${esc(x.n)}</b> : ${r.length?r.map(n=>dn&&dn[i]===n?`<u>✏️ ${esc(n)}</u>`:esc(n)).join(", "):esc(t("noPpl"))}</span>`}).join("")}</div>`}
 function renderHost(){
   const P=$("#panel");let h="";
   if(S.ph==="lobby"){
@@ -989,7 +1006,7 @@ function renderHost(){
     <div class="btns"><button data-a="qr" id="lobQr" class="${net==="ready"?"":"hide"}">${esc(t("scan"))}</button><button class="big" data-a="start">${esc(t("start"))}</button></div></div>${legend()}`;
   }else{
     h=teamsHtml();const tm=team(S.turn);
-    if(S.ph==="roll")h+=`<div><div class="msg">${msgText(S.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3></div>${apBanner(S)}<button class="big" data-a="roll">🎲 ${esc(t("roll"))}</button>`;
+    if(S.ph==="roll")h+=`<div><div class="msg">${msgText(S.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3>${nextDrHtml(S)}</div>${apBanner(S)}<button class="big" data-a="roll">🎲 ${esc(t("roll"))}</button>`;
     else if(S.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
     else if(S.ph==="moving")h+=`<div class="die">${S.die}</div><div class="msg" style="text-align:center">${msgText(S.m)}</div>`;
     else if(S.ph==="word"||S.ph==="draw"||S.ph==="judge"){
@@ -997,7 +1014,8 @@ function renderHost(){
       if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
       h+=drawerNames();
       if(S.ph!=="word")h+=S.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,S.dur)}`:ringHtml(S.left,S.dur);
-      h+=wordCard(S.w,reveal,L);
+      // Avec au moins un téléphone, l'écran central ne montre jamais le mot ; sans téléphone, carte à maintenir.
+      h+=players.length?`<p class="msg">${esc(t("onPhone"))}</p>`:wordCard(S.w,reveal,L);
       if(S.ph==="word")h+=`<div class="btns"><button data-a="skip">↻ ${esc(t("another"))}</button><button class="big" data-a="timer">⏱ ${esc(t("startT"))}</button></div>`;
       else if(S.all)h+=`<div class="btns">${S.tm.map((x,i)=>`<button data-a="found" data-n="${i}" style="background:${x.c};color:#1d0509">${esc(x.n)} ✓</button>`).join("")}<button class="no" data-a="miss">${esc(t("nobody"))}</button></div>`;
       else h+=`<div class="btns"><button class="ok" data-a="found" data-n="${S.turn}">✓ ${esc(t("found"))}</button><button class="no" data-a="miss">✗ ${esc(t("missed"))}</button></div>`;
@@ -1006,7 +1024,10 @@ function renderHost(){
   }
   P.innerHTML=h;renderTrack($("#track"),true);
 }
-function playersHtml(){return players.length?players.map(p=>`<span style="border-inline-start:4px solid ${team(p.tm).c||"#888"}">${esc(p.nm)}</span>`).join(""):esc(t("none"))}
+// Salon : chaque équipe, ses joueurs, et 📱 quand son téléphone est connecté
+const lobbyTeams=()=>[...Array(S.nT)].map((_,i)=>({n:(S.names&&S.names[i])||t("tn")[i],c:TEAMC[i]}));
+function playersHtml(){return lobbyTeams().map((x,i)=>{const r=ros(i),ph=players.some(p=>p.tm===i);
+  return`<span style="display:block;border-radius:10px;border-inline-start:6px solid ${x.c}">${ph?"📱 ":""}<b>${esc(x.n)}</b> : ${r.length?esc(r.join(", ")):esc(t("noPpl"))}</span>`}).join("")}
 /* Mini-plateau (téléphones et mode sans 3D) : même parcours que le plateau 3D, sur la grille 11 × 9. */
 function renderTrack(el,big){
   if(!el)return;
@@ -1022,10 +1043,10 @@ function renderTrack(el,big){
    1. PeerJS (WebRTC, liaison directe) : l'hôte ouvre le pair PEER_PREFIX+code ;
    2. relais MQTT (brokers publics, WebSocket) : sujets RELAY_TOPIC+code+"/h" (hôte → téléphones) et "/p" (téléphones → hôte).
    La liaison directe échoue sur certains réseaux (box qui isole les appareils, Wi-Fi invité, 4G…) ; le relais passe partout où le web passe.
-   Téléphone → hôte : {pid, id:{pid,nm,tm,lg}} identité · {pid, act:{k,t}} action · {pid, hb:1, id} signe de vie · {pid, hello:1} (relais : « envoie l'état »)
+   Téléphone → hôte : {pid, id:{pid,tm,lg,ppl?}} identité de l’équipe (tm -1 = écran « plateau seul ») · {pid, act:{k,t}} action · {pid, hb:1, id} signe de vie · {pid, hello:1} (relais : « envoie l'état »)
    Hôte → téléphones : {s:pack()} état complet (à chaque changement, à chaque arrivée, toutes les 4 s sur le relais) · {hb:1}
    Un message peut arriver par les deux voies : l'état est idempotent et les actions sont dédoublonnées par k.
-   pid = identifiant stable du téléphone (sessionStorage) : il survit aux reconnexions et sert pour S.dr. */
+   pid = identifiant stable du téléphone (sessionStorage) : il survit aux reconnexions. */
 const HB_MS=4000,DEAD_MS=13000;
 const QS=new URLSearchParams(location.search);   // options de test : ?relay=ws://…,ws://…  ?p2p=0
 const RELAY_URLS=(QS.get("relay")||"wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt").split(",");
@@ -1035,7 +1056,7 @@ let peer=null,hbTimer=null;
 const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(e){}};
 const validPid=v=>typeof v==="string"&&/^[a-z0-9]{6,16}$/.test(v);
 const newCode=()=>{let c="";while(c.length<4)c+=Math.random().toString(36).slice(2);return c.slice(0,4)};
-function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dr:S.dr,ap:S.ap||3,nd:S.nd||0,pl:players.map(p=>({peer:p.peer,nm:p.nm,tm:p.tm}))}}
+function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s,k:x.k||0})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dn:S.dn||{},ap:S.ap||3,nd:S.nd||0,ros:[0,1,2,3].map(ros),lt:S.ph==="lobby"?lobbyTeams():null}}
 /* Chaque nouvel état porte un numéro croissant q : un téléphone ignore un état plus ancien arrivé en retard par l'autre voie.
    q part de l'heure courante, donc reste croissant après un rechargement de l'écran principal. */
 let seq=0;
@@ -1136,18 +1157,22 @@ function onPhoneData(pid,d){
   }
 }
 function setPlayer(pid,id){
-  const nm=typeof id.nm==="string"?id.nm.trim().slice(0,20):"",i=players.findIndex(p=>p.peer===pid);
-  const v={peer:pid,nm,tm:Number.isInteger(id.tm)?id.tm:-1,lg:["fr","en","ar"].includes(id.lg)?id.lg:"fr"};
-  if(!nm){if(i<0)return;players.splice(i,1)}
-  else if(i>=0){const p=players[i];if(p.nm===v.nm&&p.tm===v.tm&&p.lg===v.lg)return;Object.assign(p,v)}   // doublon (deux voies) : rien à faire
-  else players.push(v);
-  playersChanged();
+  const tm=Number.isInteger(id.tm)&&id.tm>=0&&id.tm<4?id.tm:-1,i=players.findIndex(p=>p.peer===pid);
+  const v={peer:pid,tm,lg:["fr","en","ar"].includes(id.lg)?id.lg:"fr"};let ch=false;
+  if(tm<0){if(i<0)return;players.splice(i,1);ch=true}   // écran « plateau seul » ou téléphone sans équipe
+  else{
+    if(i<0){players.push(v);ch=true}
+    else{const p=players[i];if(p.tm!==v.tm||p.lg!==v.lg){Object.assign(p,v);ch=true}}   // doublon (deux voies) : rien à faire
+    const r=cleanPpl(id.ppl);
+    if(r.length&&JSON.stringify(r)!==JSON.stringify(ros(tm))){if(!S.ros)S.ros=[[],[],[],[]];S.ros[tm]=r;ch=true}
+  }
+  if(ch)playersChanged();
 }
 function playersChanged(){
   if(mode!=="host")return;
   if(S.ph==="lobby"){const pl=$("#plist");if(pl)pl.innerHTML=playersHtml()}
   else if(S.ph!=="draw")renderHost();
-  pub();   // les écrans « plateau seul » affichent les prénoms
+  pub();snap();   // téléphones et écrans « plateau seul » affichent les joueurs
 }
 function hostBeat(){
   const now=Date.now();
@@ -1200,14 +1225,21 @@ function toggleFull(){
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- téléphone ---------- */
-let me=lsGet("pict-me",{nm:"",tm:-1,lg:L}),hostS=null,actK=Date.now(),phoneKey="",phoneState="wait";
+let me=lsGet("pict-me",{tm:-1,lg:L,ppl:[]}),preveal=false,dTm=-1,dPpl="",pplErr=false,hostS=null,actK=Date.now(),phoneKey="",phoneState="wait";
 let pnet="connecting",hconn=null,lastP2P=0,lastRelay=0,phoneTries=0,phoneRetry=null;   // pnet : "connecting" | "ok" | "lost" | "notfound"
 const myPid=(()=>{let v=null;try{v=sessionStorage.getItem("pict-pid")}catch(e){}
   if(!validPid(v)){v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,12);try{sessionStorage.setItem("pict-pid",v)}catch(e){}}return v})();
 const hostAlive=()=>!!(hconn&&hconn.open)||Date.now()-lastRelay<DEAD_MS;
 function sendUp(d){d.pid=myPid;send(hconn,d);relayPub("/p",d)}   // par les deux voies
-const myId=()=>me.nm?{pid:myPid,nm:me.nm,tm:me.tm,lg:me.lg||L}:null;
-function sendId(){if(viewOnly)sendUp({id:{pid:myPid,nm:""}});else if(me.nm)sendUp({id:myId()})}
+// Identité d'un téléphone d'équipe. Les prénoms partent quand on valide l'équipe, ou si l'hôte ne les a plus (rechargé sans sauvegarde).
+const myPpl=()=>cleanPpl(me.ppl);
+function myId(withPpl){
+  if(me.tm<0||!myPpl().length)return null;
+  const id={pid:myPid,tm:me.tm,lg:me.lg||L};
+  if(withPpl||(hostS&&!((hostS.ros||[])[me.tm]||[]).length))id.ppl=myPpl();
+  return id;
+}
+function sendId(withPpl){if(viewOnly)sendUp({id:{pid:myPid,tm:-1}});else{const id=myId(withPpl);if(id)sendUp({id})}}
 function sendAct(type){actK++;sendUp({act:{k:actK,t:type}})}
 function setPnet(v){if(pnet!==v){pnet=v;renderPhone()}}
 function phoneConnect(){
@@ -1255,12 +1287,13 @@ function onHostData(d,via){
   if(hostS&&q<=(Number(hostS.q)||0))return;   // déjà reçu (doublon) ou plus ancien
   const prev=hostS;hostS=d.s;
   if(prev&&prev.ph==="draw"&&hostS.ph==="judge")buzz([300,120,300]);   // fin du chrono
+  if(!viewOnly&&prev&&prev.ph!=="word"&&hostS.ph==="word"&&(hostS.all||hostS.turn===me.tm))buzz(200);   // à notre équipe de dessiner
   const key=JSON.stringify({...hostS,left:0,q:0});
   if(key!==phoneKey){phoneKey=key;renderPhone()}else updPhoneTimer();
 }
 function phoneBeat(){
   // Le signe de vie porte l'identité : un écran principal rechargé retrouve ainsi tous les joueurs en moins de 4 s.
-  const hb={pid:myPid,hb:1};if(me.nm&&!viewOnly)hb.id=myId();
+  const hb={pid:myPid,hb:1};if(!viewOnly){const id=myId();if(id)hb.id=id}
   if(hconn&&hconn.open){
     if(Date.now()-lastP2P>DEAD_MS){try{hconn.close()}catch(e){}}   // liaison directe muette : on la relance
     else send(hconn,hb);
@@ -1295,8 +1328,7 @@ function enterView(){
 // Recopie l'état de l'hôte dans S et anime le plateau : un pas à la fois comme sur l'écran principal, sinon placement direct.
 function syncBoard(s){
   const prevTm=S.tm,prevPh=S.ph,tm=s.tm.map(x=>({...x}));
-  Object.assign(S,{ph:s.ph,turn:s.turn,die:s.die,cat:s.cat,all:s.all,left:s.left,dur:s.dur,m:s.m,win:s.win,dr:s.dr||{},ap:s.ap||3,nd:s.nd||0});
-  players.length=0;(s.pl||[]).forEach(p=>players.push(p));
+  Object.assign(S,{ph:s.ph,turn:s.turn,die:s.die,cat:s.cat,all:s.all,left:s.left,dur:s.dur,m:s.m,win:s.win,dn:s.dn||{},ap:s.ap||3,nd:s.nd||0,ros:s.ros||[]});
   if(!G||tm.length!==prevTm.length||tm.some((x,i)=>x.c!==prevTm[i].c)){S.tm=tm;setPawns()}
   else{tm.forEach((x,i)=>{const a=prevTm[i].p;if(x.p===a+1)hop(i,a,x.p,()=>{});else if(x.p!==a&&G.pawns[i])G.pawns[i].position.copy(pawnXYZ(i,x.p))});S.tm=tm}
   if(s.ph==="rolling"&&prevPh!=="rolling")animDie(s.die,()=>{});
@@ -1306,12 +1338,12 @@ function renderView(){
   let h=pnet==="ok"?"":`<div class="allp" role="status">${esc(t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost"))}</div>`;
   if(!s||s.ph==="lobby"){
     if(s)syncBoard(s);
-    P.innerHTML=h+`<h3>${esc(t("viewTitle"))}</h3><p class="msg">${esc(t("waitHost"))}</p>${legend()}<button data-a="vexit">${esc(t("vexit"))}</button>`;
+    P.innerHTML=h+`<h3>${esc(t("viewTitle"))}</h3><p class="msg">${esc(t(s?"waitStart":"waitHost"))}</p>${s?rosterHtml(s.lt||[],s.ros):""}${legend()}<button data-a="vexit">${esc(t("vexit"))}</button>`;
     renderTrack($("#track"),true);return;
   }
   syncBoard(s);
   h+=teamsHtml();const tm=team(S.turn);
-  if(s.ph==="roll")h+=`<div><div class="msg">${msgText(s.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3></div>${apBanner(s)}`;
+  if(s.ph==="roll")h+=`<div><div class="msg">${msgText(s.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3>${nextDrHtml(s)}</div>${apBanner(s)}`;
   else if(s.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
   else if(s.ph==="moving")h+=`<div class="die">${s.die}</div><div class="msg" style="text-align:center">${msgText(s.m)}</div>`;
   else if(["word","draw","judge"].includes(s.ph)){
@@ -1328,29 +1360,39 @@ function renderPhone(){
   const P=$("#phone");const lg=me.lg||L;
   if(phoneState==="fail"){P.innerHTML=`<h2>${esc(t("hTitle"))}</h2><p class="msg">${esc(t("noPhone"))}</p>`;return}
   const s=hostS,netMsg=pnet==="ok"?"":t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost");
+  const tmsOf=x=>x?(x.ph==="lobby"?(x.lt||[]):x.tm):[];
+  // Formulaire : langue, équipe de ce téléphone, prénoms des joueurs de l'équipe
   const joinForm=(tms)=>`<h2>${esc(t("ctl"))}</h2>
-    <label class="msg" for="pName">${esc(t("name"))}</label><input id="pName" maxlength="20" value="${esc(me.nm)}" autocomplete="given-name">
     <label class="msg">${esc(t("lang"))}</label><div class="seg">${[["fr","Français"],["en","English"],["ar","العربية"]].map(([k,v])=>`<button data-a="plang" data-n="${k}" class="${lg===k?"on":""}">${v}</button>`).join("")}</div>
-    <label class="msg">${esc(t("pick"))}</label>${tms.length?`<div class="btns">${tms.map((x,i)=>`<button data-a="pteam" data-n="${i}" style="background:${x.c};color:#1d0509;${me.tm===i?"outline:3px solid #fff":""}">${esc(x.n)}</button>`).join("")}</div>`:`<p class="msg">${esc(t("waitHost"))}</p>`}
+    <label class="msg">${esc(t("pickT"))}</label>${tms.length?`<div class="btns">${tms.map((x,i)=>`<button data-a="pteam" data-n="${i}" style="background:${x.c};color:#1d0509;${dTm===i?"outline:3px solid #fff":""}">${esc(x.n)}</button>`).join("")}</div>`:`<p class="msg">${esc(t("waitHost"))}</p>`}
+    ${dTm>=0&&tms[dTm]?`<label class="msg" for="pPpl">${esc(t("ppl"))}</label><textarea id="pPpl" rows="5" placeholder="Alice&#10;Bilal&#10;Camille" style="font:inherit;font-size:18px;padding:10px;border-radius:12px">${esc(dPpl)}</textarea>
+      ${pplErr?`<p class="msg" style="color:#ff8a8a">${esc(t("pplNeed"))}</p>`:""}<button class="big" data-a="psave">${esc(t("pplGo"))}</button>`:""}
     <button data-a="pview" style="margin-top:8px">${esc(t("viewBtn"))}</button><p class="msg" style="margin:0">${esc(t("viewHint"))}</p>`;
   const banner=netMsg?`<div class="allp" role="status">${esc(netMsg)}</div>`:"";
-  if(!s){P.innerHTML=joinForm([])+(pnet==="ok"?"":`<p class="msg">${esc(netMsg)}</p>`);return}
-  if(me.tm<0||!s.tm[me.tm]||!me.nm||phoneState==="edit"){P.innerHTML=banner+joinForm(s.tm.length?s.tm:[]);return}
-  const my=s.tm[me.tm],cur=s.tm[s.turn]||my,isDr=s.dr&&s.dr[me.tm]===myPid,myTurn=s.turn===me.tm,inPlay=s.all||myTurn;
+  if(!s){P.dataset.fk="";P.innerHTML=joinForm([])+(pnet==="ok"?"":`<p class="msg">${esc(netMsg)}</p>`);return}
+  const tms=tmsOf(s);
+  if(me.tm<0||!tms[me.tm]||!myPpl().length||phoneState==="edit"){
+    if(dTm<0&&me.tm>=0){dTm=me.tm;dPpl=myPpl().join("\n")}
+    // Ne redessine le formulaire que s'il change : sinon une mise à jour de l'hôte effacerait la saisie en cours
+    const fk=JSON.stringify([tms,netMsg,dTm,pplErr,lg]);if(P.dataset.fk===fk)return;P.dataset.fk=fk;
+    P.innerHTML=banner+joinForm(tms);return}
+  P.dataset.fk="";
+  const my=tms[me.tm],cur=s.tm[s.turn]||my,myTurn=s.turn===me.tm,drawing=s.all||myTurn,dn=s.dn||{};
   Object.assign(S,{tm:s.tm,turn:s.turn,dur:s.dur,left:s.left});
-  let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(me.nm)} · ${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px" data-a="pedit">${esc(t("change"))}</button></div>`;
-  if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitHost"))}</p>`;
-  else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${apBanner(s)}${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
+  let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px" data-a="pedit">${esc(t("change"))}</button></div>`;
+  if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitStart"))}</p>`;
+  else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${nextDrHtml(s)}${apBanner(s)}${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
   else if(s.ph==="rolling"||s.ph==="moving")h+=`<div class="die">${s.ph==="moving"?s.die:"?"}</div><p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
   else if(["word","draw","judge"].includes(s.ph)){
     h+=`<div>${catBadge(s.cat)}</div>`;if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
     if(s.ph!=="word")h+=s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>`:ringHtml(s.left,s.dur);
-    if(isDr&&s.w){const ord=lg==="ar"?[2,0,1]:lg==="en"?[1,0,2]:[0,1,2];
-      h+=`<h3>${esc(t("youDraw"))}</h3><div class="word"><div class="w1 bigword ${ord[0]===2?"ar":""}">${esc(s.w[ord[0]])}</div><div class="w2 ${ord[1]===2?"ar":""}">${esc(s.w[ord[1]])}</div><div class="w2 ${ord[2]===2?"ar":""}">${esc(s.w[ord[2]])}</div></div>`}
-    else h+=`<h3>${esc(inPlay?t("guess"):t("watch"))}</h3>`;
-    if(s.ph==="word"&&(isDr||(myTurn&&!s.dr[me.tm])))h+=`<div class="btns"><button data-a="pskip">↻ ${esc(t("another"))}</button><button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button></div>`;
-    if(s.ph!=="word"&&inPlay)h+=`<div class="btns"><button class="ok" data-a="pfound">✓ ${esc(t("found"))}</button>${!s.all&&myTurn?`<button class="no" data-a="pmiss">✗ ${esc(t("missed"))}</button>`:""}</div>`;
+    // Équipe qui dessine : le mot reste caché, le dessinateur maintient la carte pour le voir
+    if(drawing&&s.w)h+=`<p class="msg">${esc(dn[me.tm]?t("passTo")(dn[me.tm]):t("passAny"))}</p>`+wordCard(s.w,preveal,lg);
+    else h+=`<h3>${esc(t("watch"))}</h3>`;
+    if(s.ph==="word"&&drawing)h+=`<div class="btns"><button data-a="pskip">↻ ${esc(t("another"))}</button><button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button></div>`;
+    if(s.ph!=="word"&&drawing)h+=`<div class="btns"><button class="ok" data-a="pfound">✓ ${esc(t("found"))}</button>${!s.all&&myTurn?`<button class="no" data-a="pmiss">✗ ${esc(t("missed"))}</button>`:""}</div>`;
   }else if(s.ph==="win"){const w=s.tm[s.win]||my;h+=`<h2 style="color:${w.c};text-align:center">★ ${esc(w.n)} ${esc(t("won"))}</h2>`}
+  h+=rosterHtml(tms,s.ros,["word","draw","judge"].includes(s.ph)?dn:null);
   h+=`<div id="ptrack"></div>`;
   P.innerHTML=h;renderTrack($("#ptrack"),false);
 }
@@ -1389,7 +1431,7 @@ document.addEventListener("click",e=>{
     case"host":beep(500,.05);startHost();break;
     case"resume":beep(500,.05);if(resumeSnap)resumeHost(resumeSnap);break;
     case"join":{const c=$("#joinCode").value.trim().toLowerCase();if(/^[a-z0-9]{4}$/.test(c))startPhone(c);else $("#joinCode").focus();break}
-    case"nt":S.nT=+n;renderHost();break;
+    case"nt":S.nT=+n;renderHost();pub();break;
     case"dur":S.dur=+n;S.left=+n;renderHost();break;
     case"ap":S.ap=+n;renderHost();break;
     case"start":startGame();break;
@@ -1410,8 +1452,12 @@ document.addEventListener("click",e=>{
     case"edcopy":{const txt=JSON.stringify(DB);const ta=$("#edTxt");navigator.clipboard?.writeText(txt).then(()=>{$("#eCopy").textContent=t("copied");setTimeout(()=>$("#eCopy").textContent=t("copy"),1200)}).catch(()=>{ta.value=txt;ta.select()});break}
     case"edclose":$("#edBox").classList.add("hide");applyLang();break;
     case"plang":me.lg=n;lsSet("pict-me",me);L=n;lsSet("pict-lang",L);applyLang();sendId();break;
-    case"pteam":{const nm=($("#pName")?.value||"").trim().slice(0,20);if(!nm){$("#pName")?.focus();break}me.nm=nm;me.tm=+n;lsSet("pict-me",me);phoneState="wait";sendId();renderPhone();break}
-    case"pedit":phoneState="edit";renderPhone();break;
+    case"pteam":{const ta=$("#pPpl");if(ta)dPpl=ta.value;dTm=+n;pplErr=false;
+      const r=hostS&&(hostS.ros||[])[dTm];if(!dPpl.trim()&&r&&r.length)dPpl=r.join("\n");   // reprend les joueurs déjà saisis pour cette équipe
+      renderPhone();break}
+    case"psave":{const r=cleanPpl(($("#pPpl")?.value||"").split(/[\n,]/));if(!r.length){pplErr=true;renderPhone();break}
+      me.tm=dTm;me.ppl=r;lsSet("pict-me",me);phoneState="wait";pplErr=false;sendId(true);renderPhone();break}
+    case"pedit":phoneState="edit";dTm=me.tm;dPpl=myPpl().join("\n");renderPhone();break;
     case"pview":enterView();break;
     case"vexit":history.replaceState(null,"","#r-"+code);location.reload();break;
     case"proll":sendAct("roll");break;
@@ -1421,8 +1467,15 @@ document.addEventListener("click",e=>{
     case"pmiss":sendAct("miss");break;
   }
 });
-const holdOn=e=>{if(mode!=="host")return;const h=e.target.closest("[data-hold]");if(!h)return;e.preventDefault();if(!reveal){reveal=true;renderHost()}};
-const holdOff=()=>{if(reveal&&mode==="host"){reveal=false;renderHost()}};
+const holdOn=e=>{const h=e.target.closest("[data-hold]");if(!h)return;e.preventDefault();
+  if(mode==="host"&&!reveal){reveal=true;renderHost()}
+  else if(mode==="phone"&&!viewOnly&&!preveal){preveal=true;renderPhone()}};
+const holdOff=()=>{if(reveal&&mode==="host"){reveal=false;renderHost()}if(preveal&&mode==="phone"){preveal=false;renderPhone()}};
+// Salon : les noms d'équipe tapés sur l'écran central partent tout de suite vers les téléphones
+document.addEventListener("input",e=>{if(e.target.id==="pPpl")dPpl=e.target.value});
+document.addEventListener("input",e=>{if(mode!=="host"||S.ph!=="lobby"||!/^tn\d$/.test(e.target.id))return;
+  S.names=lobbyTeams().map((x,i)=>{const el=$("#tn"+i);return(el&&el.value.trim().slice(0,18))||t("tn")[i]});
+  const pl=$("#plist");if(pl)pl.innerHTML=playersHtml();pub()});
 document.addEventListener("pointerdown",holdOn);
 ["pointerup","pointercancel"].forEach(x=>document.addEventListener(x,holdOff));
 document.addEventListener("keydown",e=>{if(e.key===" "&&document.activeElement?.dataset?.hold)holdOn(e)});
