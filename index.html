@@ -94,11 +94,15 @@ body.phone #fab{display:none}   /* le panneau défile plutôt que d'écraser son
 .allp{background:#fff;color:var(--red);border-radius:14px;padding:8px 12px;font-weight:800;text-align:center}
 .allp small{display:block;color:#5a1420;font-weight:600;font-size:13px;line-height:1.3}
 .word{border-radius:18px;background:#fff6ea;color:#2a0a10;padding:14px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
-.word .w1{font-size:30px;font-weight:800;line-height:1.1}
-.word .w2{font-size:18px;color:#6b3440}
+.word .w1{font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.1}
+.word{min-height:170px;display:flex;flex-direction:column;justify-content:center}
+.word .w2{font-size:clamp(18px,5vw,24px);color:#6b3440}
 .word .ar{direction:rtl}
 [data-hold]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.word.veil{background:repeating-linear-gradient(45deg,#3a1018 0 12px,#45141d 12px 24px);color:var(--ink);font-weight:700;min-height:110px;display:grid;place-items:center;cursor:pointer}
+/* carte à maintenir : très visible et facile à viser (joueurs âgés compris) */
+.word.veil{background:var(--acc);color:#2a0a10;font-weight:700;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;cursor:pointer;border:4px solid #fff6ea;box-shadow:0 0 0 4px var(--acc),0 10px 30px rgba(0,0,0,.45)}
+.word.veil .see{font-size:clamp(30px,9vw,48px);font-weight:800;letter-spacing:.02em;line-height:1.1}
+.word.veil small{font-size:clamp(16px,4.5vw,20px);font-weight:700;opacity:.85}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .msg{color:var(--mut);font-size:15px}
 .die{font-size:64px;font-weight:800;text-align:center;line-height:1;color:var(--acc)}
@@ -710,8 +714,8 @@ const T={
 fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Créer une partie",join:"Rejoindre",code:"Code",
 teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
 noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
-turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone. Maintiens la carte pour voir le mot.`,passAny:"✏️ Un joueur de l'équipe dessine : maintiens la carte pour voir le mot.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Maintenez ici pour voir le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
-drawer:"Dessine",hold:"Dessinateur : maintenez ici pour voir le mot",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
+turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone.`,passAny:"✏️ Un joueur de l'équipe dessine.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Gardez le doigt appuyé · le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
+drawer:"Dessine",see:"VOIR LE MOT",hold:"Dessinateur : gardez le doigt appuyé",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
 won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
 editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
 youDraw:"C'est toi qui dessines !",guess:"Devine ce que dessine ton équipe !",watch:"Regarde le plateau",foundMsg:"trouve le mot",missMsg:"n'a pas trouvé. Équipe suivante.",
@@ -724,8 +728,8 @@ cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Create a game",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
 noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
-turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone. Hold the card to see the word.`,passAny:"✏️ A team member draws: hold the card to see the word.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",scr:"Screen",scrBoard:"📺 Board (overview)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Press and hold to see the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
-drawer:"Drawing",hold:"Drawer: press and hold to see the word",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
+turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone.`,passAny:"✏️ A team member draws.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",scr:"Screen",scrBoard:"📺 Board (overview)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Keep your finger pressed · the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
+drawer:"Drawing",see:"SEE THE WORD",hold:"Drawer: keep your finger pressed",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
 won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
 editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
 youDraw:"You're drawing!",guess:"Guess what your team is drawing!",watch:"Watch the board",foundMsg:"got the word",missMsg:"missed. Next team.",
@@ -738,8 +742,8 @@ cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"إنشاء لعبة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
-turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف. اضغط مطولاً على البطاقة لرؤية الكلمة.`,passAny:"✏️ أحد لاعبي الفريق يرسم: اضغط مطولاً على البطاقة لرؤية الكلمة.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`اضغط مطولاً هنا لرؤية الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
-drawer:"يرسم",hold:"الرسّام: اضغط مطولاً هنا لرؤية الكلمة",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
+turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف.`,passAny:"✏️ أحد لاعبي الفريق يرسم.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`أبقِ إصبعك مضغوطاً · الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
+drawer:"يرسم",see:"اعرض الكلمة",hold:"الرسّام: أبقِ إصبعك مضغوطاً",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
 won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
 editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
 youDraw:"أنت من يرسم!",guess:"خمّن ما يرسمه فريقك!",watch:"انظر إلى اللوحة",foundMsg:"وجد الكلمة",missMsg:"لم يجدها. الفريق التالي.",
@@ -969,7 +973,7 @@ function handleAct(p,a){
   const pl=players.find(x=>x.peer===p.peer);const ti=pl?pl.tm:-1;
   if(a.t==="roll"&&S.ph==="roll"&&(ti===S.turn||ti<0))doRoll();   // ti<0 : écran « plateau » (vue d'ensemble)
   else if(a.t==="skip"&&S.ph==="word"&&((S.dn||{})[ti]!==undefined||ti===S.turn))skipWord();
-  else if(a.t==="start"&&S.ph==="word"&&(ti===S.turn||S.all))startTimer();
+  else if(a.t==="start"&&S.ph==="word")startTimer();   // n'importe quel téléphone ou la vue d'ensemble
   else if(a.t==="found"&&(S.ph==="draw"||S.ph==="judge")&&(S.all?ti>=0:ti===S.turn))found(ti);
   else if(a.t==="miss"&&(S.ph==="draw"||S.ph==="judge")&&!S.all&&ti===S.turn)missed();
 }
@@ -985,7 +989,7 @@ function msgText(m){
 const catBadge=c=>c?`<span class="badge" style="background:${CC[c]}">${esc(t("cat")[c])}</span>`:"";
 function wordCard(w,show,lg,label){
   if(!w)return"";
-  if(!show)return`<div class="word veil" data-hold="1" role="button" tabindex="0">${esc(label||t("hold"))}</div>`;
+  if(!show)return`<div class="word veil" data-hold="1" role="button" tabindex="0" aria-label="${esc(t("see"))}"><b class="see">👁 ${esc(t("see"))}</b><small>${esc(label||t("hold"))}</small></div>`;
   const ord=lg==="ar"?[2,0,1]:lg==="en"?[1,0,2]:[0,1,2];
   return`<div class="word" data-hold="1">${ord.map((i,j)=>`<div class="${j?"w2":"w1"} ${i===2?"ar":""}">${esc(w[i])}</div>`).join("")}</div>`;
 }
@@ -1070,6 +1074,7 @@ function renderFab(){
     else if(S.ph==="draw"||S.ph==="judge")f=`<button class="ok" data-a="found" data-n="${S.turn}">✓ ${esc(t("found"))}</button><button class="no" data-a="miss">✗ ${esc(t("missed"))}</button>`;
   }
   else if(viewOnly&&S.ph==="roll")f=`<button class="big" data-a="vroll">🎲 ${esc(t("roll"))}</button>`;
+  else if(viewOnly&&S.ph==="word")f=`<button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button>`;
   F.innerHTML=f;F.classList.toggle("hide",!f);
 }
 // Salon : chaque équipe, ses joueurs, et 📱 quand son téléphone est connecté
@@ -1475,7 +1480,7 @@ function renderPhone(){
     if(drawing&&s.w)h+=`<p class="msg">${esc(dn[me.tm]?t("passTo")(dn[me.tm]):t("passAny"))}</p>`+wordCard(s.w,preveal,lg);
     else if(s.w&&!s.all)h+=wordCard(s.w,preveal,lg,t("holdOther")(cur.n));   // équipe adverse : le mot aussi, en maintenant
     else h+=`<h3>${esc(t("watch"))}</h3>`;
-    if(s.ph==="word"&&drawing)h+=`<div class="btns"><button data-a="pskip">↻ ${esc(t("another"))}</button><button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button></div>`;
+    if(s.ph==="word")h+=`<div class="btns">${drawing?`<button data-a="pskip">↻ ${esc(t("another"))}</button>`:""}<button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button></div>`;
     if(s.ph!=="word"&&drawing)h+=`<div class="btns"><button class="ok" data-a="pfound">✓ ${esc(t("found"))}</button>${!s.all&&myTurn?`<button class="no" data-a="pmiss">✗ ${esc(t("missed"))}</button>`:""}</div>`;
   }else if(s.ph==="win"){const w=s.tm[s.win]||my;h+=`<h2 style="color:${w.c};text-align:center">★ ${esc(w.n)} ${esc(t("won"))}</h2>`}
   h+=rosterHtml(tms,s.ros,["word","draw","judge"].includes(s.ph)?dn:null);
