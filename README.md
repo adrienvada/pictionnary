@@ -7,7 +7,7 @@ En ligne : https://adrienvada.fr/pictionnary/
 ## Jouer
 
 1. **Écran central** (télé, ordinateur, tablette ou téléphone posé à l'horizontale au milieu de la table) : ouvrir la page,
-   **Ouvrir le plateau**, régler les équipes, le chrono et la fréquence des défis « Tous jouent » (1 tour sur 2 ou sur 3).
+   **Créer une partie**, régler les équipes et leurs joueurs, le chrono et la fréquence des cases défi (1 case sur 2 ou sur 3).
    Il affiche le plateau 3D, le dé, le chrono et les équipes, jamais le mot. Bouton ⛶ pour le plein écran.
 2. **Un téléphone par équipe** : scanner le QR code (aucun compte), choisir l'équipe et saisir les prénoms de ses joueurs.
 3. **Lancer la partie**. L'application désigne le dessinateur, à tour de rôle dans chaque équipe. Le mot n'apparaît
