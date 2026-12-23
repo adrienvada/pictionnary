@@ -1020,7 +1020,7 @@ function renderHost(){
     <div class="btns"><button data-a="qr" id="lobQr" class="${net==="ready"?"":"hide"}">${esc(t("scan"))}</button><button class="big" data-a="start">${esc(t("start"))}</button></div></div>${legend()}`;
   }else{
     h=teamsHtml();const tm=team(S.turn);
-    if(S.ph==="roll")h+=`<div><div class="msg">${msgText(S.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3>${nextDrHtml(S)}</div>`;
+    if(S.ph==="roll")h+=`<div><div class="msg">${msgText(S.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3><div>${tileBadge(tm.p)}</div>${nextDrHtml(S)}</div>`;
     else if(S.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
     else if(S.ph==="moving")h+=`<div class="die">${S.die}</div><div class="msg" style="text-align:center">${msgText(S.m)}</div>`;
     else if(S.ph==="word"||S.ph==="draw"||S.ph==="judge"){
@@ -1031,7 +1031,6 @@ function renderHost(){
       // Avec au moins un téléphone, l'écran central ne montre jamais le mot ; sans téléphone, carte à maintenir.
       h+=players.length?`<p class="msg">${esc(t("onPhone"))}</p>`:wordCard(S.w,reveal,L);
     }else if(S.ph==="win"){const w=team(S.win);h+=`<div style="text-align:center"><div class="die" style="color:${w.c}">★</div><h3 style="color:${w.c};font-size:38px">${esc(w.n)} ${esc(t("won"))}</h3></div><button class="big" data-a="again">${esc(t("again"))}</button>`}
-    h+=legend();
     if(fold&&S.ph!=="win")h=compactHtml();else h=foldBtn()+h;
   }
   P.innerHTML=h;renderTrack($("#track"),true);renderFab();
@@ -1040,9 +1039,11 @@ function renderHost(){
 /* Panneau repliable (écran central et « plateau seul ») : replié, il ne garde que l'équipe du tour, la catégorie et le chrono. */
 let fold=lsGet("pict-fold",true);
 const foldBtn=()=>`<button class="foldb" data-a="fold" aria-expanded="${!fold}">${fold?"▸ "+esc(t("unfold")):"▾ "+esc(t("fold"))}</button>`;
+// Type de la case où se trouve l'équipe (★ pour une case défi) : remplace la légende des couleurs
+function tileBadge(p){const ti=TILES[p];return ti&&ti.cat?catBadge(ti.cat)+(ti.all?` <b title="${esc(t("allPlay"))}">★</b>`:""):""}
 function compactHtml(){
   const tm=team(S.turn),word=["word","draw","judge"].includes(S.ph);
-  let h=foldBtn()+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dot" style="background:${tm.c}"></span><b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p} · ${tm.s} ${t("pts")}</span>${word?catBadge(S.cat):""}</div>`;
+  let h=foldBtn()+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dot" style="background:${tm.c}"></span><b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p} · ${tm.s} ${t("pts")}</span>${word?catBadge(S.cat):tileBadge(tm.p)}</div>`;
   if(word){if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}</div>`;h+=drawerNames();
     if(S.ph!=="word")h+=S.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>`:ringHtml(S.left,S.dur);
     if(mode==="host"&&!players.length)h+=wordCard(S.w,reveal,L)}
@@ -1400,12 +1401,12 @@ function renderView(){
   let h=pnet==="ok"?"":`<div class="allp" role="status">${esc(t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost"))}</div>`;
   if(!s||s.ph==="lobby"){
     if(s)syncBoard(s);
-    P.innerHTML=h+`<h3>${esc(t("viewTitle"))}</h3><p class="msg">${esc(t(s?"waitStart":"waitHost"))}</p>${s?rosterHtml(s.lt||[],s.ros):""}${legend()}<button data-a="vexit">${esc(t("vexit"))}</button>`;
+    P.innerHTML=h+`<h3>${esc(t("viewTitle"))}</h3><p class="msg">${esc(t(s?"waitStart":"waitHost"))}</p>${s?rosterHtml(s.lt||[],s.ros):""}<button data-a="vexit">${esc(t("vexit"))}</button>`;
     renderTrack($("#track"),true);return;
   }
   syncBoard(s);
   h+=teamsHtml();const tm=team(S.turn);
-  if(s.ph==="roll")h+=`<div><div class="msg">${msgText(s.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3>${nextDrHtml(s)}</div>`;
+  if(s.ph==="roll")h+=`<div><div class="msg">${msgText(s.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3><div>${tileBadge(tm.p)}</div>${nextDrHtml(s)}</div>`;
   else if(s.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
   else if(s.ph==="moving")h+=`<div class="die">${s.die}</div><div class="msg" style="text-align:center">${msgText(s.m)}</div>`;
   else if(["word","draw","judge"].includes(s.ph)){
@@ -1414,7 +1415,7 @@ function renderView(){
     h+=drawerNames();
     h+=s.ph==="word"?`<p class="msg">${esc(t("wordWait"))}</p>`:s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,s.dur)}`:ringHtml(s.left,s.dur);
   }else if(s.ph==="win"){const w=team(s.win);h+=`<div style="text-align:center"><div class="die" style="color:${w.c}">★</div><h3 style="color:${w.c};font-size:38px">${esc(w.n)} ${esc(t("won"))}</h3></div>`}
-  h+=legend()+`<button data-a="vexit">${esc(t("vexit"))}</button>`;
+  h+=`<button data-a="vexit">${esc(t("vexit"))}</button>`;
   P.innerHTML=fold&&s.ph!=="win"?compactHtml():foldBtn()+h;renderTrack($("#track"),true);renderFab();
   document.body.classList.toggle("fold",fold&&s.ph!=="win");
 }
