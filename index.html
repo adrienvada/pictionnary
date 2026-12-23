@@ -91,6 +91,8 @@ body.phone #fab{display:none}   /* le panneau défile plutôt que d'écraser son
 .team small{color:var(--mut)}
 .team .sc{font-weight:800;font-size:18px;text-align:end;line-height:1.1}
 .badge{display:inline-block;padding:4px 14px;border-radius:999px;color:#1d0509;font-weight:800;font-size:18px}
+.relay{background:#fff6ea;color:#2a0a10;border:4px solid var(--acc);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.relay p{margin:0;font-weight:700;font-size:17px}.relay button{font-size:22px;min-height:64px}
 .allp{background:#fff;color:var(--red);border-radius:14px;padding:8px 12px;font-weight:800;text-align:center}
 .allp small{display:block;color:#5a1420;font-weight:600;font-size:13px;line-height:1.3}
 .word{border-radius:18px;background:#fff6ea;color:#2a0a10;padding:14px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -714,7 +716,7 @@ const T={
 fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Créer une partie",join:"Rejoindre",code:"Code",
 teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
 noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
-turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone.`,passAny:"✏️ Un joueur de l'équipe dessine.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",updAvail:"Nouvelle version disponible",updNow:"Mettre à jour",hostOld:"⚠️ L'écran central utilise une ancienne version : rechargez-le.",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Gardez le doigt appuyé · le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
+turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone.`,passAny:"✏️ Un joueur de l'équipe dessine.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",relayBtn:"🛟 Prendre le relais",relayHint:"L'écran central ne répond plus. Cet appareil peut devenir l'écran central : la partie reprend là où elle en était.",relayAsk:"Cet appareil devient l'écran central (le plateau). Les autres téléphones continuent normalement. Continuer ?",relayDone:"Un autre appareil a pris le relais : cet écran affiche maintenant le plateau.",updAvail:"Nouvelle version disponible",updNow:"Mettre à jour",hostOld:"⚠️ L'écran central utilise une ancienne version : rechargez-le.",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Gardez le doigt appuyé · le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
 drawer:"Dessine",see:"VOIR LE MOT",hold:"Dessinateur : gardez le doigt appuyé",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
 won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
 editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
@@ -728,7 +730,7 @@ cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Create a game",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
 noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
-turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone.`,passAny:"✏️ A team member draws.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",updAvail:"New version available",updNow:"Update",hostOld:"⚠️ The main screen runs an old version: reload it.",scr:"Screen",scrBoard:"📺 Board (overview)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Keep your finger pressed · the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
+turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone.`,passAny:"✏️ A team member draws.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",relayBtn:"🛟 Take over",relayHint:"The main screen is not responding. This device can become the main screen: the game resumes where it was.",relayAsk:"This device becomes the main screen (the board). The other phones carry on as usual. Continue?",relayDone:"Another device took over: this screen now shows the board.",updAvail:"New version available",updNow:"Update",hostOld:"⚠️ The main screen runs an old version: reload it.",scr:"Screen",scrBoard:"📺 Board (overview)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Keep your finger pressed · the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
 drawer:"Drawing",see:"SEE THE WORD",hold:"Drawer: keep your finger pressed",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
 won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
 editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
@@ -742,7 +744,7 @@ cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"إنشاء لعبة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
-turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف.`,passAny:"✏️ أحد لاعبي الفريق يرسم.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",updAvail:"إصدار جديد متاح",updNow:"تحديث",hostOld:"⚠️ الشاشة الرئيسية تستخدم إصداراً قديماً: أعيدوا تحميلها.",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`أبقِ إصبعك مضغوطاً · الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
+turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف.`,passAny:"✏️ أحد لاعبي الفريق يرسم.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",relayBtn:"🛟 تولَّ القيادة",relayHint:"الشاشة الرئيسية لا تستجيب. يمكن لهذا الجهاز أن يصبح الشاشة الرئيسية: تستأنف اللعبة من حيث توقفت.",relayAsk:"سيصبح هذا الجهاز الشاشة الرئيسية (اللوحة). تستمر الهواتف الأخرى كالمعتاد. متابعة؟",relayDone:"تولّى جهاز آخر القيادة: تعرض هذه الشاشة اللوحة الآن.",updAvail:"إصدار جديد متاح",updNow:"تحديث",hostOld:"⚠️ الشاشة الرئيسية تستخدم إصداراً قديماً: أعيدوا تحميلها.",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`أبقِ إصبعك مضغوطاً · الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
 drawer:"يرسم",see:"اعرض الكلمة",hold:"الرسّام: أبقِ إصبعك مضغوطاً",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
 won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
 editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
@@ -801,7 +803,7 @@ const tileCol=ti=>ti.s?"#ffffff":ti.f?"#ffd166":CC[ti.cat];
 /* ---------- état ---------- */
 let mode="home",code=lsGet("pict-code",null),resumeSnap=null;
 if(!code||!/^[a-z0-9]{4}$/.test(code)){code=Math.random().toString(36).slice(2,6).padEnd(4,"x");lsSet("pict-code",code)}
-const fresh=()=>({ph:"lobby",tm:[],turn:0,die:0,cat:null,all:false,w:null,left:60,dur:60,m:null,win:-1,dn:{},nT:2,names:null,ap:3,nd:0,ros:[[],[],[],[]],gid:Math.random().toString(36).slice(2,8)});   // gid : identifiant de la partie
+const fresh=()=>({ph:"lobby",tm:[],turn:0,die:0,cat:null,all:false,w:null,left:60,dur:60,m:null,win:-1,dn:{},nT:2,names:null,ap:3,nd:0,ros:[[],[],[],[]],gid:Math.random().toString(36).slice(2,8),ep:0});   // gid : identifiant de la partie ; ep : nombre de relais pris (voir « Relais »)
 let S=fresh();
 let endAt=0,tmr=null,reveal=false;
 const players=[],lastAct={};   // players : téléphones identifiés {peer:pid,nm,tm,lg}
@@ -979,7 +981,7 @@ function found(ti){
 function missed(){
   if(S.ph!=="draw"&&S.ph!=="judge")return;clearInterval(tmr);S.m={k:"miss",ti:S.turn};S.turn=(S.turn+1)%S.tm.length;S.ph="roll";S.w=null;full();
 }
-function newGame(){clearInterval(tmr);setAp(S.ap);const k={nT:S.nT,dur:S.dur,ap:S.ap,names:S.names,ros:S.ros,gid:S.gid};S=fresh();Object.assign(S,k);setPawns();full()}
+function newGame(){clearInterval(tmr);setAp(S.ap);const k={nT:S.nT,dur:S.dur,ap:S.ap,names:S.names,ros:S.ros,gid:S.gid,ep:S.ep};S=fresh();Object.assign(S,k);setPawns();full()}
 
 function handleAct(p,a){
   const pl=players.find(x=>x.peer===p.peer);const ti=pl?pl.tm:-1;
@@ -1053,8 +1055,8 @@ function renderHost(){
       if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
       h+=drawerNames();
       if(S.ph!=="word")h+=S.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,S.dur)}`:ringHtml(S.left,S.dur);
-      // Avec au moins un téléphone, l'écran central ne montre jamais le mot ; sans téléphone, carte à maintenir.
-      h+=players.length?`<p class="msg">${esc(t("onPhone"))}</p>`:wordCard(S.w,reveal,L);
+      // L'écran central ne montre le mot (carte à maintenir) que si une équipe qui dessine n'a pas de téléphone.
+      h+=wordHere()?wordCard(S.w,reveal,L):`<p class="msg">${esc(t("onPhone"))}</p>`;
     }else if(S.ph==="win"){const w=team(S.win);h+=`<div style="text-align:center"><div class="die" style="color:${w.c}">★</div><h3 style="color:${w.c};font-size:38px">${esc(w.n)} ${esc(t("won"))}</h3></div><button class="big" data-a="again">${esc(t("again"))}</button>`}
     if(fold&&S.ph!=="win")h=compactHtml();else h=foldBtn()+h;
     h=updHtml()+h;
@@ -1065,6 +1067,7 @@ function renderHost(){
 /* Panneau repliable (écran central et « plateau seul ») : replié, il ne garde que l'équipe du tour, la catégorie et le chrono. */
 let fold=lsGet("pict-fold",true);
 const foldBtn=()=>`<button class="foldb" data-a="fold" aria-expanded="${!fold}">${fold?"▸ "+esc(t("unfold")):"▾ "+esc(t("fold"))}</button>`;
+const wordHere=()=>(S.all?S.tm.map((_,i)=>i):[S.turn]).some(i=>!players.some(p=>p.tm===i));
 // Type de la case où se trouve l'équipe (★ pour une case défi) : remplace la légende des couleurs
 function tileBadge(p){const ti=TILES[p];return ti&&ti.cat?catBadge(ti.cat)+(ti.all?` <b title="${esc(t("allPlay"))}">★</b>`:""):""}
 function compactHtml(){
@@ -1072,7 +1075,7 @@ function compactHtml(){
   let h=foldBtn()+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dot" style="background:${tm.c}"></span><b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p} · ${tm.s} ${t("pts")}</span>${word?catBadge(S.cat):tileBadge(tm.p)}</div>`;
   if(word){if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}</div>`;h+=drawerNames();
     if(S.ph!=="word")h+=S.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>`:ringHtml(S.left,S.dur);
-    if(mode==="host"&&!players.length)h+=wordCard(S.w,reveal,L)}
+    if(mode==="host"&&wordHere())h+=wordCard(S.w,reveal,L)}
   else if(S.ph==="moving"||S.ph==="rolling")h+=`<div class="die" style="font-size:40px">${S.ph==="moving"?S.die:"?"}</div>`;
   else if(S.ph==="roll")h+=nextDrHtml(S);
   return h;
@@ -1117,41 +1120,121 @@ const HB_MS=4000,DEAD_MS=13000;
 const QS=new URLSearchParams(location.search);   // options de test : ?relay=ws://…,ws://…  ?p2p=0
 const RELAY_URLS=(QS.get("relay")||"wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt").split(",");
 const RELAY_TOPIC="adrienvada-pict/v1/";
+/* Serveur Cloudflare (Worker + Durable Object, dossier cloudflare/) : troisième voie, par le port HTTPS habituel, qui garde
+   aussi le dernier état de chaque partie. Vide = désactivé. Test : ?cf=http://127.0.0.1:8787 */
+const CF_URL=(QS.get("cf")||"").replace(/\/$/,"");
 const USE_P2P=QS.get("p2p")!=="0";
 let peer=null,hbTimer=null;
 const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(e){}};
 const validPid=v=>typeof v==="string"&&/^[a-z0-9]{6,16}$/.test(v);
 const newCode=()=>{let c="";while(c.length<4)c+=Math.random().toString(36).slice(2);return c.slice(0,4)};
-function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s,k:x.k||0})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dn:S.dn||{},ap:S.ap||3,nd:S.nd||0,ros:[0,1,2,3].map(ros),lt:S.ph==="lobby"?lobbyTeams():null,gid:S.gid,v:APP_VER}}
+function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s,k:x.k||0})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dn:S.dn||{},ap:S.ap||3,nd:S.nd||0,ros:[0,1,2,3].map(ros),lt:S.ph==="lobby"?lobbyTeams():null,gid:S.gid,ep:S.ep||0,hid:HIDNOW,v:APP_VER}}
 /* Chaque nouvel état porte un numéro croissant q : un téléphone ignore un état plus ancien arrivé en retard par l'autre voie.
    q part de l'heure courante, donc reste croissant après un rechargement de l'écran principal. */
 let seq=0;
 function packQ(bump){if(bump)seq=Math.max(seq+1,Date.now());const s=pack();s.q=seq;return s}
 function pub(){if(mode!=="host")return;const d={s:packQ(true)};conns.forEach(x=>send(x.conn,d));relayPub("/h",d)}
 function full(){if(mode==="host"){renderHost();pub();snap()}}
-function snap(){if(mode==="host")lsSet("pict-host-snap",{at:Date.now(),code,S})}
+function snap(){if(mode==="host")lsSet("pict-host-snap",{at:Date.now(),code,S,q:seq,hid:HIDNOW})}
 
-/* --- relais MQTT : un client par broker, on publie sur tous ceux qui sont connectés --- */
+/* --- relais : un client par broker MQTT (+ le serveur Cloudflare s'il est configuré), on publie sur tous ceux qui sont connectés.
+   Deux canaux par partie : /h (écran central → appareils) et /p (appareils → écran central). onMsg(canal, message). --- */
 const relays=[];
 let onRelayChange=()=>{};
-function relayStart(sub,onMsg){
-  if(!window.mqtt)return;
-  RELAY_URLS.forEach(url=>{
+function relayStart(subs,onMsg){
+  if(window.mqtt)RELAY_URLS.forEach(url=>{
     let cl;
     try{cl=mqtt.connect(url,{clientId:"pict-"+Math.random().toString(36).slice(2,12),clean:true,keepalive:20,reconnectPeriod:5000,connectTimeout:8000})}
     catch(e){console.warn("Relais",url,e.message||e);return}
-    const r={url,cl,up:false};relays.push(r);
-    cl.on("connect",()=>{cl.subscribe(RELAY_TOPIC+code+sub,{qos:0});r.up=true;onRelayChange()});   // aussi à chaque reconnexion
+    const r={url,up:false,pub:(sub,s)=>cl.publish(RELAY_TOPIC+code+sub,s,{qos:0}),end:()=>cl.end(true),wake:()=>cl.reconnect()};relays.push(r);
+    cl.on("connect",()=>{subs.forEach(sub=>cl.subscribe(RELAY_TOPIC+code+sub,{qos:0}));r.up=true;onRelayChange()});   // aussi à chaque reconnexion
     const down=()=>{if(r.up){r.up=false;onRelayChange()}};
     cl.on("close",down);cl.on("offline",down);
     cl.on("error",e=>console.warn("Relais",url,e&&e.message));
-    cl.on("message",(tp,buf)=>{let d;try{d=JSON.parse(typeof buf==="string"?buf:new TextDecoder().decode(buf))}catch(e){return}if(d&&typeof d==="object")onMsg(d)});
+    cl.on("message",(tp,buf)=>{let d;try{d=JSON.parse(typeof buf==="string"?buf:new TextDecoder().decode(buf))}catch(e){return}
+      const sub=tp.slice(tp.lastIndexOf("/"));if(d&&typeof d==="object"&&subs.includes(sub))onMsg(sub,d)});
   });
+  if(CF_URL)relays.push(cfRelay(subs,onMsg));
 }
-function relayStop(){relays.splice(0).forEach(r=>{try{r.cl.end(true)}catch(e){}})}
-function relayPub(sub,d){const s=JSON.stringify(d);relays.forEach(r=>{if(r.up){try{r.cl.publish(RELAY_TOPIC+code+sub,s,{qos:0})}catch(e){}}})}
+// Voie Cloudflare : une WebSocket vers le Durable Object de la partie, qui renvoie chaque message aux abonnés du canal.
+function cfRelay(subs,onMsg){
+  const r={url:CF_URL,up:false,ws:null,dead:false,tries:0,timer:null};
+  const retry=()=>{if(r.dead)return;clearTimeout(r.timer);r.timer=setTimeout(open,Math.min(15000,1000*2**Math.min(r.tries++,4)))};
+  function open(){
+    if(r.dead||r.ws)return;clearTimeout(r.timer);
+    let ws;try{ws=new WebSocket(CF_URL.replace(/^http/,"ws")+"/room/"+code+"?sub="+subs.map(x=>x.slice(1)).join(","))}catch(e){retry();return}
+    r.ws=ws;const to=setTimeout(()=>{if(ws.readyState!==1){try{ws.close()}catch(e){}}},8000);
+    ws.onopen=()=>{clearTimeout(to);r.tries=0;r.up=true;onRelayChange()};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&subs.includes(m.t)&&m.d&&typeof m.d==="object")onMsg(m.t,m.d)};
+    ws.onclose=()=>{clearTimeout(to);if(r.ws!==ws)return;r.ws=null;if(r.up){r.up=false;onRelayChange()}retry()};
+  }
+  r.pub=(sub,s)=>{if(r.ws&&r.ws.readyState===1)r.ws.send('{"t":"'+sub+'","d":'+s+'}')};
+  r.end=()=>{r.dead=true;clearTimeout(r.timer);const ws=r.ws;r.ws=null;try{ws&&ws.close()}catch(e){}};
+  r.wake=()=>{if(!r.ws){r.tries=0;open()}};
+  open();return r;
+}
+// Dernier état de la partie gardé par le serveur Cloudflare : {s, at (dernier message de l'écran central), now} ou null
+async function cfState(){
+  if(!CF_URL)return null;
+  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch(CF_URL+"/room/"+code+"/state",{cache:"no-store",signal:ctl.signal});clearTimeout(to);
+    const j=r.ok?await r.json():null;return j&&j.s&&j.s.h===1?j:null}catch(e){return null}
+}
+function relayStop(){relays.splice(0).forEach(r=>{try{r.end()}catch(e){}})}
+function relayPub(sub,d){const s=JSON.stringify(d);relays.forEach(r=>{if(r.up){try{r.pub(sub,s)}catch(e){}}})}
 const relayUp=()=>relays.some(r=>r.up);
-function relayWake(){relays.forEach(r=>{if(!r.up){try{r.cl.reconnect()}catch(e){}}})}
+function relayWake(){relays.forEach(r=>{if(!r.up){try{r.wake()}catch(e){}}})}
+
+/* --- Relais : un autre appareil peut devenir l'écran central ---
+   Chaque écran central a un identifiant (HID, gardé au rechargement) et la partie compte les relais pris (S.ep).
+   Si deux écrans centraux publient la même partie, celui qui a le plus grand ep l'emporte (à égalité, le plus petit HID) :
+   l'autre s'efface et devient un écran « plateau seul ». Un téléphone ignore l'écran perdant et lui renvoie l'état récent. */
+const HID=(()=>{let v=null;try{v=sessionStorage.getItem("pict-hid")}catch(e){}
+  if(!validPid(v)){v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,10);try{sessionStorage.setItem("pict-hid",v)}catch(e){}}return v})();
+let HIDNOW=HID,keepCode=false,steppedDown=false;
+const outranks=(a,b)=>(a.ep||0)!==(b.ep||0)?(a.ep||0)>(b.ep||0):String(a.hid||"")<String(b.hid||"");
+// État complet S reconstruit à partir d'un état publié
+function unpack(s){
+  const x=Object.assign(fresh(),{ph:s.ph,tm:(s.tm||[]).map(y=>({...y})),turn:s.turn|0,die:s.die|0,cat:s.cat||null,all:!!s.all,w:s.w||null,left:s.left,dur:s.dur||60,m:s.m||null,
+    win:s.win??-1,dn:s.dn||{},ap:s.ap||3,nd:s.nd||0,ros:[0,1,2,3].map(i=>((s.ros||[])[i]||[]).slice()),gid:s.gid||fresh().gid,ep:s.ep||0});
+  if(s.ph==="lobby"&&Array.isArray(s.lt)&&s.lt.length){x.nT=s.lt.length;x.names=s.lt.map(y=>y.n)}else if(x.tm.length)x.nT=x.tm.length;
+  return x;
+}
+// Écran central qui découvre un écran prioritaire pour la même partie : il s'efface et affiche le plateau.
+function stepDown(){
+  if(mode!=="host")return;
+  console.warn("Un autre écran central a pris le relais : cet écran devient « plateau seul ».");
+  clearInterval(tmr);clearInterval(hbTimer);clearTimeout(hostRetry);relayStop();
+  if(peer){const p=peer;peer=null;try{p.destroy()}catch(e){}}
+  conns.clear();players.length=0;
+  try{localStorage.removeItem("pict-host-snap")}catch(e){}
+  steppedDown=true;hostS=null;hostSeen=0;phoneKey="";startPhone(code);enterView();
+}
+function hostSawState(d){   // message reçu sur le canal /h (celui des écrans centraux)
+  const s=d&&d.s;if(mode!=="host"||!s||s.h!==1||!s.hid||s.hid===HIDNOW||s.gid!==S.gid)return;
+  if(outranks(s,{ep:S.ep||0,hid:HIDNOW}))stepDown();
+}
+// Un téléphone nous signale un état plus récent : s'il vient d'un écran encore actif on s'efface, sinon on reprend cet état.
+function hostHeal(st,live){
+  if(mode!=="host"||!st||st.h!==1||st.gid!==S.gid||st.hid===HIDNOW||!outranks(st,{ep:S.ep||0,hid:HIDNOW}))return;
+  if(live){stepDown();return}
+  clearInterval(tmr);S=unpack(st);S.ep=(st.ep||0)+1;seq=Math.max(seq,Number(st.q)||0);setAp(S.ap);fixPhase();setPawns();full();
+}
+function fixPhase(){   // après une reprise : une animation ou un chrono interrompus ne peuvent pas continuer
+  if(["rolling","moving"].includes(S.ph))S.ph=S.tm[S.turn]&&S.tm[S.turn].p>=LAST?"win":"roll";
+  if(S.ph==="draw")S.ph="judge";
+}
+// Bouton « Prendre le relais » (téléphone ou plateau seul, quand l'écran central ne répond plus)
+function takeOver(){
+  if(!hostS||!confirm(t("relayAsk")))return;
+  const d={S:unpack(hostS),code,q:Number(hostS.q)||0,take:hostS.hid||"?"};d.S.ep=(hostS.ep||0)+1;
+  clearInterval(hbTimer);clearTimeout(phoneRetry);relayStop();
+  if(peer){const p=peer;peer=null;try{p.destroy()}catch(e){}}
+  hconn=null;hostS=null;viewOnly=false;canTake=false;$("#scrSel").classList.add("hide");$("#phone").innerHTML="";
+  history.replaceState(null,"",location.pathname+location.search);
+  try{sessionStorage.removeItem("pict-hid")}catch(e){}HIDNOW=(Math.random().toString(36).slice(2)+"00000000").slice(0,10);try{sessionStorage.setItem("pict-hid",HIDNOW)}catch(e){}
+  resumeHost(d);
+}
 
 /* --- hôte --- */
 let net="off";             // état affiché : "connecting" | "ready" | "retry" | "off" (aucune voie : mode un seul écran)
@@ -1161,7 +1244,7 @@ const seenAt={};           // pid → dernier message reçu (toutes voies)
 let everOpen=false,relayEver=false,takenTries=0,codeChanged=false,hostTries=0,hostRetry=null;
 function updNet(){
   if(p2pNet==="ready"||relayUp())net="ready";
-  else if((window.Peer&&USE_P2P)||window.mqtt)net=everOpen||relayEver?"retry":"connecting";
+  else if((window.Peer&&USE_P2P)||window.mqtt||CF_URL)net=everOpen||relayEver?"retry":"connecting";
   else net="off";
   refreshNet();
 }
@@ -1183,6 +1266,7 @@ function hostPeer(){
     if(e.type==="unavailable-id"&&!everOpen){
       // ID déjà pris : soit un reste de la session précédente (libéré en quelques secondes), soit un autre écran.
       // Après 3 essais, on tire un nouveau code (il faudra rescanner le QR code).
+      if(keepCode){clearTimeout(hostRetry);hostRetry=setTimeout(hostPeer,4000);return}   // reprise / relais : l'ancien écran libère l'ID d'ici peu
       if(++takenTries>=3){code=newCode();lsSet("pict-code",code);takenTries=0;codeChanged=true;updCode();hostRelay();hostPeer()}
       else{clearTimeout(hostRetry);hostRetry=setTimeout(hostPeer,2000)}
       return;
@@ -1201,7 +1285,7 @@ function hostSchedule(){
 function hostRelay(){
   relayStop();
   onRelayChange=()=>{if(relayUp())relayEver=true;updNet()};
-  relayStart("/p",d=>{if(!validPid(d.pid))return;onPhoneData(d.pid,d);if(d.hello)relayPub("/h",{s:packQ(false)})});
+  relayStart(["/p","/h"],(sub,d)=>{if(sub==="/h"){hostSawState(d);return}if(!validPid(d.pid))return;onPhoneData(d.pid,d);if(d.hello)relayPub("/h",{s:packQ(false)})});
 }
 function hostConn(c){
   const x={conn:c,pid:null,seen:Date.now()};conns.set(c.peer,x);
@@ -1216,6 +1300,7 @@ function dropConn(c){const x=conns.get(c.peer);if(!x||x.conn!==c)return;conns.de
 function onPhoneData(pid,d){
   if(!validPid(pid)||!d||typeof d!=="object")return;
   seenAt[pid]=Date.now();
+  if(d.st&&typeof d.st==="object"){hostHeal(d.st,!!d.live);if(mode!=="host")return}
   if(d.id&&typeof d.id==="object")setPlayer(pid,d.id);
   if(d.act&&typeof d.act==="object"){
     const k=Number(d.act.k)||0;
@@ -1261,8 +1346,8 @@ function refreshNet(){
   if(!$("#qrBox").classList.contains("hide"))showQR();
 }
 function updCode(){$("#codeChip").textContent=code.toUpperCase();if(!$("#qrBox").classList.contains("hide"))showQR()}
-async function startHost(){
-  mode="host";document.body.className="host"+(G?"":" no3d");
+function startHost(){
+  mode="host";viewOnly=false;document.body.className="host"+(G?"":" no3d");
   $("#home").classList.add("hide");$("#hostUi").classList.remove("hide");$("#phone").classList.add("hide");
   ["#bInvite","#bWords","#codeChip","#bQuit"].forEach(s=>$(s).classList.remove("hide"));$("#bFull").classList.toggle("hide",!canFull);updCode();
   setPawns();full();
@@ -1270,11 +1355,19 @@ async function startHost(){
   clearInterval(hbTimer);hbTimer=setInterval(hostBeat,HB_MS);
   keepAwake();
 }
-function resumeHost(d){
-  S=Object.assign(fresh(),d.S);setAp(S.ap);
-  if(["rolling","moving"].includes(S.ph))S.ph=S.tm[S.turn]&&S.tm[S.turn].p>=LAST?"win":"roll";
-  if(S.ph==="draw")S.ph="judge";
+/* Reprise d'une partie : sauvegarde de cet écran (d.hid = son identifiant d'alors) ou relais pris par un appareil (d.take = écran remplacé).
+   Avec le serveur Cloudflare : si un autre écran central tient déjà la partie, on affiche le plateau ; si le serveur a un état plus récent, on le prend. */
+async function resumeHost(d){
   if(typeof d.code==="string"&&/^[a-z0-9]{4}$/.test(d.code)){code=d.code;lsSet("pict-code",code)}
+  if(!d.take&&validPid(d.hid)){HIDNOW=d.hid;try{sessionStorage.setItem("pict-hid",HIDNOW)}catch(e){}}
+  let st=Object.assign(fresh(),d.S),q=Number(d.q)||0;
+  const r=await cfState();
+  if(r&&r.s.gid===st.gid&&r.s.hid!==HIDNOW){
+    const alive=r.now-r.at<DEAD_MS,mine=r.s.hid===d.take;
+    if(alive&&!mine){keepCode=false;steppedDown=true;try{localStorage.removeItem("pict-host-snap")}catch(e){}startPhone(code);enterView();return}   // la partie continue déjà sur un autre écran
+    if(outranks(r.s,{ep:st.ep,hid:HIDNOW})||(Number(r.s.q)||0)>q){const ep=Math.max(st.ep||0,(r.s.ep||0)+(d.take?1:0));st=unpack(r.s);st.ep=ep;q=Math.max(q,Number(r.s.q)||0)}
+  }
+  S=st;seq=Math.max(seq,q);setAp(S.ap);fixPhase();keepCode=true;
   startHost();
 }
 
@@ -1293,7 +1386,7 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- téléphone ---------- */
 let me=lsGet("pict-me",{tm:-1,lg:L,ppl:[]}),preveal=false,dTm=-1,dPpl="",pplErr=false,hostS=null,actK=Date.now(),phoneKey="",phoneState="wait";
-let pnet="connecting",hconn=null,lastP2P=0,lastRelay=0,phoneTries=0,phoneRetry=null;   // pnet : "connecting" | "ok" | "lost" | "notfound"
+let pnet="connecting",hconn=null,lastP2P=0,lastRelay=0,phoneTries=0,phoneRetry=null,hostSeen=0,lastHeal=0,canTake=false;   // pnet : "connecting" | "ok" | "lost" | "notfound"
 const myPid=(()=>{let v=null;try{v=sessionStorage.getItem("pict-pid")}catch(e){}
   if(!validPid(v)){v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,12);try{sessionStorage.setItem("pict-pid",v)}catch(e){}}return v})();
 const hostAlive=()=>!!(hconn&&hconn.open)||Date.now()-lastRelay<DEAD_MS;
@@ -1312,7 +1405,7 @@ function setPnet(v){if(pnet!==v){pnet=v;renderPhone()}}
 function phoneConnect(){
   clearTimeout(phoneRetry);
   if(mode!=="phone")return;
-  if(!window.Peer||!USE_P2P){if(!window.mqtt){phoneState="fail";renderPhone()}return}
+  if(!window.Peer||!USE_P2P){if(!window.mqtt&&!CF_URL){phoneState="fail";renderPhone()}return}
   if(!peer||peer.destroyed){
     const p=peer=new Peer({debug:0});
     p.on("open",()=>{if(p===peer)dialHost()});   // aussi après une reconnexion au serveur
@@ -1344,14 +1437,23 @@ function dialHost(){
 function phoneRelay(){
   relayStop();
   onRelayChange=()=>{if(relayUp()){relayPub("/p",{pid:myPid,hello:1});sendId()}};
-  relayStart("/h",d=>onHostData(d,"relay"));
+  relayStart(["/h"],(sub,d)=>onHostData(d,"relay"));
 }
 function onHostData(d,via){
   if(via==="p2p")lastP2P=Date.now();else lastRelay=Date.now();
+  if(d.hb||(d.s&&hostS&&d.s.hid===hostS.hid))hostSeen=Date.now();   // l'écran central suivi est vivant
   if(pnet!=="ok"){phoneTries=0;setPnet("ok")}
   if(!d.s||d.s.h!==1)return;
   const q=Number(d.s.q)||0;
-  if(hostS&&q<=(Number(hostS.q)||0))return;   // déjà reçu (doublon) ou plus ancien
+  if(hostS&&d.s.gid===hostS.gid&&d.s.hid&&hostS.hid&&d.s.hid!==hostS.hid){
+    // Deux écrans centraux pour la même partie (relais pris, ancien écran revenu) : on suit le prioritaire.
+    if(!outranks(d.s,hostS)){
+      const quiet=Date.now()-hostSeen>DEAD_MS;
+      if(Date.now()-lastHeal>3000){lastHeal=Date.now();sendUp({st:hostS,live:!quiet})}   // on lui envoie l'état récent
+      if(!quiet)return;
+    }
+  }else if(hostS&&q<=(Number(hostS.q)||0))return;   // déjà reçu (doublon) ou plus ancien
+  hostSeen=Date.now();if(canTake){canTake=false;phoneKey=""}
   if(d.s.v&&APP_VER&&d.s.v>APP_VER+1000&&reloadFresh(d.s.v))return;   // ce téléphone a une ancienne version
   const prev=hostS;hostS=d.s;setAp(hostS.ap);
   // Nouvelle partie (autre identifiant) : on oublie l'équipe et les prénoms de la précédente, on repart du choix de l'équipe
@@ -1370,9 +1472,10 @@ function phoneBeat(){
   }
   relayPub("/p",hb);
   if(pnet==="ok"&&!hostAlive())setPnet("lost");
+  const ct=!!hostS&&pnet!=="ok"&&Date.now()-hostSeen>DEAD_MS;if(ct!==canTake){canTake=ct;phoneKey="";renderPhone()}
 }
 function startPhone(c){
-  mode="phone";code=c;document.body.className="phone";$("#scrSel").classList.remove("hide");
+  keepCode=false;mode="phone";code=c;document.body.className="phone";$("#scrSel").classList.remove("hide");
   if(location.hash!=="#r-"+c)history.replaceState(null,"","#r-"+c);   // un rechargement garde la manette
   $("#home").classList.add("hide");$("#hostUi").classList.add("hide");$("#phone").classList.remove("hide");
   ["#bInvite","#bWords","#bFull"].forEach(s=>$(s).classList.add("hide"));$("#bQuit").classList.remove("hide");$("#codeChip").classList.remove("hide");$("#codeChip").textContent=c.toUpperCase();
@@ -1456,7 +1559,7 @@ function syncBoard(s){
 }
 function renderView(){
   const P=$("#panel"),s=hostS;
-  let h=pnet==="ok"?"":`<div class="allp" role="status">${esc(t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost"))}</div>`;
+  let h=(steppedDown?`<div class="allp" role="status">${esc(t("relayDone"))}</div>`:"")+(pnet==="ok"?"":`<div class="allp" role="status">${esc(t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost"))}</div>`)+takeHtml();
   if(s&&APP_VER&&(!s.v||s.v+1000<APP_VER))h+=`<div class="allp" role="status">${esc(t("hostOld"))}</div>`;
   if(!s||s.ph==="lobby"){
     if(s)syncBoard(s);
@@ -1464,7 +1567,7 @@ function renderView(){
     renderTrack($("#track"),true);return;
   }
   syncBoard(s);
-  h+=teamsHtml();const tm=team(S.turn);
+  const ban=h;h+=teamsHtml();const tm=team(S.turn);
   if(s.ph==="roll")h+=`<div><div class="msg">${msgText(s.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3><div>${tileBadge(tm.p)}</div>${nextDrHtml(s)}</div>`;
   else if(s.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
   else if(s.ph==="moving")h+=`<div class="die">${s.die}</div><div class="msg" style="text-align:center">${msgText(s.m)}</div>`;
@@ -1475,9 +1578,10 @@ function renderView(){
     h+=s.ph==="word"?`<p class="msg">${esc(t("wordWait"))}</p>`:s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,s.dur)}`:ringHtml(s.left,s.dur);
   }else if(s.ph==="win"){const w=team(s.win);h+=`<div style="text-align:center"><div class="die" style="color:${w.c}">★</div><h3 style="color:${w.c};font-size:38px">${esc(w.n)} ${esc(t("won"))}</h3></div>`}
   h+=`<button data-a="vexit">${esc(t("vexit"))}</button>`;
-  P.innerHTML=fold&&s.ph!=="win"?compactHtml():foldBtn()+h;renderTrack($("#track"),true);renderFab();
+  P.innerHTML=fold&&s.ph!=="win"?ban+compactHtml():foldBtn()+h;renderTrack($("#track"),true);renderFab();
   document.body.classList.toggle("fold",fold&&s.ph!=="win");
 }
+const takeHtml=()=>canTake&&hostS?`<div class="relay"><p>${esc(t("relayHint"))}</p><button class="big" data-a="takeover">${esc(t("relayBtn"))}</button></div>`:"";
 function renderPhone(){
   updScr();
   if(viewOnly){renderView();return}
@@ -1492,7 +1596,7 @@ function renderPhone(){
     ${dTm>=0&&tms[dTm]?`<label class="msg" for="pPpl">${esc(t("ppl"))}</label><textarea id="pPpl" rows="5" placeholder="Alice&#10;Bilal&#10;Camille" style="font:inherit;font-size:18px;padding:10px;border-radius:12px">${esc(dPpl)}</textarea>
       ${pplErr?`<p class="msg" style="color:#ff8a8a">${esc(t("pplNeed"))}</p>`:""}<button class="big" data-a="psave">${esc(t("pplGo"))}</button>`:""}
     <button data-a="pview" style="margin-top:8px">${esc(t("viewBtn"))}</button><p class="msg" style="margin:0">${esc(t("viewHint"))}</p>`;
-  const banner=(netMsg?`<div class="allp" role="status">${esc(netMsg)}</div>`:"")+(s&&APP_VER&&(!s.v||s.v+1000<APP_VER)?`<div class="allp" role="status">${esc(t("hostOld"))}</div>`:"");
+  const banner=(netMsg?`<div class="allp" role="status">${esc(netMsg)}</div>`:"")+takeHtml()+(s&&APP_VER&&(!s.v||s.v+1000<APP_VER)?`<div class="allp" role="status">${esc(t("hostOld"))}</div>`:"");
   if(!s){P.dataset.fk="";P.innerHTML=joinForm([])+(pnet==="ok"?"":`<p class="msg">${esc(netMsg)}</p>`);return}
   const tms=tmsOf(s);
   if(me.tm<0||!tms[me.tm]||!myPpl().length||phoneState==="edit"){
@@ -1591,6 +1695,7 @@ document.addEventListener("click",e=>{
     case"quit":quitGame();break;
     case"update":snap();reloadFresh(updVer,true);break;
     case"vroll":sendAct("roll");break;
+    case"takeover":takeOver();break;
     case"proll":sendAct("roll");break;
     case"pskip":sendAct("skip");break;
     case"pstart":sendAct("start");break;
@@ -1650,6 +1755,7 @@ function boot(){
   boot();
 })();
 setInterval(hostCheckUpd,60000);
+window.__pict=()=>({mode,viewOnly,pnet,canTake,net,hostS,S,players:players.map(p=>p.tm),hid:HIDNOW});   // lecture seule, pour les tests
 }
 </script>
 </body>

@@ -24,10 +24,18 @@ En ligne : https://adrienvada.fr/pictionnary/
 
 ## Réseau
 
-Deux voies en parallèle, l'écran central restant la seule autorité (état complet à chaque changement, numéroté) :
+Plusieurs voies en parallèle, l'écran central restant la seule autorité (état complet à chaque changement, numéroté) :
 - PeerJS `adrienvada-pict-<code>` (serveur public `0.peerjs.com`), liaison directe WebRTC ;
-- relais MQTT sur WebSocket (brokers publics HiveMQ `:8884` et EMQX `:8084`), pour les réseaux où WebRTC ne passe pas.
+- relais MQTT sur WebSocket (brokers publics HiveMQ `:8884` et EMQX `:8084`), pour les réseaux où WebRTC ne passe pas ;
+- serveur Cloudflare (dossier [`cloudflare/`](cloudflare/README.md)), une fois déployé : relais par le port HTTPS habituel,
+  qui garde aussi le dernier état de chaque partie.
 
-Options de test : `?relay=ws://…,ws://…` (autres brokers), `?p2p=0` (relais seul).
+**Prendre le relais.** Si l'écran central s'éteint (batterie…), les téléphones et les écrans « plateau seul » affichent
+au bout d'environ 15 s le bouton **🛟 Prendre le relais** : l'appareil qui appuie devient l'écran central, avec le même
+code, et la partie reprend là où elle en était (un chrono interrompu passe à « Temps écoulé », on juge le mot).
+Si l'ancien écran revient, il s'efface tout seul et affiche le plateau.
+
+Options de test : `?relay=ws://…,ws://…` (autres brokers), `?p2p=0` (relais seul), `?cf=http://127.0.0.1:8787`
+(serveur Cloudflare local, `npx wrangler dev` dans `cloudflare/`).
 
 Test local : `python3 -m http.server` à la racine, puis http://localhost:8000/ (le QR code pointe alors vers l'adresse locale).
