@@ -123,7 +123,6 @@ body.phone #cv{display:none}
 #phone .bigword{font-size:clamp(36px,11vw,56px)}
 .mini{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr;font-size:10px;background:#5b2a8c;border:3px solid #b8862b;border-radius:12px;padding:6px}
 .mini i{aspect-ratio:1;border-radius:4px;position:relative;display:grid;place-items:center;font-style:normal;font-size:inherit;font-weight:800;color:#1d0509;box-shadow:inset 0 0 0 1px rgba(29,5,9,.35)}
-.mini i.ap{color:#fff}
 .mini i b{position:absolute;width:42%;height:42%;border-radius:50%;border:2px solid #fff}
 </style>
 <section id="phone" class="hide"></section>
@@ -692,7 +691,7 @@ const T={
 fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Ouvrir le plateau",join:"Rejoindre",code:"Code",
 teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
 noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
-turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
+turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",apSet:"Défi « Tous jouent »",apN:n=>`1 tour sur ${n}`,apNext:"Prochain mot : défi « Tous jouent » !",allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
 drawer:"Dessine",hold:"Dessinateur : maintenez ici pour voir le mot",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
 won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
 editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
@@ -701,11 +700,12 @@ gainPts:"pt",invite:"QR",change:"Changer",phoneHint:"Le plateau est sur l'écran
 saved:"Enregistré",teamWord:"Équipe",found2:"a trouvé",ctl:"Manette",
 connecting:"Connexion au serveur des téléphones…",netRetry:"Serveur des téléphones injoignable, nouvelle tentative… La partie continue sur cet écran.",newCode:"Ce code était déjà pris : nouveau code, faites rescanner le QR code.",
 lost:"Connexion perdue, reconnexion…",notFound:"Partie introuvable pour l'instant (vérifie le code). Nouvelle tentative…",export:"Exporter (words.json)",resume:"Reprendre la partie",full:"Plein écran",
+viewBtn:"📺 Afficher le plateau ici (sans jouer)",viewHint:"Pour une tablette ou un écran posé au centre : le plateau, le dé et le chrono, jamais le mot.",viewTitle:"Plateau",vexit:"Rejoindre une équipe",wordWait:"Le dessinateur découvre son mot…",
 cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:"N",A:"A",P:"P",D:"D",all:"TJ",go:"Départ",end:"Arrivée"},tn:["Rouges","Bleus","Verts","Jaunes"]},
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Open the board",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
 noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
-turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
+turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",apSet:"“All play” challenge",apN:n=>`1 turn in ${n}`,apNext:"Next word: “All play” challenge!",allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
 drawer:"Drawing",hold:"Drawer: press and hold to see the word",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
 won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
 editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
@@ -714,11 +714,12 @@ gainPts:"pt",invite:"QR",change:"Change",phoneHint:"The board is on the main scr
 saved:"Saved",teamWord:"Team",found2:"got it",ctl:"Controller",
 connecting:"Connecting to the phone server…",netRetry:"Phone server unreachable, retrying… The game goes on on this screen.",newCode:"This code was already taken: new code, please rescan the QR code.",
 lost:"Connection lost, reconnecting…",notFound:"Game not found yet (check the code). Retrying…",export:"Export (words.json)",resume:"Resume game",full:"Full screen",
+viewBtn:"📺 Show the board here (not playing)",viewHint:"For a tablet or screen in the middle of the table: board, die and timer, never the word.",viewTitle:"Board",vexit:"Join a team",wordWait:"The drawer is looking at the word…",
 cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"A",P:"P",D:"H",all:"AP",go:"Start",end:"End"},tn:["Reds","Blues","Greens","Yellows"]},
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"افتح اللوحة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
-turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
+turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",apSet:"تحدّي «الجميع يلعب»",apN:n=>`دور من كل ${n}`,apNext:"الكلمة التالية: تحدّي «الجميع يلعب»!",allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
 drawer:"يرسم",hold:"الرسّام: اضغط مطولاً هنا لرؤية الكلمة",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
 won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
 editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
@@ -727,6 +728,7 @@ gainPts:"نقطة",invite:"QR",change:"تغيير",phoneHint:"اللوحة عل�
 saved:"تم الحفظ",teamWord:"فريق",found2:"وجد",ctl:"التحكم",
 connecting:"جارٍ الاتصال بخادم الهواتف…",netRetry:"تعذّر الوصول إلى خادم الهواتف، محاولة جديدة… تستمر اللعبة على هذه الشاشة.",newCode:"هذا الرمز مستخدم: رمز جديد، أعيدوا مسح رمز QR.",
 lost:"انقطع الاتصال، جارٍ إعادة الاتصال…",notFound:"لم يتم العثور على اللعبة بعد (تحقق من الرمز). محاولة جديدة…",export:"تصدير (words.json)",resume:"استئناف اللعبة",full:"ملء الشاشة",
+viewBtn:"📺 اعرض اللوحة هنا (بدون لعب)",viewHint:"لجهاز لوحي أو شاشة في وسط الطاولة: اللوحة والنرد والمؤقت، دون الكلمة أبداً.",viewTitle:"اللوحة",vexit:"انضم إلى فريق",wordWait:"الرسّام يطّلع على الكلمة…",
 cat:{O:"أشياء",N:"طبيعة",A:"أفعال",P:"أشخاص",D:"صعب"},ab:{O:"أ",N:"ط",A:"ف",P:"ش",D:"ص",all:"ج",go:"البداية",end:"النهاية"},tn:["الأحمر","الأزرق","الأخضر","الأصفر"]}
 };
 let L=lsGet("pict-lang","fr"); if(!T[L])L="fr";
@@ -760,7 +762,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 function drawWord(c){if(!decks[c]||!decks[c].length)decks[c]=shuffle(DB[c].map((_,i)=>i));return DB[c][decks[c].pop()]||DB[c][0]}
 
 /* ---------- plateau ---------- */
-const TILES=[...Array(LAST+1)].map((_,i)=>i===0?{s:1}:i===LAST?{f:1}:{cat:ORDER[(i-1)%5],all:i%7===0});
+const TILES=[...Array(LAST+1)].map((_,i)=>i===0?{s:1}:i===LAST?{f:1}:{cat:ORDER[(i-1)%5]});
 /* Parcours inspiré du plateau historique : une boucle autour d'un plateau violet, départ et arrivée côte à côte en bas au centre,
    avec un décroché sur chaque côté. Grille 11 × 9, une lettre = une direction (D bas, U haut, L gauche, R droite) suivie du nombre de cases. */
 const GRID_W=11,GRID_H=9,SP=1.15;
@@ -769,12 +771,12 @@ const PATH=(()=>{const p=[[4,7]];
     p.push(m[0]==="D"?[x,y+1]:m[0]==="U"?[x,y-1]:m[0]==="L"?[x-1,y]:[x+1,y])}});
   return p})();   // PATH.length === LAST+1
 function tileXZ(i){const[c,r]=PATH[i];return[(c-(GRID_W-1)/2)*SP,(r-(GRID_H-1)/2)*SP]}
-const tileCol=ti=>ti.s?"#ffffff":ti.f?"#ffd166":ti.all?APC:CC[ti.cat];
+const tileCol=ti=>ti.s?"#ffffff":ti.f?"#ffd166":CC[ti.cat];
 
 /* ---------- état ---------- */
 let mode="home",code=lsGet("pict-code",null),resumeSnap=null;
 if(!code||!/^[a-z0-9]{4}$/.test(code)){code=Math.random().toString(36).slice(2,6).padEnd(4,"x");lsSet("pict-code",code)}
-const fresh=()=>({ph:"lobby",tm:[],turn:0,die:0,cat:null,all:false,w:null,left:60,dur:60,m:null,win:-1,dr:{},nT:2,names:null});
+const fresh=()=>({ph:"lobby",tm:[],turn:0,die:0,cat:null,all:false,w:null,left:60,dur:60,m:null,win:-1,dr:{},nT:2,names:null,ap:3,nd:0});
 let S=fresh();
 let endAt=0,tmr=null,reveal=false;
 const players=[],lastAct={};   // players : téléphones identifiés {peer:pid,nm,tm,lg}
@@ -795,10 +797,6 @@ function drawTileLabel(g,ti,i){
   const dark="rgba(29,5,9,.85)";
   if(ti.s){g.fillStyle=dark;fitText(g,ab("go"),128,138,224,76);return}
   if(ti.f){g.fillStyle="#b3261e";g.font=`800 120px ${canvasFont()}`;g.fillText("★",128,104);g.fillStyle=dark;fitText(g,ab("end"),128,200,224,58);return}
-  if(ti.all){ // case rouge « Tous jouent » : la pastille rappelle la catégorie du mot
-    g.fillStyle="#fff";fitText(g,ab("all"),128,146,220,ab("all").length>1?112:140);
-    g.fillStyle=CC[ti.cat];g.beginPath();g.arc(42,42,30,0,7);g.fill();g.fillStyle=dark;g.font=`800 38px ${canvasFont()}`;g.fillText(ab(ti.cat),42,46);
-    g.fillStyle="rgba(255,255,255,.75)";g.font="700 40px sans-serif";g.fillText(String(i),208,44);return}
   g.fillStyle=dark;fitText(g,ab(ti.cat),128,146,220,150);
   g.fillStyle="rgba(29,5,9,.55)";g.font="700 40px sans-serif";g.fillText(String(i),208,44);
 }
@@ -858,7 +856,7 @@ function init3D(){
     let want=new THREE.Vector3(0,0,.4);
     if(mode==="home"){G.idle+=dt*.12}
     else if(S.tm[S.turn]&&G.pawns[S.turn]){want=G.pawns[S.turn].position.clone().multiplyScalar(.35);want.y=0}
-    if(mode==="host"&&innerWidth>760)want.x+=(document.documentElement.dir==="rtl"?-1:1)*2;
+    if((mode==="host"||viewOnly)&&innerWidth>760)want.x+=(document.documentElement.dir==="rtl"?-1:1)*2;
     G.tgt.lerp(want,.04);
     const far=Math.min(3.2,Math.max(1.2,2.05/cam.aspect)),sx=mode==="home"?Math.sin(G.idle)*4:0;
     cam.position.set(G.tgt.x+sx,G.tgt.y+9.2*far,G.tgt.z+8.6*far);cam.lookAt(G.tgt);
@@ -911,7 +909,8 @@ function doRoll(){
 function land(){
   const tm=S.tm[S.turn];
   if(tm.p>=LAST){S.ph="win";S.win=S.turn;beep(660,.2);setTimeout(()=>beep(880,.4),200);full();return}
-  const ti=TILES[tm.p];S.cat=ti.cat;S.all=!!ti.all;S.w=drawWord(S.cat);assignDrawers();S.ph="word";reveal=false;full();
+  // Défi « Tous jouent » tous les ap mots (réglage du salon), avec un mot de la catégorie de la case.
+  const ti=TILES[tm.p];S.nd=(S.nd||0)+1;S.cat=ti.cat;S.all=S.nd%(S.ap||3)===0;S.w=drawWord(S.cat);assignDrawers();S.ph="word";reveal=false;full();
 }
 function skipWord(){if(S.ph!=="word")return;S.w=drawWord(S.cat);reveal=false;full()}
 function startTimer(){
@@ -929,7 +928,7 @@ function found(ti){
 function missed(){
   if(S.ph!=="draw"&&S.ph!=="judge")return;clearInterval(tmr);S.m={k:"miss",ti:S.turn};S.turn=(S.turn+1)%S.tm.length;S.ph="roll";S.w=null;full();
 }
-function newGame(){clearInterval(tmr);const k={nT:S.nT,dur:S.dur};S=fresh();Object.assign(S,k);setPawns();full()}
+function newGame(){clearInterval(tmr);const k={nT:S.nT,dur:S.dur,ap:S.ap};S=fresh();Object.assign(S,k);setPawns();full()}
 
 function handleAct(p,a){
   const pl=players.find(x=>x.peer===p.peer);const ti=pl?pl.tm:-1;
@@ -968,7 +967,9 @@ function teamsHtml(){
   return`<div class="teams">${S.tm.map((tm,i)=>{const pl=members(i).map(p=>esc(p.nm)).join(", ");
     return`<div class="team ${i===S.turn&&S.ph!=="win"?"on":""}"><span class="dot" style="background:${tm.c}"></span><div><b>${esc(tm.n)}</b><br><small>${t("sq")} ${tm.p}/${LAST}${pl?" · "+pl:""}</small></div><div class="sc">${tm.s}<br><small>${t("pts")}</small></div></div>`}).join("")}</div>`;
 }
-const legend=()=>`<div class="legend">${ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${esc(ab(c))} · ${esc(t("cat")[c])}</span>`).join("")}<span class="cat" style="background:${APC};color:#fff">${esc(ab("all"))} · ${esc(t("allPlay"))}</span></div>`;
+const nextAll=s=>s&&s.ap&&((s.nd||0)+1)%s.ap===0;   // le prochain mot sera-t-il un défi ?
+const apBanner=s=>nextAll(s)?`<div class="allp">★ ${esc(t("apNext"))}</div>`:"";
+const legend=()=>`<div class="legend">${ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${esc(ab(c))} · ${esc(t("cat")[c])}</span>`).join("")}<span class="cat" style="background:${APC};color:#fff">${esc(ab("all"))} · ${esc(t("allPlay"))} (${esc(t("apN")(S.ap||3))})</span></div>`;
 function drawerNames(){
   const ids=Object.entries(S.dr);if(!ids.length)return"";
   return`<div class="msg">${esc(t("drawer"))} : ${ids.map(([ti,peer])=>{const p=players.find(x=>x.peer===peer);return`<b style="color:${team(+ti).c}">${esc(p?p.nm:"?")}</b>`}).join(" · ")}</div>`;
@@ -981,12 +982,14 @@ function renderHost(){
     ${[...Array(S.nT)].map((_,i)=>`<div class="tin"><span class="dot" style="background:${TEAMC[i]}"></span><input id="tn${i}" value="${esc((S.names&&S.names[i])||t("tn")[i])}" maxlength="18" aria-label="${esc(t("teamWord"))} ${i+1}"></div>`).join("")}
     <label>${esc(t("timer"))}</label>
     <div class="seg">${[45,60,90].map(n=>`<button data-a="dur" data-n="${n}" class="${S.dur===n?"on":""}">${n} s</button>`).join("")}</div>
+    <label>${esc(t("apSet"))}</label>
+    <div class="seg">${[2,3].map(n=>`<button data-a="ap" data-n="${n}" class="${(S.ap||3)===n?"on":""}">${esc(t("apN")(n))}</button>`).join("")}</div>
     <label>${esc(t("players"))}</label><div class="plist" id="plist">${playersHtml()}</div>
     <p class="msg" id="roomNote">${esc(netNote())}</p>
     <div class="btns"><button data-a="qr" id="lobQr" class="${net==="ready"?"":"hide"}">${esc(t("scan"))}</button><button class="big" data-a="start">${esc(t("start"))}</button></div></div>${legend()}`;
   }else{
     h=teamsHtml();const tm=team(S.turn);
-    if(S.ph==="roll")h+=`<div><div class="msg">${msgText(S.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3></div><button class="big" data-a="roll">🎲 ${esc(t("roll"))}</button>`;
+    if(S.ph==="roll")h+=`<div><div class="msg">${msgText(S.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3></div>${apBanner(S)}<button class="big" data-a="roll">🎲 ${esc(t("roll"))}</button>`;
     else if(S.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
     else if(S.ph==="moving")h+=`<div class="die">${S.die}</div><div class="msg" style="text-align:center">${msgText(S.m)}</div>`;
     else if(S.ph==="word"||S.ph==="draw"||S.ph==="judge"){
@@ -1010,8 +1013,8 @@ function renderTrack(el,big){
   el.className="mini";el.style.fontSize=big?"14px":"";
   el.innerHTML=TILES.map((ti,i)=>{const[c,r]=PATH[i];
     const dots=S.tm.map((tm,k)=>tm.p===i?`<b style="background:${tm.c};inset:${k<2?"6%":"auto"} ${k%2?"6%":"auto"} ${k>1?"6%":"auto"} ${k%2?"auto":"6%"}"></b>`:"").join("");
-    const lbl=ti.s?"▶":ti.f?"★":ti.all?ab("all"):ab(ti.cat);
-    return`<i class="${ti.all?"ap":""}" style="grid-column:${c+1};grid-row:${r+1};background:${tileCol(ti)}">${esc(lbl)}${dots}</i>`}).join("");
+    const lbl=ti.s?"▶":ti.f?"★":ab(ti.cat);
+    return`<i style="grid-column:${c+1};grid-row:${r+1};background:${tileCol(ti)}">${esc(lbl)}${dots}</i>`}).join("");
 }
 
 /* ---------- réseau ----------
@@ -1032,7 +1035,7 @@ let peer=null,hbTimer=null;
 const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(e){}};
 const validPid=v=>typeof v==="string"&&/^[a-z0-9]{6,16}$/.test(v);
 const newCode=()=>{let c="";while(c.length<4)c+=Math.random().toString(36).slice(2);return c.slice(0,4)};
-function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dr:S.dr}}
+function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dr:S.dr,ap:S.ap||3,nd:S.nd||0,pl:players.map(p=>({peer:p.peer,nm:p.nm,tm:p.tm}))}}
 /* Chaque nouvel état porte un numéro croissant q : un téléphone ignore un état plus ancien arrivé en retard par l'autre voie.
    q part de l'heure courante, donc reste croissant après un rechargement de l'écran principal. */
 let seq=0;
@@ -1144,6 +1147,7 @@ function playersChanged(){
   if(mode!=="host")return;
   if(S.ph==="lobby"){const pl=$("#plist");if(pl)pl.innerHTML=playersHtml()}
   else if(S.ph!=="draw")renderHost();
+  pub();   // les écrans « plateau seul » affichent les prénoms
 }
 function hostBeat(){
   const now=Date.now();
@@ -1203,7 +1207,7 @@ const myPid=(()=>{let v=null;try{v=sessionStorage.getItem("pict-pid")}catch(e){}
 const hostAlive=()=>!!(hconn&&hconn.open)||Date.now()-lastRelay<DEAD_MS;
 function sendUp(d){d.pid=myPid;send(hconn,d);relayPub("/p",d)}   // par les deux voies
 const myId=()=>me.nm?{pid:myPid,nm:me.nm,tm:me.tm,lg:me.lg||L}:null;
-function sendId(){if(me.nm)sendUp({id:myId()})}
+function sendId(){if(viewOnly)sendUp({id:{pid:myPid,nm:""}});else if(me.nm)sendUp({id:myId()})}
 function sendAct(type){actK++;sendUp({act:{k:actK,t:type}})}
 function setPnet(v){if(pnet!==v){pnet=v;renderPhone()}}
 function phoneConnect(){
@@ -1256,7 +1260,7 @@ function onHostData(d,via){
 }
 function phoneBeat(){
   // Le signe de vie porte l'identité : un écran principal rechargé retrouve ainsi tous les joueurs en moins de 4 s.
-  const hb={pid:myPid,hb:1};if(me.nm)hb.id=myId();
+  const hb={pid:myPid,hb:1};if(me.nm&&!viewOnly)hb.id=myId();
   if(hconn&&hconn.open){
     if(Date.now()-lastP2P>DEAD_MS){try{hconn.close()}catch(e){}}   // liaison directe muette : on la relance
     else send(hconn,hb);
@@ -1275,14 +1279,60 @@ function startPhone(c){
   keepAwake();
 }
 function updPhoneTimer(){const n=$("#ringNum");if(!n||!hostS)return;S.left=hostS.left;S.dur=hostS.dur;updTimer()}
+
+/* ---------- écran « plateau seul » ----------
+   Un appareil qui a rejoint la partie sans équipe (tablette, écran au centre de la table) : même connexion qu'un téléphone,
+   mais il affiche le plateau 3D synchronisé sur l'état de l'hôte (pions, dé, chrono, scores). Jamais le mot. */
+let viewOnly=false;
+function enterView(){
+  viewOnly=true;phoneKey="";
+  history.replaceState(null,"","#v-"+code);   // un rechargement garde ce mode
+  document.body.className="host view"+(G?"":" no3d");
+  $("#phone").classList.add("hide");$("#hostUi").classList.remove("hide");$("#bFull").classList.toggle("hide",!canFull);
+  S=fresh();players.length=0;setPawns();
+  sendId();renderPhone();
+}
+// Recopie l'état de l'hôte dans S et anime le plateau : un pas à la fois comme sur l'écran principal, sinon placement direct.
+function syncBoard(s){
+  const prevTm=S.tm,prevPh=S.ph,tm=s.tm.map(x=>({...x}));
+  Object.assign(S,{ph:s.ph,turn:s.turn,die:s.die,cat:s.cat,all:s.all,left:s.left,dur:s.dur,m:s.m,win:s.win,dr:s.dr||{},ap:s.ap||3,nd:s.nd||0});
+  players.length=0;(s.pl||[]).forEach(p=>players.push(p));
+  if(!G||tm.length!==prevTm.length||tm.some((x,i)=>x.c!==prevTm[i].c)){S.tm=tm;setPawns()}
+  else{tm.forEach((x,i)=>{const a=prevTm[i].p;if(x.p===a+1)hop(i,a,x.p,()=>{});else if(x.p!==a&&G.pawns[i])G.pawns[i].position.copy(pawnXYZ(i,x.p))});S.tm=tm}
+  if(s.ph==="rolling"&&prevPh!=="rolling")animDie(s.die,()=>{});
+}
+function renderView(){
+  const P=$("#panel"),s=hostS;
+  let h=pnet==="ok"?"":`<div class="allp" role="status">${esc(t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost"))}</div>`;
+  if(!s||s.ph==="lobby"){
+    if(s)syncBoard(s);
+    P.innerHTML=h+`<h3>${esc(t("viewTitle"))}</h3><p class="msg">${esc(t("waitHost"))}</p>${legend()}<button data-a="vexit">${esc(t("vexit"))}</button>`;
+    renderTrack($("#track"),true);return;
+  }
+  syncBoard(s);
+  h+=teamsHtml();const tm=team(S.turn);
+  if(s.ph==="roll")h+=`<div><div class="msg">${msgText(s.m)}</div><h3 style="color:${tm.c}">${esc(t("turn"))} ${esc(tm.n)}</h3></div>${apBanner(s)}`;
+  else if(s.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
+  else if(s.ph==="moving")h+=`<div class="die">${s.die}</div><div class="msg" style="text-align:center">${msgText(s.m)}</div>`;
+  else if(["word","draw","judge"].includes(s.ph)){
+    h+=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${catBadge(s.cat)}<b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p}</span></div>`;
+    if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
+    h+=drawerNames();
+    h+=s.ph==="word"?`<p class="msg">${esc(t("wordWait"))}</p>`:s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,s.dur)}`:ringHtml(s.left,s.dur);
+  }else if(s.ph==="win"){const w=team(s.win);h+=`<div style="text-align:center"><div class="die" style="color:${w.c}">★</div><h3 style="color:${w.c};font-size:38px">${esc(w.n)} ${esc(t("won"))}</h3></div>`}
+  h+=legend()+`<button data-a="vexit">${esc(t("vexit"))}</button>`;
+  P.innerHTML=h;renderTrack($("#track"),true);
+}
 function renderPhone(){
+  if(viewOnly){renderView();return}
   const P=$("#phone");const lg=me.lg||L;
   if(phoneState==="fail"){P.innerHTML=`<h2>${esc(t("hTitle"))}</h2><p class="msg">${esc(t("noPhone"))}</p>`;return}
   const s=hostS,netMsg=pnet==="ok"?"":t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost");
   const joinForm=(tms)=>`<h2>${esc(t("ctl"))}</h2>
     <label class="msg" for="pName">${esc(t("name"))}</label><input id="pName" maxlength="20" value="${esc(me.nm)}" autocomplete="given-name">
     <label class="msg">${esc(t("lang"))}</label><div class="seg">${[["fr","Français"],["en","English"],["ar","العربية"]].map(([k,v])=>`<button data-a="plang" data-n="${k}" class="${lg===k?"on":""}">${v}</button>`).join("")}</div>
-    <label class="msg">${esc(t("pick"))}</label>${tms.length?`<div class="btns">${tms.map((x,i)=>`<button data-a="pteam" data-n="${i}" style="background:${x.c};color:#1d0509;${me.tm===i?"outline:3px solid #fff":""}">${esc(x.n)}</button>`).join("")}</div>`:`<p class="msg">${esc(t("waitHost"))}</p>`}`;
+    <label class="msg">${esc(t("pick"))}</label>${tms.length?`<div class="btns">${tms.map((x,i)=>`<button data-a="pteam" data-n="${i}" style="background:${x.c};color:#1d0509;${me.tm===i?"outline:3px solid #fff":""}">${esc(x.n)}</button>`).join("")}</div>`:`<p class="msg">${esc(t("waitHost"))}</p>`}
+    <button data-a="pview" style="margin-top:8px">${esc(t("viewBtn"))}</button><p class="msg" style="margin:0">${esc(t("viewHint"))}</p>`;
   const banner=netMsg?`<div class="allp" role="status">${esc(netMsg)}</div>`:"";
   if(!s){P.innerHTML=joinForm([])+(pnet==="ok"?"":`<p class="msg">${esc(netMsg)}</p>`);return}
   if(me.tm<0||!s.tm[me.tm]||!me.nm||phoneState==="edit"){P.innerHTML=banner+joinForm(s.tm.length?s.tm:[]);return}
@@ -1290,7 +1340,7 @@ function renderPhone(){
   Object.assign(S,{tm:s.tm,turn:s.turn,dur:s.dur,left:s.left});
   let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(me.nm)} · ${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px" data-a="pedit">${esc(t("change"))}</button></div>`;
   if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitHost"))}</p>`;
-  else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
+  else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${apBanner(s)}${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
   else if(s.ph==="rolling"||s.ph==="moving")h+=`<div class="die">${s.ph==="moving"?s.die:"?"}</div><p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
   else if(["word","draw","judge"].includes(s.ph)){
     h+=`<div>${catBadge(s.cat)}</div>`;if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
@@ -1341,6 +1391,7 @@ document.addEventListener("click",e=>{
     case"join":{const c=$("#joinCode").value.trim().toLowerCase();if(/^[a-z0-9]{4}$/.test(c))startPhone(c);else $("#joinCode").focus();break}
     case"nt":S.nT=+n;renderHost();break;
     case"dur":S.dur=+n;S.left=+n;renderHost();break;
+    case"ap":S.ap=+n;renderHost();break;
     case"start":startGame();break;
     case"roll":doRoll();break;
     case"skip":skipWord();break;
@@ -1361,6 +1412,8 @@ document.addEventListener("click",e=>{
     case"plang":me.lg=n;lsSet("pict-me",me);L=n;lsSet("pict-lang",L);applyLang();sendId();break;
     case"pteam":{const nm=($("#pName")?.value||"").trim().slice(0,20);if(!nm){$("#pName")?.focus();break}me.nm=nm;me.tm=+n;lsSet("pict-me",me);phoneState="wait";sendId();renderPhone();break}
     case"pedit":phoneState="edit";renderPhone();break;
+    case"pview":enterView();break;
+    case"vexit":history.replaceState(null,"","#r-"+code);location.reload();break;
     case"proll":sendAct("roll");break;
     case"pskip":sendAct("skip");break;
     case"pstart":sendAct("start");break;
@@ -1394,8 +1447,8 @@ document.addEventListener("visibilitychange",()=>{
 addEventListener("pagehide",()=>{try{if(peer)peer.destroy()}catch(e){}relayStop()});
 addEventListener("pageshow",e=>{if(!e.persisted)return;if(mode==="host"){hostRelay();hostPeer()}else if(mode==="phone"){phoneRelay();phoneTries=0;phoneConnect()}});
 function boot(){
-  const m=location.hash.match(/^#r-([a-z0-9]{4})$/i);
-  if(m){startPhone(m[1].toLowerCase());return}
+  const m=location.hash.match(/^#([rv])-([a-z0-9]{4})$/i);
+  if(m){startPhone(m[2].toLowerCase());if(m[1].toLowerCase()==="v")enterView();return}
   // Partie en cours sur cet écran (sauvegardée dans localStorage) : reprise auto après un rechargement, sinon bouton « Reprendre ».
   const d=lsGet("pict-host-snap",null);
   if(!(d&&d.S&&Array.isArray(d.S.tm)&&d.S.tm.length&&Date.now()-(d.at||0)<12*3600e3&&!["lobby","win"].includes(d.S.ph)))return;
