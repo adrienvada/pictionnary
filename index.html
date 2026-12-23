@@ -40,6 +40,7 @@ input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--li
 <header id="top">
   <h1><b>Pictionary</b> <span id="tTitle">des fêtes</span></h1>
   <span id="codeChip" class="hide"></span>
+  <button id="bQuit" class="hide" data-a="quit" aria-label="Quitter" title="Quitter">✕</button>
   <button id="bFull" class="hide" data-a="full" aria-label="Plein écran" title="Plein écran">⛶</button>
   <button id="bInvite" class="hide" data-a="qr">QR</button>
   <button id="bWords" class="hide" data-a="words">Mots</button>
@@ -709,7 +710,7 @@ const T={
 fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Ouvrir le plateau",join:"Rejoindre",code:"Code",
 teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
 noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
-turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone. Maintiens la carte pour voir le mot.`,passAny:"✏️ Un joueur de l'équipe dessine : maintiens la carte pour voir le mot.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Maintenez ici pour voir le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
+turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone. Maintiens la carte pour voir le mot.`,passAny:"✏️ Un joueur de l'équipe dessine : maintiens la carte pour voir le mot.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Maintenez ici pour voir le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
 drawer:"Dessine",hold:"Dessinateur : maintenez ici pour voir le mot",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
 won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
 editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
@@ -723,7 +724,7 @@ cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Open the board",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
 noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
-turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone. Hold the card to see the word.`,passAny:"✏️ A team member draws: hold the card to see the word.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,scr:"Screen",scrBoard:"📺 Board (overview)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Press and hold to see the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
+turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone. Hold the card to see the word.`,passAny:"✏️ A team member draws: hold the card to see the word.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",scr:"Screen",scrBoard:"📺 Board (overview)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Press and hold to see the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
 drawer:"Drawing",hold:"Drawer: press and hold to see the word",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
 won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
 editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
@@ -737,7 +738,7 @@ cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"افتح اللوحة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
-turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف. اضغط مطولاً على البطاقة لرؤية الكلمة.`,passAny:"✏️ أحد لاعبي الفريق يرسم: اضغط مطولاً على البطاقة لرؤية الكلمة.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`اضغط مطولاً هنا لرؤية الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
+turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف. اضغط مطولاً على البطاقة لرؤية الكلمة.`,passAny:"✏️ أحد لاعبي الفريق يرسم: اضغط مطولاً على البطاقة لرؤية الكلمة.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`اضغط مطولاً هنا لرؤية الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
 drawer:"يرسم",hold:"الرسّام: اضغط مطولاً هنا لرؤية الكلمة",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
 won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
 editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
@@ -1243,7 +1244,7 @@ function updCode(){$("#codeChip").textContent=code.toUpperCase();if(!$("#qrBox")
 async function startHost(){
   mode="host";document.body.className="host"+(G?"":" no3d");
   $("#home").classList.add("hide");$("#hostUi").classList.remove("hide");$("#phone").classList.add("hide");
-  ["#bInvite","#bWords","#codeChip"].forEach(s=>$(s).classList.remove("hide"));$("#bFull").classList.toggle("hide",!canFull);updCode();
+  ["#bInvite","#bWords","#codeChip","#bQuit"].forEach(s=>$(s).classList.remove("hide"));$("#bFull").classList.toggle("hide",!canFull);updCode();
   setPawns();full();
   hostRelay();hostPeer();
   clearInterval(hbTimer);hbTimer=setInterval(hostBeat,HB_MS);
@@ -1351,7 +1352,7 @@ function startPhone(c){
   mode="phone";code=c;document.body.className="phone";$("#scrSel").classList.remove("hide");
   if(location.hash!=="#r-"+c)history.replaceState(null,"","#r-"+c);   // un rechargement garde la manette
   $("#home").classList.add("hide");$("#hostUi").classList.add("hide");$("#phone").classList.remove("hide");
-  ["#bInvite","#bWords","#bFull"].forEach(s=>$(s).classList.add("hide"));$("#codeChip").classList.remove("hide");$("#codeChip").textContent=c.toUpperCase();
+  ["#bInvite","#bWords","#bFull"].forEach(s=>$(s).classList.add("hide"));$("#bQuit").classList.remove("hide");$("#codeChip").classList.remove("hide");$("#codeChip").textContent=c.toUpperCase();
   phoneState="wait";pnet="connecting";renderPhone();
   phoneRelay();phoneConnect();
   clearInterval(hbTimer);hbTimer=setInterval(phoneBeat,HB_MS);
@@ -1370,6 +1371,14 @@ function enterView(){
   $("#phone").classList.add("hide");$("#hostUi").classList.remove("hide");$("#bFull").classList.toggle("hide",!canFull);$("#fab").classList.add("hide");
   S=fresh();players.length=0;setPawns();
   sendId();renderPhone();
+}
+/* Quitter : retour à l'accueil. L'écran central garde sa sauvegarde (bouton « Reprendre la partie ») ;
+   un appareil connecté prévient l'hôte qu'il part. Un rechargement repart d'une page propre, sans reprise automatique. */
+function quitGame(){
+  if(!confirm(t(mode==="host"?"quitHost":"quitPhone")))return;
+  if(mode==="host")snap();else{try{sendUp({id:{pid:myPid,tm:-1}})}catch(e){}}
+  try{sessionStorage.setItem("pict-noauto","1")}catch(e){}
+  setTimeout(()=>{history.replaceState(null,"",location.pathname+location.search);location.reload()},250);
 }
 function exitView(){
   viewOnly=false;phoneKey="";history.replaceState(null,"","#r-"+code);document.body.className="phone";
@@ -1483,7 +1492,7 @@ function applyLang(){
   $("#joinCode").placeholder=t("code");$("#bWords").textContent=t("words");$("#bInvite").textContent=t("invite");
   $("#qTitle").textContent=t("scan");$("#qClose").textContent=t("close");$("#eTitle").textContent=t("editW");$("#eHint").textContent=t("editHint");
   $("#eSave").textContent=t("save");$("#eCopy").textContent=t("copy");$("#eReset").textContent=t("reset");$("#eClose").textContent=t("close");
-  $("#eExport").textContent=t("export");$("#bFull").title=$("#bFull").ariaLabel=t("full");
+  $("#eExport").textContent=t("export");$("#bFull").title=$("#bFull").ariaLabel=t("full");$("#bQuit").title=$("#bQuit").ariaLabel=t("quit");
   drawLabels();if(document.fonts)document.fonts.load(`800 40px ${canvasFont().split(",")[0]}`,"Aأ").then(drawLabels).catch(()=>{});$("#hResume").textContent=t("resume");renderCats();
   if(mode==="host")renderHost();if(mode==="phone")renderPhone();if(!$("#edBox").classList.contains("hide"))edTabs();
 }
@@ -1534,6 +1543,7 @@ document.addEventListener("click",e=>{
     case"pedit":phoneState="edit";dTm=me.tm;dPpl=myPpl().join("\n");renderPhone();break;
     case"pview":enterView();break;
     case"vexit":exitView();renderPhone();break;
+    case"quit":quitGame();break;
     case"vroll":sendAct("roll");break;
     case"proll":sendAct("roll");break;
     case"pskip":sendAct("skip");break;
@@ -1578,10 +1588,11 @@ function boot(){
   const m=location.hash.match(/^#([rv])-([a-z0-9]{4})$/i);
   if(m){startPhone(m[2].toLowerCase());if(m[1].toLowerCase()==="v")enterView();return}
   // Partie en cours sur cet écran (sauvegardée dans localStorage) : reprise auto après un rechargement, sinon bouton « Reprendre ».
+  let noAuto=false;try{noAuto=sessionStorage.getItem("pict-noauto")==="1";sessionStorage.removeItem("pict-noauto")}catch(e){}   // retour volontaire à l'accueil
   const d=lsGet("pict-host-snap",null);
   if(!(d&&d.S&&Array.isArray(d.S.tm)&&d.S.tm.length&&Date.now()-(d.at||0)<12*3600e3&&!["lobby","win"].includes(d.S.ph)))return;
   const nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
-  if(nav&&nav.type==="reload")resumeHost(d);else{resumeSnap=d;$("#hResume").classList.remove("hide")}
+  if(nav&&nav.type==="reload"&&!noAuto)resumeHost(d);else{resumeSnap=d;$("#hResume").classList.remove("hide")}
 }
 boot();
 }
