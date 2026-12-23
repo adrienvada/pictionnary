@@ -1,25 +1,33 @@
 # Pictionary des fêtes
 
-Jeu de Pictionary familial (FR / EN / AR) : plateau 3D sur l'écran principal, téléphones en manettes, dessins sur papier.
+Jeu de Pictionary familial (FR / EN / AR) : plateau 3D sur un écran central, un téléphone par équipe, dessins sur papier.
 
 En ligne : https://adrienvada.fr/pictionnary/
 
 ## Jouer
 
-1. Sur la télé ou l'ordinateur : ouvrir la page, **Ouvrir le plateau**, régler équipes et chrono, **Lancer la partie**.
-2. Bouton **QR** : chaque joueur scanne avec son téléphone (aucun compte), entre son prénom et choisit son équipe.
-3. Sans téléphone, tout se joue sur l'écran principal : le dessinateur maintient la carte pour voir le mot.
+1. **Écran central** (télé, ordinateur, tablette ou téléphone posé à l'horizontale au milieu de la table) : ouvrir la page,
+   **Ouvrir le plateau**, régler les équipes, le chrono et la fréquence des défis « Tous jouent » (1 tour sur 2 ou sur 3).
+   Il affiche le plateau 3D, le dé, le chrono et les équipes, jamais le mot. Bouton ⛶ pour le plein écran.
+2. **Un téléphone par équipe** : scanner le QR code (aucun compte), choisir l'équipe et saisir les prénoms de ses joueurs.
+3. **Lancer la partie**. L'application désigne le dessinateur, à tour de rôle dans chaque équipe. Le mot n'apparaît
+   sur le téléphone de l'équipe que tant que le dessinateur maintient la carte.
+4. Option : un autre appareil peut choisir **Afficher le plateau ici** après le scan, pour un second écran sans jouer.
+5. Sans téléphone, tout se joue sur l'écran central : le dessinateur maintient la carte pour voir le mot.
 
 ## Fichiers
 
-- `index.html` : le jeu complet (Three.js, qrcode-generator et PeerJS 1.5.5 chargés depuis cdnjs).
+- `index.html` : le jeu complet (Three.js, qrcode-generator, PeerJS 1.5.5 et MQTT.js 5.18.1 chargés depuis cdnjs).
 - `words.json` : les mots, `{"O": [["français", "english", "عربي"], …], "N": …, "A": …, "P": …, "D": …}`
   (Objets, Nature, Actions, Personnes, Difficile). Si le fichier ne se charge pas, la liste intégrée à `index.html` sert de repli.
   Les mots modifiés dans le jeu restent sur l'appareil ; **Mots → Exporter** télécharge un `words.json` à recommiter ici.
 
 ## Réseau
 
-L'écran principal ouvre un pair PeerJS `adrienvada-pict-<code>` sur le serveur public `0.peerjs.com` ;
-les téléphones s'y connectent en WebRTC (data channel). L'écran principal reste la seule autorité et renvoie l'état complet à chaque changement.
+Deux voies en parallèle, l'écran central restant la seule autorité (état complet à chaque changement, numéroté) :
+- PeerJS `adrienvada-pict-<code>` (serveur public `0.peerjs.com`), liaison directe WebRTC ;
+- relais MQTT sur WebSocket (brokers publics HiveMQ `:8884` et EMQX `:8084`), pour les réseaux où WebRTC ne passe pas.
+
+Options de test : `?relay=ws://…,ws://…` (autres brokers), `?p2p=0` (relais seul).
 
 Test local : `python3 -m http.server` à la racine, puis http://localhost:8000/ (le QR code pointe alors vers l'adresse locale).
