@@ -40,6 +40,7 @@ input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--li
 <header id="top">
   <h1><b>Pictionary</b> <span id="tTitle">des fêtes</span></h1>
   <span id="codeChip" class="hide"></span>
+  <button id="bFull" class="hide" data-a="full" aria-label="Plein écran" title="Plein écran">⛶</button>
   <button id="bInvite" class="hide" data-a="qr">QR</button>
   <button id="bWords" class="hide" data-a="words">Mots</button>
   <select id="langSel" aria-label="Langue / Language / اللغة">
@@ -160,6 +161,7 @@ body.phone #cv{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" integrity="sha512-XEKeWX+mI3Ov+tg2evDlVQFzVOIp4T8J3cNcCEPaEUGpxJV3eZaN8rHuvnFPvQpGJBHPmrozJDMpm2xcDvtmyQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.18.1/mqtt.min.js" integrity="sha512-n6XnTnRzRvi1K3KaorhiZFtJv7VZQiDgwtY6NwgvAtoKDEPKh1+v+PoEvY75b9/ACt9C4VTO2WVyfWopSuHTyg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <script>
 /* Liste de mots intégrée (repli si words.json ne se charge pas) : français | anglais | arabe, une ligne par mot.
@@ -698,7 +700,7 @@ youDraw:"C'est toi qui dessines !",guess:"Devine ce que dessine ton équipe !",w
 gainPts:"pt",invite:"QR",change:"Changer",phoneHint:"Le plateau est sur l'écran principal : ton téléphone sert de manette.",noPhone:"Cette page ne peut pas se connecter à la partie ici. Jouez sur l'écran principal.",
 saved:"Enregistré",teamWord:"Équipe",found2:"a trouvé",ctl:"Manette",
 connecting:"Connexion au serveur des téléphones…",netRetry:"Serveur des téléphones injoignable, nouvelle tentative… La partie continue sur cet écran.",newCode:"Ce code était déjà pris : nouveau code, faites rescanner le QR code.",
-lost:"Connexion perdue, reconnexion…",notFound:"Partie introuvable pour l'instant (vérifie le code). Nouvelle tentative…",export:"Exporter (words.json)",resume:"Reprendre la partie",
+lost:"Connexion perdue, reconnexion…",notFound:"Partie introuvable pour l'instant (vérifie le code). Nouvelle tentative…",export:"Exporter (words.json)",resume:"Reprendre la partie",full:"Plein écran",
 cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:"N",A:"A",P:"P",D:"D",all:"TJ",go:"Départ",end:"Arrivée"},tn:["Rouges","Bleus","Verts","Jaunes"]},
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Open the board",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
@@ -711,7 +713,7 @@ youDraw:"You're drawing!",guess:"Guess what your team is drawing!",watch:"Watch 
 gainPts:"pt",invite:"QR",change:"Change",phoneHint:"The board is on the main screen: your phone is the controller.",noPhone:"This page can't connect to the game here. Play on the main screen.",
 saved:"Saved",teamWord:"Team",found2:"got it",ctl:"Controller",
 connecting:"Connecting to the phone server…",netRetry:"Phone server unreachable, retrying… The game goes on on this screen.",newCode:"This code was already taken: new code, please rescan the QR code.",
-lost:"Connection lost, reconnecting…",notFound:"Game not found yet (check the code). Retrying…",export:"Export (words.json)",resume:"Resume game",
+lost:"Connection lost, reconnecting…",notFound:"Game not found yet (check the code). Retrying…",export:"Export (words.json)",resume:"Resume game",full:"Full screen",
 cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"A",P:"P",D:"H",all:"AP",go:"Start",end:"End"},tn:["Reds","Blues","Greens","Yellows"]},
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"افتح اللوحة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
@@ -724,7 +726,7 @@ youDraw:"أنت من يرسم!",guess:"خمّن ما يرسمه فريقك!",wat
 gainPts:"نقطة",invite:"QR",change:"تغيير",phoneHint:"اللوحة على الشاشة الرئيسية، وهاتفك هو جهاز التحكم.",noPhone:"لا يمكن لهذه الصفحة الاتصال باللعبة هنا. العبوا على الشاشة الرئيسية.",
 saved:"تم الحفظ",teamWord:"فريق",found2:"وجد",ctl:"التحكم",
 connecting:"جارٍ الاتصال بخادم الهواتف…",netRetry:"تعذّر الوصول إلى خادم الهواتف، محاولة جديدة… تستمر اللعبة على هذه الشاشة.",newCode:"هذا الرمز مستخدم: رمز جديد، أعيدوا مسح رمز QR.",
-lost:"انقطع الاتصال، جارٍ إعادة الاتصال…",notFound:"لم يتم العثور على اللعبة بعد (تحقق من الرمز). محاولة جديدة…",export:"تصدير (words.json)",resume:"استئناف اللعبة",
+lost:"انقطع الاتصال، جارٍ إعادة الاتصال…",notFound:"لم يتم العثور على اللعبة بعد (تحقق من الرمز). محاولة جديدة…",export:"تصدير (words.json)",resume:"استئناف اللعبة",full:"ملء الشاشة",
 cat:{O:"أشياء",N:"طبيعة",A:"أفعال",P:"أشخاص",D:"صعب"},ab:{O:"أ",N:"ط",A:"ف",P:"ش",D:"ص",all:"ج",go:"البداية",end:"النهاية"},tn:["الأحمر","الأزرق","الأخضر","الأصفر"]}
 };
 let L=lsGet("pict-lang","fr"); if(!T[L])L="fr";
@@ -1012,35 +1014,78 @@ function renderTrack(el,big){
     return`<i class="${ti.all?"ap":""}" style="grid-column:${c+1};grid-row:${r+1};background:${tileCol(ti)}">${esc(lbl)}${dots}</i>`}).join("");
 }
 
-/* ---------- réseau (PeerJS) ----------
-   L'écran principal est la seule autorité : il ouvre le pair PEER_PREFIX+code et diffuse l'état complet.
-   Téléphone → hôte : {id:{pid,nm,tm,lg}} identité · {act:{k,t}} action · {hb:1} signe de vie
-   Hôte → téléphone : {s:pack()} état complet (à chaque changement et à chaque connexion) · {hb:1}
+/* ---------- réseau ----------
+   L'écran principal est la seule autorité. Deux voies fonctionnent en parallèle :
+   1. PeerJS (WebRTC, liaison directe) : l'hôte ouvre le pair PEER_PREFIX+code ;
+   2. relais MQTT (brokers publics, WebSocket) : sujets RELAY_TOPIC+code+"/h" (hôte → téléphones) et "/p" (téléphones → hôte).
+   La liaison directe échoue sur certains réseaux (box qui isole les appareils, Wi-Fi invité, 4G…) ; le relais passe partout où le web passe.
+   Téléphone → hôte : {pid, id:{pid,nm,tm,lg}} identité · {pid, act:{k,t}} action · {pid, hb:1, id} signe de vie · {pid, hello:1} (relais : « envoie l'état »)
+   Hôte → téléphones : {s:pack()} état complet (à chaque changement, à chaque arrivée, toutes les 4 s sur le relais) · {hb:1}
+   Un message peut arriver par les deux voies : l'état est idempotent et les actions sont dédoublonnées par k.
    pid = identifiant stable du téléphone (sessionStorage) : il survit aux reconnexions et sert pour S.dr. */
 const HB_MS=4000,DEAD_MS=13000;
+const QS=new URLSearchParams(location.search);   // options de test : ?relay=ws://…,ws://…  ?p2p=0
+const RELAY_URLS=(QS.get("relay")||"wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt").split(",");
+const RELAY_TOPIC="adrienvada-pict/v1/";
+const USE_P2P=QS.get("p2p")!=="0";
 let peer=null,hbTimer=null;
 const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(e){}};
+const validPid=v=>typeof v==="string"&&/^[a-z0-9]{6,16}$/.test(v);
 const newCode=()=>{let c="";while(c.length<4)c+=Math.random().toString(36).slice(2);return c.slice(0,4)};
 function pack(){return{h:1,ph:S.ph,tm:S.tm.map(x=>({n:x.n,c:x.c,p:x.p,s:x.s})),turn:S.turn,die:S.die,cat:S.cat,all:S.all,w:S.w,left:S.left,dur:S.dur,m:S.m,win:S.win,dr:S.dr}}
-function pub(){if(mode!=="host")return;const d={s:pack()};conns.forEach(x=>send(x.conn,d))}
+/* Chaque nouvel état porte un numéro croissant q : un téléphone ignore un état plus ancien arrivé en retard par l'autre voie.
+   q part de l'heure courante, donc reste croissant après un rechargement de l'écran principal. */
+let seq=0;
+function packQ(bump){if(bump)seq=Math.max(seq+1,Date.now());const s=pack();s.q=seq;return s}
+function pub(){if(mode!=="host")return;const d={s:packQ(true)};conns.forEach(x=>send(x.conn,d));relayPub("/h",d)}
 function full(){if(mode==="host"){renderHost();pub();snap()}}
 function snap(){if(mode==="host")lsSet("pict-host-snap",{at:Date.now(),code,S})}
 
+/* --- relais MQTT : un client par broker, on publie sur tous ceux qui sont connectés --- */
+const relays=[];
+let onRelayChange=()=>{};
+function relayStart(sub,onMsg){
+  if(!window.mqtt)return;
+  RELAY_URLS.forEach(url=>{
+    let cl;
+    try{cl=mqtt.connect(url,{clientId:"pict-"+Math.random().toString(36).slice(2,12),clean:true,keepalive:20,reconnectPeriod:5000,connectTimeout:8000})}
+    catch(e){console.warn("Relais",url,e.message||e);return}
+    const r={url,cl,up:false};relays.push(r);
+    cl.on("connect",()=>{cl.subscribe(RELAY_TOPIC+code+sub,{qos:0});r.up=true;onRelayChange()});   // aussi à chaque reconnexion
+    const down=()=>{if(r.up){r.up=false;onRelayChange()}};
+    cl.on("close",down);cl.on("offline",down);
+    cl.on("error",e=>console.warn("Relais",url,e&&e.message));
+    cl.on("message",(tp,buf)=>{let d;try{d=JSON.parse(typeof buf==="string"?buf:new TextDecoder().decode(buf))}catch(e){return}if(d&&typeof d==="object")onMsg(d)});
+  });
+}
+function relayStop(){relays.splice(0).forEach(r=>{try{r.cl.end(true)}catch(e){}})}
+function relayPub(sub,d){const s=JSON.stringify(d);relays.forEach(r=>{if(r.up){try{r.cl.publish(RELAY_TOPIC+code+sub,s,{qos:0})}catch(e){}}})}
+const relayUp=()=>relays.some(r=>r.up);
+function relayWake(){relays.forEach(r=>{if(!r.up){try{r.cl.reconnect()}catch(e){}}})}
+
 /* --- hôte --- */
-let net="off";             // "connecting" | "ready" | "retry" | "off" (pas de PeerJS : mode un seul écran)
+let net="off";             // état affiché : "connecting" | "ready" | "retry" | "off" (aucune voie : mode un seul écran)
+let p2pNet="off";          // état de la voie PeerJS seule
 const conns=new Map();     // id PeerJS du téléphone → {conn,pid,seen}
-let everOpen=false,takenTries=0,codeChanged=false,hostTries=0,hostRetry=null;
+const seenAt={};           // pid → dernier message reçu (toutes voies)
+let everOpen=false,relayEver=false,takenTries=0,codeChanged=false,hostTries=0,hostRetry=null;
+function updNet(){
+  if(p2pNet==="ready"||relayUp())net="ready";
+  else if((window.Peer&&USE_P2P)||window.mqtt)net=everOpen||relayEver?"retry":"connecting";
+  else net="off";
+  refreshNet();
+}
 function hostPeer(){
   clearTimeout(hostRetry);
   if(mode!=="host")return;
-  if(!window.Peer){net="off";refreshNet();return}
+  if(!window.Peer||!USE_P2P){p2pNet="off";updNet();return}
   if(peer){const old=peer;peer=null;try{old.destroy()}catch(e){}}
-  net=everOpen?"retry":"connecting";refreshNet();
+  p2pNet="connecting";updNet();
   const p=peer=new Peer(PEER_PREFIX+code,{debug:0});
-  p.on("open",()=>{if(p!==peer)return;everOpen=true;takenTries=0;hostTries=0;net="ready";refreshNet()});
+  p.on("open",()=>{if(p!==peer)return;everOpen=true;takenTries=0;hostTries=0;p2pNet="ready";updNet()});
   p.on("connection",c=>{if(p===peer)hostConn(c)});
   // Perte du serveur de signalisation : les téléphones déjà connectés continuent de jouer, on se réenregistre.
-  p.on("disconnected",()=>{if(p===peer&&!p.destroyed){net="retry";refreshNet();hostSchedule()}});
+  p.on("disconnected",()=>{if(p===peer&&!p.destroyed){p2pNet="retry";updNet();hostSchedule()}});
   p.on("error",e=>{
     if(p!==peer)return;
     console.warn("PeerJS (hôte) :",e.type,e.message);
@@ -1048,11 +1093,11 @@ function hostPeer(){
     if(e.type==="unavailable-id"&&!everOpen){
       // ID déjà pris : soit un reste de la session précédente (libéré en quelques secondes), soit un autre écran.
       // Après 3 essais, on tire un nouveau code (il faudra rescanner le QR code).
-      if(++takenTries>=3){code=newCode();lsSet("pict-code",code);takenTries=0;codeChanged=true;updCode();hostPeer()}
+      if(++takenTries>=3){code=newCode();lsSet("pict-code",code);takenTries=0;codeChanged=true;updCode();hostRelay();hostPeer()}
       else{clearTimeout(hostRetry);hostRetry=setTimeout(hostPeer,2000)}
       return;
     }
-    net=everOpen?"retry":"connecting";refreshNet();hostSchedule();
+    p2pNet="retry";updNet();hostSchedule();
   });
 }
 function hostSchedule(){
@@ -1063,35 +1108,36 @@ function hostSchedule(){
     hostPeer();
   },ms);
 }
+function hostRelay(){
+  relayStop();
+  onRelayChange=()=>{if(relayUp())relayEver=true;updNet()};
+  relayStart("/p",d=>{if(!validPid(d.pid))return;onPhoneData(d.pid,d);if(d.hello)relayPub("/h",{s:packQ(false)})});
+}
 function hostConn(c){
   const x={conn:c,pid:null,seen:Date.now()};conns.set(c.peer,x);
   const openTO=setTimeout(()=>{if(!c.open)dropConn(c)},15000);
-  c.on("open",()=>{clearTimeout(openTO);x.seen=Date.now();send(c,{s:pack()})});
-  c.on("data",d=>{x.seen=Date.now();onPhoneData(x,d)});
+  c.on("open",()=>{clearTimeout(openTO);x.seen=Date.now();send(c,{s:packQ(false)})});
+  c.on("data",d=>{x.seen=Date.now();if(d&&validPid(d.pid))x.pid=d.pid;onPhoneData(x.pid,d)});
   c.on("close",()=>dropConn(c));
   c.on("error",()=>dropConn(c));
 }
-function dropConn(c){
-  const x=conns.get(c.peer);if(!x||x.conn!==c)return;
-  conns.delete(c.peer);try{c.close()}catch(e){}
-  if(x.pid&&![...conns.values()].some(o=>o.pid===x.pid)){const i=players.findIndex(p=>p.peer===x.pid);if(i>=0){players.splice(i,1);playersChanged()}}
-}
-function onPhoneData(x,d){
-  if(!d||typeof d!=="object")return;
-  if(d.id&&typeof d.id==="object")setPlayer(x,d.id);
-  if(d.act&&typeof d.act==="object"&&x.pid){
+// Une liaison directe qui tombe ne retire pas le joueur : il peut encore passer par le relais. Les absents sont retirés par hostBeat().
+function dropConn(c){const x=conns.get(c.peer);if(!x||x.conn!==c)return;conns.delete(c.peer);try{c.close()}catch(e){}}
+function onPhoneData(pid,d){
+  if(!validPid(pid)||!d||typeof d!=="object")return;
+  seenAt[pid]=Date.now();
+  if(d.id&&typeof d.id==="object")setPlayer(pid,d.id);
+  if(d.act&&typeof d.act==="object"){
     const k=Number(d.act.k)||0;
-    if(k>(lastAct[x.pid]||0)){lastAct[x.pid]=k;handleAct({peer:x.pid},d.act)}
+    if(k>(lastAct[pid]||0)){lastAct[pid]=k;handleAct({peer:pid},d.act)}
   }
 }
-function setPlayer(x,id){
-  const pid=typeof id.pid==="string"&&/^[a-z0-9]{6,16}$/.test(id.pid)?id.pid:x.conn.peer;
-  // Le même téléphone revient par une nouvelle connexion : on ferme l'ancienne sans le retirer de la partie.
-  conns.forEach((o,k)=>{if(o!==x&&o.pid===pid){conns.delete(k);try{o.conn.close()}catch(e){}}});
-  x.pid=pid;
+function setPlayer(pid,id){
   const nm=typeof id.nm==="string"?id.nm.trim().slice(0,20):"",i=players.findIndex(p=>p.peer===pid);
-  if(!nm){if(i>=0)players.splice(i,1)}
-  else{const v={peer:pid,nm,tm:Number.isInteger(id.tm)?id.tm:-1,lg:["fr","en","ar"].includes(id.lg)?id.lg:"fr"};if(i>=0)Object.assign(players[i],v);else players.push(v)}
+  const v={peer:pid,nm,tm:Number.isInteger(id.tm)?id.tm:-1,lg:["fr","en","ar"].includes(id.lg)?id.lg:"fr"};
+  if(!nm){if(i<0)return;players.splice(i,1)}
+  else if(i>=0){const p=players[i];if(p.nm===v.nm&&p.tm===v.tm&&p.lg===v.lg)return;Object.assign(p,v)}   // doublon (deux voies) : rien à faire
+  else players.push(v);
   playersChanged();
 }
 function playersChanged(){
@@ -1102,6 +1148,10 @@ function playersChanged(){
 function hostBeat(){
   const now=Date.now();
   conns.forEach(x=>{if(!x.conn.open)return;if(now-x.seen>DEAD_MS)dropConn(x.conn);else send(x.conn,{hb:1})});
+  relayPub("/h",{s:packQ(false)});   // signe de vie, et rattrapage pour qui aurait manqué un message
+  let gone=false;
+  for(let i=players.length-1;i>=0;i--)if(now-(seenAt[players[i].peer]||0)>DEAD_MS){players.splice(i,1);gone=true}
+  if(gone)playersChanged();
 }
 function netNote(){
   if(net==="ready")return(codeChanged?t("newCode")+" ":"")+t("roomOk");
@@ -1118,9 +1168,9 @@ function updCode(){$("#codeChip").textContent=code.toUpperCase();if(!$("#qrBox")
 async function startHost(){
   mode="host";document.body.className="host"+(G?"":" no3d");
   $("#home").classList.add("hide");$("#hostUi").classList.remove("hide");$("#phone").classList.add("hide");
-  ["#bInvite","#bWords","#codeChip"].forEach(s=>$(s).classList.remove("hide"));updCode();
+  ["#bInvite","#bWords","#codeChip"].forEach(s=>$(s).classList.remove("hide"));$("#bFull").classList.toggle("hide",!canFull);updCode();
   setPawns();full();
-  hostPeer();
+  hostRelay();hostPeer();
   clearInterval(hbTimer);hbTimer=setInterval(hostBeat,HB_MS);
   keepAwake();
 }
@@ -1132,26 +1182,34 @@ function resumeHost(d){
   startHost();
 }
 
-/* --- confort : écran allumé, vibration --- */
+/* --- confort : écran allumé, plein écran, vibration --- */
 let wake=null;
 async function keepAwake(){
   if(mode==="home"||wake||document.visibilityState!=="visible"||!navigator.wakeLock)return;
   try{wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}catch(e){wake=null}
 }
+const canFull=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function toggleFull(){
+  const d=document,el=d.documentElement;
+  try{const r=(d.fullscreenElement||d.webkitFullscreenElement)?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- téléphone ---------- */
 let me=lsGet("pict-me",{nm:"",tm:-1,lg:L}),hostS=null,actK=Date.now(),phoneKey="",phoneState="wait";
-let pnet="connecting",hconn=null,lastHost=0,phoneTries=0,phoneRetry=null;   // pnet : "connecting" | "ok" | "lost" | "notfound"
+let pnet="connecting",hconn=null,lastP2P=0,lastRelay=0,phoneTries=0,phoneRetry=null;   // pnet : "connecting" | "ok" | "lost" | "notfound"
 const myPid=(()=>{let v=null;try{v=sessionStorage.getItem("pict-pid")}catch(e){}
-  if(!v||!/^[a-z0-9]{6,16}$/.test(v)){v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,12);try{sessionStorage.setItem("pict-pid",v)}catch(e){}}return v})();
-function sendId(){if(me.nm)send(hconn,{id:{pid:myPid,nm:me.nm,tm:me.tm,lg:me.lg||L}})}
-function sendAct(type){actK++;send(hconn,{act:{k:actK,t:type}})}
+  if(!validPid(v)){v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,12);try{sessionStorage.setItem("pict-pid",v)}catch(e){}}return v})();
+const hostAlive=()=>!!(hconn&&hconn.open)||Date.now()-lastRelay<DEAD_MS;
+function sendUp(d){d.pid=myPid;send(hconn,d);relayPub("/p",d)}   // par les deux voies
+const myId=()=>me.nm?{pid:myPid,nm:me.nm,tm:me.tm,lg:me.lg||L}:null;
+function sendId(){if(me.nm)sendUp({id:myId()})}
+function sendAct(type){actK++;sendUp({act:{k:actK,t:type}})}
 function setPnet(v){if(pnet!==v){pnet=v;renderPhone()}}
 function phoneConnect(){
   clearTimeout(phoneRetry);
   if(mode!=="phone")return;
-  if(!window.Peer){phoneState="fail";renderPhone();return}
+  if(!window.Peer||!USE_P2P){if(!window.mqtt){phoneState="fail";renderPhone()}return}
   if(!peer||peer.destroyed){
     const p=peer=new Peer({debug:0});
     p.on("open",()=>{if(p===peer)dialHost()});   // aussi après une reconnexion au serveur
@@ -1159,8 +1217,8 @@ function phoneConnect(){
     p.on("error",e=>{
       if(p!==peer)return;
       console.warn("PeerJS (téléphone) :",e.type,e.message);
-      if(e.type==="peer-unavailable"){hconn=null;setPnet("notfound")}
-      else if(pnet==="ok"&&!(hconn&&hconn.open))setPnet("lost");
+      if(e.type==="peer-unavailable"){hconn=null;if(!hostAlive())setPnet("notfound")}
+      else if(pnet==="ok"&&!hostAlive())setPnet("lost");
       phoneSchedule();
     });
     return;
@@ -1168,37 +1226,51 @@ function phoneConnect(){
   if(peer.disconnected){try{peer.reconnect()}catch(e){peer.destroy();phoneSchedule()}return}
   if(peer.open)dialHost();
 }
-function phoneSchedule(){clearTimeout(phoneRetry);phoneRetry=setTimeout(phoneConnect,Math.min(8000,1000*++phoneTries))}
+// Tant que le relais fonctionne, on retente la liaison directe moins souvent.
+function phoneSchedule(){clearTimeout(phoneRetry);phoneRetry=setTimeout(phoneConnect,hostAlive()?20000:Math.min(8000,1000*++phoneTries))}
 function dialHost(){
   if(mode!=="phone"||!peer||peer.destroyed||(hconn&&hconn.open))return;
   if(hconn){try{hconn.close()}catch(e){}}
   const c=hconn=peer.connect(PEER_PREFIX+code,{reliable:true});
   const to=setTimeout(()=>{if(c===hconn&&!c.open){hconn=null;try{c.close()}catch(e){}phoneSchedule()}},12000);
-  c.on("open",()=>{if(c!==hconn)return;clearTimeout(to);phoneTries=0;lastHost=Date.now();sendId();setPnet("ok")});
-  c.on("data",d=>{if(c===hconn)onHostData(d)});
-  const lost=()=>{if(c!==hconn)return;clearTimeout(to);hconn=null;if(pnet==="ok")setPnet("lost");phoneSchedule()};
+  c.on("open",()=>{if(c!==hconn)return;clearTimeout(to);phoneTries=0;lastP2P=Date.now();sendId();setPnet("ok")});
+  c.on("data",d=>{if(c===hconn)onHostData(d,"p2p")});
+  const lost=()=>{if(c!==hconn)return;clearTimeout(to);hconn=null;if(pnet==="ok"&&!hostAlive())setPnet("lost");phoneSchedule()};
   c.on("close",lost);c.on("error",lost);
 }
-function onHostData(d){
-  lastHost=Date.now();
-  if(!d||!d.s||d.s.h!==1)return;
+function phoneRelay(){
+  relayStop();
+  onRelayChange=()=>{if(relayUp()){relayPub("/p",{pid:myPid,hello:1});sendId()}};
+  relayStart("/h",d=>onHostData(d,"relay"));
+}
+function onHostData(d,via){
+  if(via==="p2p")lastP2P=Date.now();else lastRelay=Date.now();
+  if(pnet!=="ok"){phoneTries=0;setPnet("ok")}
+  if(!d.s||d.s.h!==1)return;
+  const q=Number(d.s.q)||0;
+  if(hostS&&q<=(Number(hostS.q)||0))return;   // déjà reçu (doublon) ou plus ancien
   const prev=hostS;hostS=d.s;
   if(prev&&prev.ph==="draw"&&hostS.ph==="judge")buzz([300,120,300]);   // fin du chrono
-  const key=JSON.stringify({...hostS,left:0});
+  const key=JSON.stringify({...hostS,left:0,q:0});
   if(key!==phoneKey){phoneKey=key;renderPhone()}else updPhoneTimer();
 }
 function phoneBeat(){
-  if(!hconn||!hconn.open)return;
-  if(Date.now()-lastHost>DEAD_MS){try{hconn.close()}catch(e){}return}   // hôte muet : on relance la connexion
-  send(hconn,{hb:1});
+  // Le signe de vie porte l'identité : un écran principal rechargé retrouve ainsi tous les joueurs en moins de 4 s.
+  const hb={pid:myPid,hb:1};if(me.nm)hb.id=myId();
+  if(hconn&&hconn.open){
+    if(Date.now()-lastP2P>DEAD_MS){try{hconn.close()}catch(e){}}   // liaison directe muette : on la relance
+    else send(hconn,hb);
+  }
+  relayPub("/p",hb);
+  if(pnet==="ok"&&!hostAlive())setPnet("lost");
 }
 function startPhone(c){
   mode="phone";code=c;document.body.className="phone";
   if(location.hash!=="#r-"+c)history.replaceState(null,"","#r-"+c);   // un rechargement garde la manette
   $("#home").classList.add("hide");$("#hostUi").classList.add("hide");$("#phone").classList.remove("hide");
-  ["#bInvite","#bWords"].forEach(s=>$(s).classList.add("hide"));$("#codeChip").classList.remove("hide");$("#codeChip").textContent=c.toUpperCase();
+  ["#bInvite","#bWords","#bFull"].forEach(s=>$(s).classList.add("hide"));$("#codeChip").classList.remove("hide");$("#codeChip").textContent=c.toUpperCase();
   phoneState="wait";pnet="connecting";renderPhone();
-  phoneConnect();
+  phoneRelay();phoneConnect();
   clearInterval(hbTimer);hbTimer=setInterval(phoneBeat,HB_MS);
   keepAwake();
 }
@@ -1246,7 +1318,7 @@ function applyLang(){
   $("#joinCode").placeholder=t("code");$("#bWords").textContent=t("words");$("#bInvite").textContent=t("invite");
   $("#qTitle").textContent=t("scan");$("#qClose").textContent=t("close");$("#eTitle").textContent=t("editW");$("#eHint").textContent=t("editHint");
   $("#eSave").textContent=t("save");$("#eCopy").textContent=t("copy");$("#eReset").textContent=t("reset");$("#eClose").textContent=t("close");
-  $("#eExport").textContent=t("export");
+  $("#eExport").textContent=t("export");$("#bFull").title=$("#bFull").ariaLabel=t("full");
   drawLabels();if(document.fonts)document.fonts.load(`800 40px ${canvasFont().split(",")[0]}`,"Aأ").then(drawLabels).catch(()=>{});$("#hResume").textContent=t("resume");renderCats();
   if(mode==="host")renderHost();if(mode==="phone")renderPhone();if(!$("#edBox").classList.contains("hide"))edTabs();
 }
@@ -1277,6 +1349,7 @@ document.addEventListener("click",e=>{
     case"miss":missed();break;
     case"again":newGame();break;
     case"qr":showQR();break;
+    case"full":toggleFull();break;
     case"closeqr":$("#qrBox").classList.add("hide");break;
     case"words":openEd();break;
     case"edtab":edCat=n;edTabs();break;
@@ -1314,11 +1387,12 @@ document.addEventListener("pointerdown",keepAwake);
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState!=="visible")return;
   keepAwake();
+  if(mode!=="home")relayWake();
   if(mode==="phone"&&!(hconn&&hconn.open)){phoneTries=0;phoneConnect()}
 });
 // Libère proprement l'ID PeerJS quand on quitte la page (sinon le serveur le garde quelques instants).
-addEventListener("pagehide",()=>{try{if(peer)peer.destroy()}catch(e){}});
-addEventListener("pageshow",e=>{if(!e.persisted)return;if(mode==="host")hostPeer();else if(mode==="phone"){phoneTries=0;phoneConnect()}});
+addEventListener("pagehide",()=>{try{if(peer)peer.destroy()}catch(e){}relayStop()});
+addEventListener("pageshow",e=>{if(!e.persisted)return;if(mode==="host"){hostRelay();hostPeer()}else if(mode==="phone"){phoneRelay();phoneTries=0;phoneConnect()}});
 function boot(){
   const m=location.hash.match(/^#r-([a-z0-9]{4})$/i);
   if(m){startPhone(m[1].toLowerCase());return}
