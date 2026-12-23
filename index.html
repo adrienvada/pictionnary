@@ -872,7 +872,7 @@ function init3D(){
   const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(pos,3));
   const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:"#fff",size:.07,transparent:true,opacity:.75}));sc.add(snow);
   G={rn,sc,cam,cube,dieG,labels,pawns:[],snow,tgt:new THREE.Vector3(0,0,.4),idle:0};
-  const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(cv);
+  const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rn.setSize(w,h,false)});ro.observe(cv);
   let last=performance.now();
   const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
     for(let i=anims.length-1;i>=0;i--){const a=anims[i],k=Math.min(1,(now-a.t0)/a.d);a.f(k);if(k>=1){anims.splice(i,1);a.done&&a.done()}}
@@ -880,9 +880,16 @@ function init3D(){
     let want=new THREE.Vector3(0,0,.4);
     if(mode==="home"){G.idle+=dt*.12}
     else if(S.tm[S.turn]&&G.pawns[S.turn]){want=G.pawns[S.turn].position.clone().multiplyScalar(.35);want.y=0}
-    if((mode==="host"||viewOnly)&&innerWidth>760&&!document.body.classList.contains("fold"))want.x+=(document.documentElement.dir==="rtl"?-1:1)*2;
     G.tgt.lerp(want,.04);
-    const far=Math.min(3.2,Math.max(1.2,2.05/cam.aspect)),sx=mode==="home"?Math.sin(G.idle)*4:0;
+    /* Cadrage : quand le panneau couvre le côté de l'écran, le plateau est centré et ajusté dans la zone libre restante.
+       setViewOffset décale le centre de la vue sans changer l'échelle ; le recul se calcule sur la largeur libre. */
+    const W=cv.clientWidth||1,H=cv.clientHeight||1,pan=$("#panel");let fa=W/H;
+    const side=(mode==="host"||viewOnly)&&innerWidth>760&&pan&&pan.getClientRects().length?pan.getBoundingClientRect():null;
+    if(side){const rtl=document.documentElement.dir==="rtl",fw=Math.max(240,rtl?W-side.right-8:side.left-8);
+      if(fw<W-20){cam.aspect=(2*W-fw)/H;cam.setViewOffset(2*W-fw,H,rtl?0:W-fw,0,W,H);fa=fw/H}else{cam.clearViewOffset();cam.aspect=fa}}
+    else{cam.clearViewOffset();cam.aspect=fa}
+    cam.updateProjectionMatrix();
+    const far=Math.min(3.2,Math.max(1.2,2.05/fa)),sx=mode==="home"?Math.sin(G.idle)*4:0;
     cam.position.set(G.tgt.x+sx,G.tgt.y+9.2*far,G.tgt.z+8.6*far);cam.lookAt(G.tgt);
     if(!document.body.classList.contains("phone"))rn.render(sc,cam);requestAnimationFrame(loop)};
   requestAnimationFrame(loop);
