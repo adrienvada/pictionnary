@@ -1,6 +1,6 @@
 # Pictionary des fêtes
 
-Jeu de Pictionary familial (FR / EN / AR) : plateau 3D sur un écran central, un téléphone par équipe, dessins sur papier.
+Jeu de Pictionary familial (FR / EN / AR / RU) : plateau 3D sur un écran central, un téléphone par équipe, dessins sur papier.
 
 En ligne : https://adrienvada.fr/pictionnary/
 
