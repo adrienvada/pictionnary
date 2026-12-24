@@ -92,14 +92,13 @@ body.phone #fab{display:none}   /* le panneau défile plutôt que d'écraser son
 .team .sc{font-weight:800;font-size:18px;text-align:end;line-height:1.1}
 .badge{display:inline-block;padding:4px 14px;border-radius:999px;color:#1d0509;font-weight:800;font-size:18px}
 /* grand dé */
-#bigDie{position:fixed;z-index:8;left:50%;top:50%;width:min(46vmin,260px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;
+#bigDie{position:fixed;z-index:8;left:50%;top:50%;width:min(46vmin,260px);height:min(46vmin,260px);box-sizing:border-box;transform:translate(-50%,-50%);pointer-events:none;
   background:#fff6ea;border-radius:22%;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 -10px 0 rgba(0,0,0,.12);padding:13%}
 #bigDie.roll{animation:bdroll .36s linear infinite}
 #bigDie.done{animation:bdpop .35s ease-out}
 @keyframes bdroll{0%{transform:translate(-50%,-50%) rotate(0) scale(1)}50%{transform:translate(-50%,-56%) rotate(180deg) scale(.92)}100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
 @keyframes bdpop{0%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
-.bdf{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:100%;height:100%;gap:6%}
-.bdf i{border-radius:50%;place-self:center;width:78%;aspect-ratio:1}.bdf i.on{background:#2a0a10}
+.bdf{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){#bigDie.roll,#bigDie.done{animation:none}}
 /* catégorie en très gros */
 .catbig{border-radius:18px;padding:8px 14px 10px;text-align:center;color:#1d0509;font-weight:800;line-height:1.05;font-size:clamp(40px,13vw,76px)}
@@ -158,7 +157,7 @@ body.no3d #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;wi
 #phone{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:72px 16px 24px;display:flex;flex-direction:column;gap:14px}
 body.phone #cv{display:none}
 body.hteam #bInvite,body.hteam #bWords,body.hteam #bFull,body.hteam #codeChip{display:none!important}   /* écran central en vue d'équipe : en-tête de téléphone */
-#phone .phdie{width:110px;height:110px;margin:0 auto;background:#fff6ea;border-radius:22%;padding:14px}
+#phone .phdie{width:110px;height:110px;box-sizing:border-box;margin:0 auto;background:#fff6ea;border-radius:22%;padding:14px}
 #phone .who{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
 #phone .bigword{font-size:clamp(36px,11vw,56px)}
 .mini{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr;font-size:10px;background:#5b2a8c;border:3px solid #b8862b;border-radius:12px;padding:6px}
@@ -841,13 +840,14 @@ function timeUpSound(){
 addEventListener("pointerdown",()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}},{passive:true});
 /* Grand dé au centre de l'écran (écran central, plateau seul et téléphones) : il roule ~1,4 s puis montre le résultat. */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const dieFace=(v,cls="")=>`<div class="bdf ${cls}">${[...Array(9)].map((_,i)=>`<i class="${PIPS[v].includes(i)?"on":""}"></i>`).join("")}</div>`;
+/* Face du dé en SVG : les points s'affichent de la même façon sur tous les navigateurs (une grille CSS laissait des faces blanches sur certains Android). */
+const dieFace=(v,cls="")=>`<svg class="bdf ${cls}" viewBox="0 0 100 100" aria-label="${v}" role="img">${(PIPS[v]||[]).map(i=>`<circle cx="${18+32*(i%3)}" cy="${18+32*Math.floor(i/3)}" r="12" fill="${v===1?"#ef233c":"#2a0a10"}"/>`).join("")}</svg>`;
 let bdTimer=null;
 function bigDie(v){
   const el=$("#bigDie");if(!el||!PIPS[v])return;
   rollSound();clearInterval(bdTimer);clearTimeout(el._h);
   el.classList.remove("hide","done");el.classList.add("roll");
-  let n=0;const t0=Date.now();
+  let n=1+Math.floor(Math.random()*6);const t0=Date.now();el.innerHTML=dieFace(n);   // une face tout de suite : jamais de dé blanc
   bdTimer=setInterval(()=>{n=1+(n+1+Math.floor(Math.random()*4))%6;el.innerHTML=dieFace(n);
     if(Date.now()-t0>1350){clearInterval(bdTimer);el.innerHTML=dieFace(v);el.classList.remove("roll");el.classList.add("done");el._h=setTimeout(()=>el.classList.add("hide"),1500)}},90);
 }
