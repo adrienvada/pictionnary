@@ -108,6 +108,17 @@ body.phone #fab{display:none}   /* le panneau défile plutôt que d'écraser son
 .relay p{margin:0;font-weight:700;font-size:17px}.relay button{font-size:22px;min-height:64px}
 .allp{background:#fff;color:var(--red);border-radius:14px;padding:8px 12px;font-weight:800;text-align:center}
 .allp small{display:block;color:#5a1420;font-weight:600;font-size:13px;line-height:1.3}
+/* Encadré « qui joue, qui dessine » des téléphones d'équipe */
+.tbox{border-radius:18px;padding:12px 14px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 22%,#2a0a10);text-align:center}
+.tbox .t1{font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:1.15;color:#fff}
+.tbox .t2{font-size:clamp(19px,5.5vw,24px);font-weight:700;margin-top:4px}
+.tbox .t2 b{color:#fff;font-size:1.15em}
+.tbox .t3{font-size:15px;color:var(--mut);margin-top:6px;line-height:1.3}
+.tbox.chal{--c:#ffc531;background:linear-gradient(135deg,#ffc531,#ff9f1c);color:#2a0a10}
+.tbox.chal .t1{color:#2a0a10}.tbox.chal .t3{color:#5a1420}
+.tbox .tl{display:flex;align-items:center;gap:8px;justify-content:center;background:rgba(255,255,255,.55);border-radius:12px;padding:6px 10px;margin-top:6px;font-size:clamp(17px,5vw,21px);font-weight:700}
+.tbox .tl.me{background:#fff;outline:3px solid #2a0a10}
+.tbox .tl .dot{flex:none}
 .word{border-radius:18px;background:#fff6ea;color:#2a0a10;padding:14px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
 .word .w1{font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.1}
 .word{min-height:170px;display:flex;flex-direction:column;justify-content:center}
@@ -306,46 +317,7 @@ accordéon|accordion|أكورديون|аккордеон
 sandwich|sandwich|شطيرة|бутерброд
 œuf|egg|بيضة|яйцо
 paratonnerre|lightning rod|مانعة صواعق|громоотвод
-fromage|cheese|جبن|сыр
-chaise|chair|كرسي|стул
-table|table|طاولة|стол
-lunettes|glasses|نظارة|очки
-bougie|candle|شمعة|свеча
-horloge|clock|ساعة حائط|часы (настенные)
-montre|watch|ساعة يد|наручные часы
-fourchette|fork|شوكة|вилка
-couteau|knife|سكين|нож
-assiette|plate|صحن|тарелка
-lit|bed|سرير|кровать
-oreiller|pillow|وسادة|подушка
-fenêtre|window|نافذة|окно
-porte|door|باب|дверь
-échelle|ladder|سلّم|лестница (стремянка)
-vélo|bicycle|دراجة|велосипед
-voiture|car|سيارة|машина
-avion|airplane|طائرة|самолёт
-bateau|boat|قارب|лодка
-fusée|rocket|صاروخ|ракета
-livre|book|كتاب|книга
-enveloppe|envelope|ظرف|конверт
-appareil photo|camera|كاميرا|фотоаппарат
-casque audio|headphones|سماعات رأس|наушники
-guitare|guitar|غيتار|гитара
-couronne|crown|تاج|корона
-collier|necklace|قلادة|ожерелье
-chapeau|hat|قبعة|шляпа
-chaussure|shoe|حذاء|ботинок
-pantalon|trousers|بنطال|брюки
-robe|dress|فستان|платье
-cravate|tie|ربطة عنق|галстук
-sac à dos|backpack|حقيبة ظهر|рюкзак
-valise|suitcase|حقيبة سفر|чемодан
-balance|scales|ميزان|весы
-drapeau|flag|علم|флаг
-ancre|anchor|مرساة|якорь
-dé|dice|نرد|игральная кость
-glace|ice cream|مثلجات|мороженое
-pain|bread|خبز|хлеб`,
+fromage|cheese|جبن|сыр`,
 N:`aurore boréale|northern lights|الشفق القطبي|северное сияние
 éclipse de soleil|solar eclipse|كسوف الشمس|солнечное затмение
 glacier|glacier|نهر جليدي|ледник
@@ -445,36 +417,7 @@ toile d'araignée|spider web|شبكة عنكبوت|паутина
 bonhomme de neige|snowman|رجل الثلج|снеговик
 flocon de neige|snowflake|ندفة ثلج|снежинка
 igloo|igloo|كوخ ثلجي|иглу
-pyramide|pyramid|هرم|пирамида
-soleil|sun|شمس|солнце
-lune|moon|قمر|луна
-étoile|star|نجمة|звезда
-nuage|cloud|غيمة|облако
-pluie|rain|مطر|дождь
-neige|snow|ثلج|снег
-arc-en-ciel|rainbow|قوس قزح|радуга
-éclair|lightning|برق|молния
-volcan|volcano|بركان|вулкан
-montagne|mountain|جبل|гора
-forêt|forest|غابة|лес
-rivière|river|نهر|река
-vague|wave|موجة|волна
-arbre|tree|شجرة|дерево
-fleur|flower|زهرة|цветок
-feuille|leaf|ورقة شجر|лист
-herbe|grass|عشب|трава
-banane|banana|موزة|банан
-cerise|cherry|كرز|вишня
-raisin|grapes|عنب|виноград
-chameau|camel|جمل|верблюд
-crocodile|crocodile|تمساح|крокодил
-serpent|snake|ثعبان|змея
-tortue|turtle|سلحفاة|черепаха
-poisson|fish|سمكة|рыба
-papillon|butterfly|فراشة|бабочка
-oiseau|bird|طائر|птица
-plume|feather|ريشة|перо
-os|bone|عظمة|кость`,
+pyramide|pyramid|هرم|пирамида`,
 A:`négocier|negotiate|التفاوض|вести переговоры
 hésiter|hesitate|التردد|колебаться
 procrastiner|procrastinate|التسويف|откладывать на потом
@@ -574,47 +517,7 @@ se maquiller|put on make-up|التبرّج|краситься
 se raser|shave|حلاقة الذقن|бриться
 tirer à l'arc|shoot an arrow|رمي السهم|стрелять из лука
 hiberner|hibernate|السبات الشتوي|впадать в спячку
-tondre la pelouse|mow the lawn|قصّ العشب|косить газон
-nager|swim|سباحة|плавать
-courir|run|ركض|бегать
-sauter|jump|قفز|прыгать
-danser|dance|رقص|танцевать
-chanter|sing|غناء|петь
-dormir|sleep|نوم|спать
-manger|eat|أكل|есть
-boire|drink|شرب|пить
-pleurer|cry|بكاء|плакать
-rire|laugh|ضحك|смеяться
-lire|read|قراءة|читать
-écrire|write|كتابة|писать
-voler (comme un oiseau)|fly|طيران|летать
-tomber|fall|سقوط|падать
-pousser|push|دفع|толкать
-tirer|pull|سحب|тянуть
-lancer|throw|رمي|бросать
-attraper|catch|إمساك|ловить
-applaudir|clap|تصفيق|хлопать в ладоши
-saluer de la main|wave|تلويح باليد|махать рукой
-se brosser les dents|brush your teeth|تنظيف الأسنان|чистить зубы
-se doucher|take a shower|استحمام|принимать душ
-se laver les mains|wash your hands|غسل اليدين|мыть руки
-crier|shout|صراخ|кричать
-écouter|listen|استماع|слушать
-couper|cut|قصّ|резать
-ouvrir|open|فتح|открывать
-fermer|close|إغلاق|закрывать
-se cacher|hide|اختباء|прятаться
-téléphoner|make a phone call|اتصال هاتفي|звонить по телефону
-prendre une photo|take a photo|التقاط صورة|фотографировать
-faire du vélo|ride a bike|ركوب الدراجة|кататься на велосипеде
-marcher|walk|مشي|идти пешком
-s'asseoir|sit down|جلوس|садиться
-se lever|stand up|وقوف|вставать
-porter|carry|حمل|нести
-souffler les bougies|blow out the candles|إطفاء الشموع|задувать свечи
-compter|count|عدّ|считать
-gonfler un ballon|blow up a balloon|نفخ بالون|надувать шарик
-faire la sieste|take a nap|قيلولة|вздремнуть`,
+tondre la pelouse|mow the lawn|قصّ العشب|косить газон`,
 P:`médecin|doctor|طبيب|врач
 infirmière|nurse|ممرضة|медсестра
 pompier|firefighter|رجل إطفاء|пожарный
@@ -714,37 +617,7 @@ influenceur|influencer|مؤثر على وسائل التواصل|блогер
 développeur informatique|software developer|مطوّر برمجيات|программист
 hacker|hacker|قرصان إلكتروني|хакер
 guide touristique|tour guide|مرشد سياحي|экскурсовод
-maître-nageur|lifeguard|منقذ سباحة|спасатель
-élève|pupil|تلميذ|школьник
-roi|king|ملك|король
-reine|queen|ملكة|королева
-prince|prince|أمير|принц
-princesse|princess|أميرة|принцесса
-clown|clown|مهرّج|клоун
-fantôme|ghost|شبح|привидение
-bébé|baby|رضيع|младенец
-enfant|child|طفل|ребёнок
-famille|family|عائلة|семья
-ami|friend|صديق|друг
-ange|angel|ملاك|ангел
-main|hand|يد|рука
-pied|foot|قدم|нога
-œil|eye|عين|глаз
-nez|nose|أنف|нос
-oreille|ear|أذن|ухо
-bouche|mouth|فم|рот
-dent|tooth|سن|зуб
-cœur|heart|قلب|сердце
-cheveux|hair|شَعر|волосы
-moustache|moustache|شارب|усы
-barbe|beard|لحية|борода
-genou|knee|ركبة|колено
-doigt|finger|إصبع|палец
-langue (bouche)|tongue|لسان|язык
-sourire|smile|ابتسامة|улыбка
-clin d'œil|wink|غمزة|подмигивание
-pouce levé|thumbs up|إبهام مرفوع|большой палец вверх
-muscle|muscle|عضلة|мышца`,
+maître-nageur|lifeguard|منقذ سباحة|спасатель`,
 D:`solitude|loneliness|الوحدة|одиночество
 amitié|friendship|صداقة|дружба
 liberté|freedom|حرية|свобода
@@ -844,47 +717,7 @@ infini|infinity|اللانهاية|бесконечность
 démarrage en côte|hill start|الانطلاق على منحدر|трогание в горку
 ironie|irony|السخرية|ирония
 énergie|energy|طاقة|энергия
-bonheur|happiness|سعادة|счастье
-amour|love|حب|любовь
-idée|idea|فكرة|идея
-musique|music|موسيقى|музыка
-colère|anger|غضب|гнев
-peur|fear|خوف|страх
-joie|joy|فرح|радость
-tristesse|sadness|حزن|грусть
-surprise|surprise|مفاجأة|удивление
-fatigue|tiredness|تعب|усталость
-faim|hunger|جوع|голод
-soif|thirst|عطش|жажда
-froid|cold|برد|холод
-chaleur|heat|حرارة|жара
-anniversaire|birthday|عيد ميلاد|день рождения
-mariage|wedding|زفاف|свадьба
-vacances|holidays|إجازة|каникулы
-week-end|weekend|عطلة نهاية الأسبوع|выходные
-nouvel an|New Year|رأس السنة|Новый год
-réveillon de Noël|Christmas Eve|ليلة عيد الميلاد|Сочельник
-question|question|سؤال|вопрос
-réponse|answer|جواب|ответ
-problème|problem|مشكلة|проблема
-erreur|mistake|خطأ|ошибка
-victoire|victory|انتصار|победа
-argent|money|مال|деньги
-santé|health|صحة|здоровье
-sport|sport|رياضة|спорт
-mal de tête|headache|صداع|головная боль
-mal de mer|seasickness|دوار البحر|морская болезнь
-fête|party|حفلة|праздник
-pique-nique|picnic|نزهة|пикник
-feu d'artifice|fireworks|ألعاب نارية|фейерверк
-coucher de soleil|sunset|غروب الشمس|закат
-lever de soleil|sunrise|شروق الشمس|рассвет
-éclipse|eclipse|كسوف|затмение
-labyrinthe|maze|متاهة|лабиринт
-Wi-Fi|Wi-Fi|واي فاي|Wi-Fi
-selfie|selfie|صورة سيلفي|селфи
-gratte-ciel|skyscraper|ناطحة سحاب|небоскрёб
-pleine lune|full moon|بدر|полнолуние`
+bonheur|happiness|سعادة|счастье`
 };
 </script>
 
@@ -907,7 +740,7 @@ const TEAMC=["#ef233c","#3a86ff","#2fbf71","#ffc531"];
 const LAST=43;
 
 const T={
-fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Créer une partie",join:"Rejoindre",code:"Code",
+fr:{tbChal:"★ DÉFI · toutes les équipes jouent",tbYou:"C'est au tour de votre équipe !",tbOther:"Votre équipe ne joue pas ce tour : regardez et attendez.",tbDraws:"Dessine",tbAny:"un joueur de l'équipe",tbMe:"vous",tbNext:"Dessinera",title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Créer une partie",join:"Rejoindre",code:"Code",
 teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
 noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",catL:"Catégorie du mot",links:"Connexions",lnP2P:"directe",lnRelay:"relais",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
 turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone.`,passAny:"✏️ Un joueur de l'équipe dessine.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",relayBtn:"🛟 Prendre le relais",relayHint:"L'écran central ne répond plus. Cet appareil peut devenir l'écran central : la partie reprend là où elle en était.",relayAsk:"Cet appareil devient l'écran central (le plateau). Les autres téléphones continuent normalement. Continuer ?",relayDone:"Un autre appareil a pris le relais : cet écran affiche maintenant le plateau.",updAvail:"Nouvelle version disponible",updNow:"Mettre à jour",hostOld:"⚠️ L'écran central utilise une ancienne version : rechargez-le.",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",scrHost:"📺 Plateau (écran central)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Gardez le doigt appuyé · le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
@@ -921,7 +754,7 @@ connecting:"Connexion au serveur des téléphones…",netRetry:"Serveur des tél
 lost:"Connexion perdue, reconnexion…",notFound:"Partie introuvable pour l'instant (vérifie le code). Nouvelle tentative…",export:"Exporter (words.json)",resume:"Reprendre la partie",full:"Plein écran",
 viewBtn:"📺 Afficher le plateau ici (sans jouer)",viewHint:"Pour une tablette ou un écran posé au centre : le plateau, le dé et le chrono, jamais le mot.",viewTitle:"Plateau",vexit:"Rejoindre une équipe",wordWait:"Le dessinateur découvre son mot…",
 cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:"N",A:"A",P:"P",D:"D",all:"TJ",go:"Départ",end:"Arrivée"},tn:["Rouges","Bleus","Verts","Jaunes"]},
-en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Create a game",join:"Join",code:"Code",
+en:{tbChal:"★ CHALLENGE · all teams play",tbYou:"It's your team's turn!",tbOther:"Your team is not playing this turn: watch and wait.",tbDraws:"Drawing",tbAny:"a team member",tbMe:"you",tbNext:"Will draw",title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Create a game",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
 noUrl:"Open the page on each phone and type this code.",catL:"Word category",links:"Connections",lnP2P:"direct",lnRelay:"relay",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
 turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone.`,passAny:"✏️ A team member draws.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",relayBtn:"🛟 Take over",relayHint:"The main screen is not responding. This device can become the main screen: the game resumes where it was.",relayAsk:"This device becomes the main screen (the board). The other phones carry on as usual. Continue?",relayDone:"Another device took over: this screen now shows the board.",updAvail:"New version available",updNow:"Update",hostOld:"⚠️ The main screen runs an old version: reload it.",scr:"Screen",scrBoard:"📺 Board (overview)",scrHost:"📺 Board (main screen)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Keep your finger pressed · the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
@@ -935,7 +768,7 @@ connecting:"Connecting to the phone server…",netRetry:"Phone server unreachabl
 lost:"Connection lost, reconnecting…",notFound:"Game not found yet (check the code). Retrying…",export:"Export (words.json)",resume:"Resume game",full:"Full screen",
 viewBtn:"📺 Show the board here (not playing)",viewHint:"For a tablet or screen in the middle of the table: board, die and timer, never the word.",viewTitle:"Board",vexit:"Join a team",wordWait:"The drawer is looking at the word…",
 cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"A",P:"P",D:"H",all:"AP",go:"Start",end:"End"},tn:["Reds","Blues","Greens","Yellows"]},
-ru:{title:"праздничный",hTitle:"Праздничный Pictionary",hSub:"Поле, кубик, слова и таймер на экране. А вы рисуете на бумаге.",host:"Создать игру",join:"Присоединиться",code:"Код",
+ru:{tbChal:"★ ИСПЫТАНИЕ · играют все команды",tbYou:"Ход вашей команды!",tbOther:"Ваша команда в этом ходу не играет: смотрите и ждите.",tbDraws:"Рисует",tbAny:"один из игроков",tbMe:"вы",tbNext:"Будет рисовать",title:"праздничный",hTitle:"Праздничный Pictionary",hSub:"Поле, кубик, слова и таймер на экране. А вы рисуете на бумаге.",host:"Создать игру",join:"Присоединиться",code:"Код",
 teams:"Команды",timer:"Таймер",start:"Начать игру",scan:"Отсканируйте, чтобы присоединиться",noRoom:"Режим одного экрана: вся игра идёт здесь. Рисующий удерживает карточку, чтобы увидеть слово.",
 noUrl:"Откройте страницу на каждом телефоне и введите этот код.",catL:"Категория слова",links:"Связь",lnP2P:"прямая",lnRelay:"ретранслятор",roomOk:"Отсканируйте этот QR-код каждым телефоном (без аккаунта), чтобы использовать его как пульт.",players:"Подключённые телефоны",none:"Пока никого",
 turn:"Ход команды",roll:"Бросить кубик",rolling:"Кубик катится…",moving:"идёт на",cases:"клеток",allPlay:"Играют все!",pickT:"Выберите команду этого телефона",ppl:"Игроки команды (одно имя на строку)",pplGo:"Подтвердить команду",pplNeed:"Добавьте хотя бы одно имя.",noPpl:"игроков пока нет",waitStart:"Игра скоро начнётся…",nextDr:n=>`✏️ Следующий рисует: ${n}`,passTo:n=>`✏️ Рисует ${n}: передайте телефон.`,passAny:"✏️ Рисует один из игроков команды.",onPhone:"📱 Слово на телефоне команды: смотрит только рисующий.",apSet:"Испытание «Играют все»",apN:n=>`1 клетка из ${n}`,quit:"Выйти",quitHost:"Выйти из игры и вернуться на главный экран? Игра сохранится: «Продолжить игру» вернёт её.",quitPhone:"Выйти из игры на этом устройстве и вернуться на главный экран?",pplPh:"Игроки: Алиса, Билал…",phonesL:"Подключённые телефоны",relayBtn:"🛟 Взять на себя",relayHint:"Главный экран не отвечает. Это устройство может стать главным экраном: игра продолжится с того же места.",relayAsk:"Это устройство станет главным экраном (полем). Остальные телефоны продолжат как обычно. Продолжить?",relayDone:"Другое устройство взяло игру на себя: этот экран теперь показывает поле.",updAvail:"Доступна новая версия",updNow:"Обновить",hostOld:"⚠️ На главном экране старая версия: перезагрузите его.",scr:"Экран",scrBoard:"📺 Поле (общий вид)",scrHost:"📺 Поле (главный экран)",fold:"Свернуть",unfold:"Развернуть",holdOther:n=>`Держите палец · слово, которое должна объяснить команда ${n}`,allHint:"Один рисующий от каждой команды, слово одно для всех. Первая угадавшая команда выигрывает ход.",
@@ -949,7 +782,7 @@ connecting:"Подключение к серверу телефонов…",netR
 lost:"Связь потеряна, переподключение…",notFound:"Игра пока не найдена (проверьте код). Новая попытка…",export:"Экспорт (words.json)",resume:"Продолжить игру",full:"Во весь экран",
 viewBtn:"📺 Показывать здесь поле (без игры)",viewHint:"Для планшета или экрана в центре стола: поле, кубик и таймер, но никогда не слово.",viewTitle:"Поле",vexit:"Войти в команду",wordWait:"Рисующий смотрит слово…",
 cat:{O:"Вещи",N:"Природа",A:"Действия",P:"Люди",D:"Сложное"},ab:{O:"В",N:"П",A:"Д",P:"Л",D:"С",all:"ВИ",go:"Старт",end:"Финиш"},tn:["Красные","Синие","Зелёные","Жёлтые"]},
-ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"إنشاء لعبة",join:"انضمام",code:"الرمز",
+ar:{tbChal:"★ تحدٍّ · كل الفرق تلعب",tbYou:"إنه دور فريقكم!",tbOther:"فريقكم لا يلعب في هذا الدور: شاهدوا وانتظروا.",tbDraws:"يرسم",tbAny:"أحد لاعبي الفريق",tbMe:"أنتم",tbNext:"سيرسم",title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"إنشاء لعبة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",catL:"فئة الكلمة",links:"الاتصالات",lnP2P:"مباشر",lnRelay:"وسيط",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
 turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف.`,passAny:"✏️ أحد لاعبي الفريق يرسم.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",relayBtn:"🛟 تولَّ القيادة",relayHint:"الشاشة الرئيسية لا تستجيب. يمكن لهذا الجهاز أن يصبح الشاشة الرئيسية: تستأنف اللعبة من حيث توقفت.",relayAsk:"سيصبح هذا الجهاز الشاشة الرئيسية (اللوحة). تستمر الهواتف الأخرى كالمعتاد. متابعة؟",relayDone:"تولّى جهاز آخر القيادة: تعرض هذه الشاشة اللوحة الآن.",updAvail:"إصدار جديد متاح",updNow:"تحديث",hostOld:"⚠️ الشاشة الرئيسية تستخدم إصداراً قديماً: أعيدوا تحميلها.",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",scrHost:"📺 اللوحة (الشاشة الرئيسية)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`أبقِ إصبعك مضغوطاً · الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
@@ -1265,6 +1098,20 @@ function drawerNames(){
   return`<div class="msg">✏️ ${esc(t("drawer"))} : ${e.map(([ti,n])=>`<b style="color:${team(+ti).c}">${esc(n)}</b>`).join(" · ")}</div>`;
 }
 // Qui dessinera au prochain mot de l'équipe dont c'est le tour (s = état de l'hôte ou S)
+/* Encadré très lisible : défi ou tour d'une seule équipe, qui dessine ; affiché sur tous les téléphones d'équipe,
+   y compris ceux des équipes qui ne jouent pas ce tour. */
+function turnBox(s,myTm){
+  const dn=s.dn||{},cur=s.tm[s.turn];if(!cur)return"";
+  const who=(i,name)=>name?`✏️ ${esc(t("tbDraws"))} : <b>${esc(name)}</b>`:`✏️ ${esc(t("tbDraws"))} : ${esc(t("tbAny"))}`;
+  if(["word","draw","judge"].includes(s.ph)&&s.all){
+    return`<div class="tbox chal" role="status"><div class="t1">${esc(t("tbChal"))}</div>${s.tm.map((x,i)=>`<div class="tl${i===myTm?" me":""}"><span class="dot" style="background:${x.c}"></span>${esc(x.n)}${i===myTm?` (${esc(t("tbMe"))})`:""} · ✏️ <b>${esc(dn[i]||t("tbAny"))}</b></div>`).join("")}<div class="t3">${esc(t("allHint"))}</div></div>`;
+  }
+  const mine=s.turn===myTm,r=(s.ros||[])[s.turn]||[];
+  let l2;
+  if(["word","draw","judge"].includes(s.ph))l2=who(s.turn,dn[s.turn]);
+  else l2=r.length?`✏️ ${esc(t("tbNext"))} : <b>${esc(r[(cur.k||0)%r.length])}</b>`:"";
+  return`<div class="tbox" style="--c:${cur.c}" role="status"><div class="t1">${mine?esc(t("tbYou")):`${esc(t("turn"))} ${esc(cur.n)}`}</div>${l2?`<div class="t2">${l2}</div>`:""}${mine?"":`<div class="t3">${esc(t("tbOther"))}</div>`}</div>`;
+}
 function nextDrHtml(s){const tm=s.tm[s.turn],r=(s.ros||[])[s.turn]||[];return tm&&r.length?`<div class="msg">${esc(t("nextDr")(r[(tm.k||0)%r.length]))}</div>`:""}
 // Liste des équipes et de leurs joueurs (téléphones, salon de l'écran « plateau seul »)
 function rosterHtml(tms,rs,dn){return`<div class="plist">${tms.map((x,i)=>{const r=(rs||[])[i]||[];
@@ -1897,10 +1744,10 @@ function renderPhone(){
   if(mode!=="host")Object.assign(S,{tm:s.tm,turn:s.turn,dur:s.dur,left:s.left});   // l'écran central garde son propre état
   let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px${mode==="host"?";display:none":""}" data-a="pedit">${esc(t("change"))}</button></div>`;
   if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitStart"))}</p>${netInfo()}`;
-  else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${nextDrHtml(s)}${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
-  else if(s.ph==="rolling"||s.ph==="moving")h+=`<h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${s.ph==="moving"?`${dieFace(s.die,"phdie")}`:""}<p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
+  else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div>${turnBox(s,me.tm)}${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:""}`;
+  else if(s.ph==="rolling"||s.ph==="moving")h+=`${turnBox(s,me.tm)}${s.ph==="moving"?`${dieFace(s.die,"phdie")}`:""}<p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
   else if(["word","draw","judge"].includes(s.ph)){
-    h+=catBig(s.cat);if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
+    h+=turnBox(s,me.tm)+catBig(s.cat);
     if(s.ph!=="word")h+=s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>`:ringHtml(s.left,s.dur);
     // Équipe qui dessine : le mot reste caché, le dessinateur maintient la carte pour le voir
     if(drawing&&s.w)h+=`<p class="msg">${esc(dn[me.tm]?t("passTo")(dn[me.tm]):t("passAny"))}</p>`+wordCard(s.w,preveal,lg);
