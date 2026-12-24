@@ -1120,9 +1120,13 @@ const HB_MS=4000,DEAD_MS=13000;
 const QS=new URLSearchParams(location.search);   // options de test : ?relay=ws://…,ws://…  ?p2p=0
 const RELAY_URLS=(QS.get("relay")||"wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt").split(",");
 const RELAY_TOPIC="adrienvada-pict/v1/";
-/* Serveur Cloudflare (Worker + Durable Object, dossier cloudflare/) : troisième voie, par le port HTTPS habituel, qui garde
-   aussi le dernier état de chaque partie. Vide = désactivé. Test : ?cf=http://127.0.0.1:8787 */
-const CF_URL=(QS.get("cf")||"").replace(/\/$/,"");
+/* Supabase Realtime (projet du site adrienvada.fr) : troisième voie, par le port HTTPS habituel (canal « pict-<code> »).
+   Clé publique (publishable), faite pour être dans une page. Désactivée tant que SB_ON est faux ; ?sb=1 l'active,
+   ?sb=0 la coupe, ?sb=ws://… pointe vers un autre serveur (tests). */
+const SB_ON=false;
+const SB_KEY="sb_publishable_TODW6NdmDly8eR9UxjG-6g_eyAa4gjB";
+const SB_Q=QS.get("sb")||"";
+const SB_URL=/^wss?:\/\//.test(SB_Q)?SB_Q:(SB_Q==="1"||(SB_ON&&SB_Q!=="0"))?"wss://omekkqjinvppadsoinvj.supabase.co/realtime/v1/websocket":"";
 const USE_P2P=QS.get("p2p")!=="0";
 let peer=null,hbTimer=null;
 const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(e){}};
@@ -1154,31 +1158,34 @@ function relayStart(subs,onMsg){
     cl.on("message",(tp,buf)=>{let d;try{d=JSON.parse(typeof buf==="string"?buf:new TextDecoder().decode(buf))}catch(e){return}
       const sub=tp.slice(tp.lastIndexOf("/"));if(d&&typeof d==="object"&&subs.includes(sub))onMsg(sub,d)});
   });
-  if(CF_URL)relays.push(cfRelay(subs,onMsg));
+  if(SB_URL)relays.push(sbRelay(subs,onMsg));
 }
-// Voie Cloudflare : une WebSocket vers le Durable Object de la partie, qui renvoie chaque message aux abonnés du canal.
-function cfRelay(subs,onMsg){
-  const r={url:CF_URL,up:false,ws:null,dead:false,tries:0,timer:null};
+/* Voie Supabase Realtime : protocole Phoenix sur WebSocket. On rejoint le canal de la partie ; chaque message
+   {t:"/h"|"/p", d} est diffusé aux autres appareils du canal, chacun garde les canaux qui le concernent. */
+function sbRelay(subs,onMsg){
+  const r={url:SB_URL,up:false,ws:null,dead:false,tries:0,timer:null,hb:null,ref:0},topic="realtime:pict-"+code;
   const retry=()=>{if(r.dead)return;clearTimeout(r.timer);r.timer=setTimeout(open,Math.min(15000,1000*2**Math.min(r.tries++,4)))};
+  const out=(ws,o)=>{try{if(ws.readyState===1)ws.send(JSON.stringify(o))}catch(e){}};
   function open(){
     if(r.dead||r.ws)return;clearTimeout(r.timer);
-    let ws;try{ws=new WebSocket(CF_URL.replace(/^http/,"ws")+"/room/"+code+"?sub="+subs.map(x=>x.slice(1)).join(","))}catch(e){retry();return}
-    r.ws=ws;const to=setTimeout(()=>{if(ws.readyState!==1){try{ws.close()}catch(e){}}},8000);
-    ws.onopen=()=>{clearTimeout(to);r.tries=0;r.up=true;onRelayChange()};
-    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&subs.includes(m.t)&&m.d&&typeof m.d==="object")onMsg(m.t,m.d)};
-    ws.onclose=()=>{clearTimeout(to);if(r.ws!==ws)return;r.ws=null;if(r.up){r.up=false;onRelayChange()}retry()};
+    let ws;try{ws=new WebSocket(SB_URL+"?apikey="+encodeURIComponent(SB_KEY)+"&vsn=1.0.0")}catch(e){retry();return}
+    r.ws=ws;const jref=String(++r.ref),to=setTimeout(()=>{if(!r.up){try{ws.close()}catch(e){}}},10000);
+    ws.onopen=()=>{
+      out(ws,{topic,event:"phx_join",payload:{config:{broadcast:{self:false,ack:false},presence:{key:""},private:false}},ref:jref});
+      clearInterval(r.hb);r.hb=setInterval(()=>out(ws,{topic:"phoenix",event:"heartbeat",payload:{},ref:String(++r.ref)}),25000);
+    };
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||m.topic!==topic)return;
+      if(m.event==="phx_reply"&&m.ref===jref){if(m.payload&&m.payload.status==="ok"){clearTimeout(to);r.tries=0;r.up=true;onRelayChange()}else{try{ws.close()}catch(x){}}return}
+      if(m.event==="phx_error"||m.event==="phx_close"){try{ws.close()}catch(x){}return}
+      const b=m.event==="broadcast"&&m.payload&&m.payload.payload;
+      if(b&&subs.includes(b.t)&&b.d&&typeof b.d==="object")onMsg(b.t,b.d);
+    };
+    ws.onclose=()=>{clearTimeout(to);clearInterval(r.hb);if(r.ws!==ws)return;r.ws=null;if(r.up){r.up=false;onRelayChange()}retry()};
   }
-  r.pub=(sub,s)=>{if(r.ws&&r.ws.readyState===1)r.ws.send('{"t":"'+sub+'","d":'+s+'}')};
-  r.end=()=>{r.dead=true;clearTimeout(r.timer);const ws=r.ws;r.ws=null;try{ws&&ws.close()}catch(e){}};
+  r.pub=(sub,str)=>{const ws=r.ws;if(r.up&&ws&&ws.readyState===1)ws.send('{"topic":'+JSON.stringify(topic)+',"event":"broadcast","payload":{"type":"broadcast","event":"m","payload":{"t":"'+sub+'","d":'+str+'}},"ref":"'+(++r.ref)+'"}')};
+  r.end=()=>{r.dead=true;clearTimeout(r.timer);clearInterval(r.hb);const ws=r.ws;r.ws=null;try{ws&&ws.close()}catch(e){}};
   r.wake=()=>{if(!r.ws){r.tries=0;open()}};
   open();return r;
-}
-// Dernier état de la partie gardé par le serveur Cloudflare : {s, at (dernier message de l'écran central), now} ou null
-async function cfState(){
-  if(!CF_URL)return null;
-  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3000);
-    const r=await fetch(CF_URL+"/room/"+code+"/state",{cache:"no-store",signal:ctl.signal});clearTimeout(to);
-    const j=r.ok?await r.json():null;return j&&j.s&&j.s.h===1?j:null}catch(e){return null}
 }
 function relayStop(){relays.splice(0).forEach(r=>{try{r.end()}catch(e){}})}
 function relayPub(sub,d){const s=JSON.stringify(d);relays.forEach(r=>{if(r.up){try{r.pub(sub,s)}catch(e){}}})}
@@ -1244,7 +1251,7 @@ const seenAt={};           // pid → dernier message reçu (toutes voies)
 let everOpen=false,relayEver=false,takenTries=0,codeChanged=false,hostTries=0,hostRetry=null;
 function updNet(){
   if(p2pNet==="ready"||relayUp())net="ready";
-  else if((window.Peer&&USE_P2P)||window.mqtt||CF_URL)net=everOpen||relayEver?"retry":"connecting";
+  else if((window.Peer&&USE_P2P)||window.mqtt||SB_URL)net=everOpen||relayEver?"retry":"connecting";
   else net="off";
   refreshNet();
 }
@@ -1356,18 +1363,11 @@ function startHost(){
   keepAwake();
 }
 /* Reprise d'une partie : sauvegarde de cet écran (d.hid = son identifiant d'alors) ou relais pris par un appareil (d.take = écran remplacé).
-   Avec le serveur Cloudflare : si un autre écran central tient déjà la partie, on affiche le plateau ; si le serveur a un état plus récent, on le prend. */
-async function resumeHost(d){
+   Si un autre écran central tient déjà la partie, cet écran le découvre en quelques secondes et s'efface (voir « Relais »). */
+function resumeHost(d){
   if(typeof d.code==="string"&&/^[a-z0-9]{4}$/.test(d.code)){code=d.code;lsSet("pict-code",code)}
   if(!d.take&&validPid(d.hid)){HIDNOW=d.hid;try{sessionStorage.setItem("pict-hid",HIDNOW)}catch(e){}}
-  let st=Object.assign(fresh(),d.S),q=Number(d.q)||0;
-  const r=await cfState();
-  if(r&&r.s.gid===st.gid&&r.s.hid!==HIDNOW){
-    const alive=r.now-r.at<DEAD_MS,mine=r.s.hid===d.take;
-    if(alive&&!mine){keepCode=false;steppedDown=true;try{localStorage.removeItem("pict-host-snap")}catch(e){}startPhone(code);enterView();return}   // la partie continue déjà sur un autre écran
-    if(outranks(r.s,{ep:st.ep,hid:HIDNOW})||(Number(r.s.q)||0)>q){const ep=Math.max(st.ep||0,(r.s.ep||0)+(d.take?1:0));st=unpack(r.s);st.ep=ep;q=Math.max(q,Number(r.s.q)||0)}
-  }
-  S=st;seq=Math.max(seq,q);setAp(S.ap);fixPhase();keepCode=true;
+  S=Object.assign(fresh(),d.S);seq=Math.max(seq,Number(d.q)||0);setAp(S.ap);fixPhase();keepCode=true;
   startHost();
 }
 
@@ -1405,7 +1405,7 @@ function setPnet(v){if(pnet!==v){pnet=v;renderPhone()}}
 function phoneConnect(){
   clearTimeout(phoneRetry);
   if(mode!=="phone")return;
-  if(!window.Peer||!USE_P2P){if(!window.mqtt&&!CF_URL){phoneState="fail";renderPhone()}return}
+  if(!window.Peer||!USE_P2P){if(!window.mqtt&&!SB_URL){phoneState="fail";renderPhone()}return}
   if(!peer||peer.destroyed){
     const p=peer=new Peer({debug:0});
     p.on("open",()=>{if(p===peer)dialHost()});   // aussi après une reconnexion au serveur
