@@ -6,12 +6,12 @@
 <title>Pictionary des fêtes</title>
 <meta name="description" content="Jeu de Pictionary familial en trois langues (français, anglais, arabe) avec plateau 3D, dé animé, équipes, chrono et cartes de mots dans cinq catégories. Un écran principal affiche le plateau, les joueurs dessinent sur papier et peuvent rejoindre la partie depuis leur téléphone en scannant un QR code. Ressemble à un jeu de société de dessin et de devinettes, version soirée de Noël.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Baloo+Bhaijaan+2:wght@500;700;800&family=Nunito:wght@600;800;900&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#2a0a10;--pan:rgba(34,9,14,.9);--ink:#fff6ea;--mut:#e6cbbd;--line:rgba(255,246,234,.16);--acc:#ffc531;--red:#ef233c;--O:#ffc531;--N:#2fbf71;--A:#ff6b35;--P:#3a86ff;--D:#a26bf5}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Baloo 2","Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Baloo 2","Nunito","Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
 [dir=rtl] body,.ar{font-family:"Baloo Bhaijaan 2","Baloo 2",system-ui,sans-serif}
 h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -45,8 +45,8 @@ input,select,textarea{background:rgba(255,246,234,.08);border:1px solid var(--li
   <button id="bInvite" class="hide" data-a="qr">QR</button>
   <button id="bWords" class="hide" data-a="words">Mots</button>
   <select id="scrSel" class="hide" aria-label="Écran"></select>
-  <select id="langSel" aria-label="Langue / Language / اللغة">
-    <option value="fr">FR</option><option value="en">EN</option><option value="ar">ع</option>
+  <select id="langSel" aria-label="Langue / Language / اللغة / Язык">
+    <option value="fr">FR</option><option value="en">EN</option><option value="ar">ع</option><option value="ru">RU</option>
   </select>
 </header>
 
@@ -204,509 +204,687 @@ body.hteam #bInvite,body.hteam #bWords,body.hteam #bFull,body.hteam #codeChip{di
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.18.1/mqtt.min.js" integrity="sha512-n6XnTnRzRvi1K3KaorhiZFtJv7VZQiDgwtY6NwgvAtoKDEPKh1+v+PoEvY75b9/ACt9C4VTO2WVyfWopSuHTyg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <script>
-/* Liste de mots intégrée (repli si words.json ne se charge pas) : français | anglais | arabe, une ligne par mot.
+/* Liste de mots intégrée (repli si words.json ne se charge pas) : français | anglais | arabe | russe, une ligne par mot.
    La liste de référence est words.json ; les modifications faites dans le jeu restent sur l'appareil. */
 const WORDS={
-O:`stéthoscope|stethoscope|سماعة الطبيب
-extincteur|fire extinguisher|طفاية حريق
-lampe|lamp|مصباح
-ampoule|light bulb|لمبة
-parapluie|umbrella|مظلة
-machine à coudre|sewing machine|ماكينة خياطة
-clé|key|مفتاح
-téléphone|phone|هاتف
-ciseaux|scissors|مقص
-marteau|hammer|مطرقة
-imprimante 3D|3D printer|طابعة ثلاثية الأبعاد
-panneau solaire|solar panel|لوح شمسي
-éolienne|wind turbine|توربين رياح
-bouteille|bottle|زجاجة
-tasse|cup|فنجان
-cuillère|spoon|ملعقة
-code-barres|barcode|رمز شريطي
-clé USB|USB stick|ذاكرة فلاش
-distributeur de billets|cash machine|صراف آلي
-casserole|saucepan|قدر
-brosse à dents|toothbrush|فرشاة أسنان
-peigne|comb|مشط
-miroir|mirror|مرآة
-thermomètre|thermometer|ميزان حرارة
-parachute|parachute|مظلة هبوط
-canapé|sofa|أريكة
-disque vinyle|vinyl record|أسطوانة فينيل
-machine à expresso|espresso machine|آلة إسبريسو
-périscope|periscope|منظار الأفق
-ballon|ball|كرة
-cerf-volant|kite|طائرة ورقية
-sous-marin|submarine|غواصة
-défibrillateur|defibrillator|جهاز إزالة الرجفان
-montgolfière|hot-air balloon|منطاد الهواء الساخن
-métronome|metronome|ميترونوم
-train|train|قطار
-engrenage|gears|تروس
-hélicoptère|helicopter|مروحية
-poulie|pulley|بكرة
-crayon|pencil|قلم رصاص
-catapulte|catapult|منجنيق
-lave-vaisselle|dishwasher|غسالة صحون
-télévision|television|تلفاز
-ordinateur|computer|حاسوب
-tire-bouchon|corkscrew|فتاحة الفلين
-sèche-cheveux|hair dryer|مجفف شعر
-piano|piano|بيانو
-tambour|drum|طبل
-trompette|trumpet|بوق
-cadeau|present|هدية
-sapin de Noël|Christmas tree|شجرة عيد الميلاد
-perceuse|power drill|مثقاب كهربائي
-bague|ring|خاتم
-échafaudage|scaffolding|سقالة
-grue de chantier|construction crane|رافعة بناء
-trottinette électrique|electric scooter|سكوتر كهربائي
-chaussette|sock|جورب
-gant|glove|قفاز
-écharpe|scarf|وشاح
-manette de jeu|game controller|يد التحكم بالألعاب
-drone|drone|طائرة مسيّرة
-feu tricolore|traffic light|إشارة مرور
-parcmètre|parking meter|عداد موقف السيارات
-coffre-fort|safe|خزنة
-portefeuille|wallet|محفظة
-pile|battery|بطارية
-aimant|magnet|مغناطيس
-boussole|compass|بوصلة
-loupe|magnifying glass|عدسة مكبرة
-menottes|handcuffs|أصفاد
-seau|bucket|دلو
-balai|broom|مكنسة
-aspirateur|vacuum cleaner|مكنسة كهربائية
-réfrigérateur|fridge|ثلاجة
-four|oven|فرن
-grille-pain|toaster|محمصة خبز
-ventilateur|fan|مروحة
-tente|tent|خيمة
-passeport|passport|جواز سفر
-bouée de sauvetage|lifebuoy|طوق نجاة
-cadenas|padlock|قفل
-pelle|shovel|مجرفة
-arrosoir|watering can|إبريق سقي
-brouette|wheelbarrow|عربة يد
-scaphandre|diving suit|بدلة غوص
-puzzle|jigsaw puzzle|أحجية
-poupée|doll|دمية
-robot|robot|روبوت
-trophée|trophy|كأس البطولة
-médaille|medal|ميدالية
-sablier|hourglass|ساعة رملية
-télescope|telescope|تلسكوب
-microscope|microscope|مجهر
-gâteau|cake|كعكة
-pizza|pizza|بيتزا
-accordéon|accordion|أكورديون
-sandwich|sandwich|شطيرة
-œuf|egg|بيضة
-paratonnerre|lightning rod|مانعة صواعق
-fromage|cheese|جبن`,
-N:`aurore boréale|northern lights|الشفق القطبي
-éclipse de soleil|solar eclipse|كسوف الشمس
-glacier|glacier|نهر جليدي
-marée haute|high tide|المد البحري
-geyser|geyser|ينبوع حار متفجر
-récif de corail|coral reef|شعاب مرجانية
-mangrove|mangrove|غابة المانغروف
-delta d'un fleuve|river delta|دلتا النهر
-photosynthèse|photosynthesis|التمثيل الضوئي
-chaîne alimentaire|food chain|السلسلة الغذائية
-île|island|جزيرة
-désert|desert|صحراء
-migration des oiseaux|bird migration|هجرة الطيور
-métamorphose|metamorphosis|التحوّل
-cascade|waterfall|شلال
-plage|beach|شاطئ
-pollinisation|pollination|التلقيح
-grotte|cave|كهف
-lac|lake|بحيرة
-océan|ocean|محيط
-iceberg|iceberg|جبل جليدي
-tornade|tornado|إعصار
-étoile filante|shooting star|شهاب
-planète|planet|كوكب
-la Terre|the Earth|الأرض
-ruche|beehive|خلية نحل
-barrage de castor|beaver dam|سد القندس
-rose|rose|وردة
-tournesol|sunflower|عباد الشمس
-cactus|cactus|صبار
-champignon|mushroom|فطر
-caméléon|chameleon|حرباء
-hippocampe|seahorse|فرس البحر
-graine|seed|بذرة
-palmier|palm tree|نخلة
-pomme|apple|تفاحة
-ornithorynque|platypus|خلد الماء
-fraise|strawberry|فراولة
-paresseux (animal)|sloth|حيوان الكسلان
-ananas|pineapple|أناناس
-carotte|carrot|جزرة
-citron|lemon|ليمونة
-méduse|jellyfish|قنديل البحر
-pastèque|watermelon|بطيخ
-citrouille|pumpkin|يقطين
-noix de coco|coconut|جوز الهند
-chat|cat|قطة
-chien|dog|كلب
-cheval|horse|حصان
-vache|cow|بقرة
-mouton|sheep|خروف
-chèvre|goat|عنزة
-poule|hen|دجاجة
-canard|duck|بطة
-lapin|rabbit|أرنب
-souris|mouse|فأر
-lion|lion|أسد
-tigre|tiger|نمر
-éléphant|elephant|فيل
-girafe|giraffe|زرافة
-zèbre|zebra|حمار وحشي
-singe|monkey|قرد
-ours|bear|دب
-loup|wolf|ذئب
-renard|fox|ثعلب
-porc-épic|porcupine|النيص
-kangourou|kangaroo|كنغر
-fossile|fossil|أحفورة
-oasis|oasis|واحة
-stalactite|stalactite|هابطة كلسية
-grenouille|frog|ضفدع
-avalanche|avalanche|انهيار ثلجي
-requin|shark|قرش
-baleine|whale|حوت
-dauphin|dolphin|دلفين
-pieuvre|octopus|أخطبوط
-crabe|crab|سلطعون
-escargot|snail|حلزون
-sable mouvant|quicksand|رمال متحركة
-abeille|bee|نحلة
-araignée|spider|عنكبوت
-fourmi|ant|نملة
-coccinelle|ladybird|دعسوقة
-comète|comet|مذنّب
-hibou|owl|بومة
-aigle|eagle|نسر
-perroquet|parrot|ببغاء
-pingouin|penguin|بطريق
-paon|peacock|طاووس
-chauve-souris|bat|خفاش
-dinosaure|dinosaur|ديناصور
-coquillage|seashell|صدفة
-trou noir|black hole|ثقب أسود
-nid|nest|عش
-plante carnivore|carnivorous plant|نبات آكل للحشرات
-toile d'araignée|spider web|شبكة عنكبوت
-bonhomme de neige|snowman|رجل الثلج
-flocon de neige|snowflake|ندفة ثلج
-igloo|igloo|كوخ ثلجي
-pyramide|pyramid|هرم`,
-A:`négocier|negotiate|التفاوض
-hésiter|hesitate|التردد
-procrastiner|procrastinate|التسويف
-démissionner|quit one's job|الاستقالة
-déménager|move house|الانتقال إلى بيت جديد
-voter|vote|التصويت
-manifester|protest (march)|التظاهر
-hypnotiser|hypnotize|التنويم المغناطيسي
-jongler|juggle|الشعوذة بالكرات
-trinquer|clink glasses|قرع الكؤوس
-se disputer|argue|التشاجر
-se réconcilier|make up|التصالح
-cuisiner|cook|طبخ
-conduire|drive|قيادة السيارة
-éplucher des oignons|peel onions|تقشير البصل
-traire une vache|milk a cow|حلب البقرة
-tondre un mouton|shear a sheep|جزّ صوف الخروف
-vendanger|harvest grapes|قطف العنب
-pétrir la pâte|knead dough|عجن العجين
-faire du stop|hitchhike|طلب التوصيلة
-frapper à la porte|knock|طرق الباب
-faire un créneau|parallel park|الركن الموازي
-faire la queue|queue up|الوقوف في الطابور
-faire un câlin|hug|عناق
-faire un massage cardiaque|give CPR|الإنعاش القلبي
-signer un contrat|sign a contract|توقيع عقد
-faire une piqûre|give an injection|إعطاء حقنة
-s'habiller|get dressed|ارتداء الملابس
-se réveiller|wake up|استيقاظ
-bâiller|yawn|تثاؤب
-éternuer|sneeze|عطس
-siffler|whistle|صفير
-se perdre en chemin|get lost|الضياع في الطريق
-chuchoter|whisper|همس
-avoir le hoquet|have hiccups|الحازوقة
-sentir une odeur|smell|شمّ
-goûter|taste|تذوّق
-penser|think|تفكير
-rêver|dream|حلم
-grimper|climb|تسلّق
-ramper|crawl|زحف
-glisser|slip|انزلاق
-patiner|ice-skate|تزلج على الجليد
-skier|ski|تزلج على الثلج
-pêcher|go fishing|صيد السمك
-planter|plant|زراعة
-arroser|water the plants|سقي النباتات
-faire le plein|fill up the tank|ملء خزان الوقود
-coudre|sew|خياطة
-tricoter|knit|حياكة
-construire|build|بناء
-casser|break|كسر
-réparer|repair|إصلاح
-s'évanouir|faint|الإغماء
-ronfler|snore|الشخير
-faire un vœu|make a wish|التمني
-chercher|search|بحث
-gagner|win|فوز
-perdre|lose|خسارة
-acheter|buy|شراء
-vendre|sell|بيع
-tricher|cheat|الغش
-envoyer un message|send a text|إرسال رسالة
-se déguiser|dress up in costume|التنكر
-doubler une voiture|overtake a car|تجاوز سيارة
-monter à cheval|ride a horse|ركوب الخيل
-plonger|dive|غوص
-surfer|surf|ركوب الأمواج
-boxer|box|ملاكمة
-télécharger|download|التحميل من الإنترنت
-recharger son téléphone|charge one's phone|شحن الهاتف
-faire du yoga|do yoga|ممارسة اليوغا
-méditer|meditate|التأمل
-soulever|lift|رفع
-creuser|dig|حفر
-balayer|sweep|كنس
-repasser|iron|كيّ الملابس
-faire la vaisselle|wash the dishes|غسل الصحون
-nourrir|feed|إطعام
-faire du karaoké|do karaoke|غناء الكاريوكي
-emballer un cadeau|wrap a present|تغليف هدية
-décorer le sapin|decorate the tree|تزيين الشجرة
-voyager|travel|سفر
-camper|camp|تخييم
-mesurer|measure|قياس
-rater le bus|miss the bus|فوات الحافلة
-peser|weigh|وزن
-ramer|row|التجديف
-éclater|pop|فرقعة
-fondre|melt|ذوبان
-geler|freeze|تجمّد
-bouillir|boil|غليان
-verser|pour|سكب
-mélanger|mix|خلط
-jouer aux cartes|play cards|لعب الورق
-se maquiller|put on make-up|التبرّج
-se raser|shave|حلاقة الذقن
-tirer à l'arc|shoot an arrow|رمي السهم
-hiberner|hibernate|السبات الشتوي
-tondre la pelouse|mow the lawn|قصّ العشب`,
-P:`médecin|doctor|طبيب
-infirmière|nurse|ممرضة
-pompier|firefighter|رجل إطفاء
-policier|police officer|شرطي
-cuisinier|chef|طاهٍ
-boulanger|baker|خبّاز
-professeur|teacher|معلّم
-dompteur de lions|lion tamer|مروّض الأسود
-pilote|pilot|طيّار
-astronaute|astronaut|رائد فضاء
-marin|sailor|بحّار
-pirate|pirate|قرصان
-soldat|soldier|جندي
-facteur|postman|ساعي البريد
-jardinier|gardener|بستاني
-agriculteur|farmer|مزارع
-pêcheur|fisherman|صيّاد سمك
-peintre|painter|رسّام
-musicien|musician|موسيقي
-chanteur|singer|مغنٍّ
-danseuse|dancer|راقصة
-acteur|actor|ممثل
-photographe|photographer|مصوّر
-juge|judge|قاضٍ
-retraité|retiree|متقاعد
-adolescent|teenager|مراهق
-belle-mère|mother-in-law|الحماة
-ventriloque|ventriloquist|المتكلم من بطنه
-chevalier|knight|فارس
-magicien|magician|ساحر
-funambule|tightrope walker|السائر على الحبل
-sorcière|witch|ساحرة
-réfugié|refugee|لاجئ
-super-héros|superhero|بطل خارق
-Père Noël|Santa Claus|بابا نويل
-hôtesse de l'air|flight attendant|مضيفة طيران
-contrôleur de train|ticket inspector|مراقب التذاكر
-grand-père|grandfather|جدّ
-grand-mère|grandmother|جدّة
-mariée|bride|عروس
-marié|groom|عريس
-jumeaux|twins|توأم
-moine|monk|راهب
-sage-femme|midwife|قابلة
-voisin|neighbour|جار
-touriste|tourist|سائح
-détective|detective|محقّق
-espion|spy|جاسوس
-scientifique|scientist|عالِم
-inventeur|inventor|مخترع
-architecte|architect|مهندس معماري
-mécanicien|mechanic|ميكانيكي
-plombier|plumber|سبّاك
-électricien|electrician|كهربائي
-coiffeur|hairdresser|حلّاق
-dentiste|dentist|طبيب أسنان
-vétérinaire|vet|طبيب بيطري
-serveur|waiter|نادل
-chauffeur de taxi|taxi driver|سائق أجرة
-footballeur|footballer|لاعب كرة قدم
-boxeur|boxer|ملاكم
-arbitre|referee|حَكَم
-cow-boy|cowboy|راعي بقر
-berger|shepherd|راعي غنم
-explorateur|explorer|مستكشف
-alpiniste|mountaineer|متسلّق جبال
-plongeur|diver|غوّاص
-chef d'orchestre|conductor|قائد أوركسترا
-bibliothécaire|librarian|أمين مكتبة
-sirène|mermaid|حورية البحر
-géant|giant|عملاق
-cascadeur|stuntman|ممثل المشاهد الخطرة
-extraterrestre|alien|كائن فضائي
-momie|mummy|مومياء
-ninja|ninja|نينجا
-viking|Viking|فايكنغ
-homme des cavernes|caveman|رجل الكهف
-bonhomme en pain d'épice|gingerbread man|رجل خبز الزنجبيل
-président|president|رئيس
-député|member of parliament|نائب برلماني
-avocat|lawyer|محامٍ
-notaire|notary|كاتب عدل
-comptable|accountant|محاسب
-banquier|banker|مصرفي
-journaliste|journalist|صحفي
-traducteur|translator|مترجم
-cerveau|brain|دماغ
-psychologue|psychologist|طبيب نفسي
-chirurgien|surgeon|جرّاح
-pharmacien|pharmacist|صيدلي
-squelette|skeleton|هيكل عظمي
-agent immobilier|real estate agent|وكيل عقاري
-archéologue|archaeologist|عالم آثار
-présentateur météo|weather presenter|مذيع النشرة الجوية
-empreinte digitale|fingerprint|بصمة إصبع
-influenceur|influencer|مؤثر على وسائل التواصل
-développeur informatique|software developer|مطوّر برمجيات
-hacker|hacker|قرصان إلكتروني
-guide touristique|tour guide|مرشد سياحي
-maître-nageur|lifeguard|منقذ سباحة`,
-D:`solitude|loneliness|الوحدة
-amitié|friendship|صداقة
-liberté|freedom|حرية
-paix|peace|سلام
-le temps qui passe|time|الوقت
-mémoire|memory|ذاكرة
-héritage|inheritance|الميراث
-silence|silence|صمت
-bruit|noise|ضجيج
-vitesse|speed|سرعة
-gravité|gravity|جاذبية
-électricité|electricity|كهرباء
-internet|internet|الإنترنت
-vie privée|privacy|الخصوصية
-chance|luck|حظ
-justice|justice|عدالة
-trahison|betrayal|الخيانة
-pardon|forgiveness|الصفح
-compromis|compromise|التسوية
-confiance|trust|الثقة
-jalousie|jealousy|غيرة
-stress|stress|التوتر
-gêne|embarrassment|إحراج
-censure|censorship|الرقابة
-corruption|corruption|الفساد
-propagande|propaganda|الدعاية السياسية
-capitalisme|capitalism|الرأسمالية
-bureaucratie|bureaucracy|البيروقراطية
-religion|religion|الدين
-surpopulation|overpopulation|الاكتظاظ السكاني
-constitution|constitution|الدستور
-démocratie|democracy|الديمقراطية
-dictature|dictatorship|الديكتاتورية
-égalité|equality|المساواة
-avenir|future|المستقبل
-passé|past|الماضي
-histoire|story|قصة
-secret|secret|سر
-mensonge|lie|كذبة
-promesse|promise|وعد
-pollution|pollution|التلوث
-biodiversité|biodiversity|التنوع البيولوجي
-coïncidence|coincidence|المصادفة
-déjà-vu|déjà vu|ديجا فو
-dilemme|dilemma|المعضلة
-équipe|team|فريق
-voyage dans le temps|time travel|السفر عبر الزمن
-réalité virtuelle|virtual reality|الواقع الافتراضي
-intelligence artificielle|artificial intelligence|الذكاء الاصطناعي
-réchauffement climatique|global warming|الاحتباس الحراري
-recyclage|recycling|إعادة التدوير
-relativité|relativity|النسبية
-travail|work|عمل
-probabilités|probability|الاحتمالات
-évolution (Darwin)|evolution|التطوّر
-mathématiques|mathematics|الرياضيات
-poésie|poetry|شِعر
-art|art|فن
-science|science|علم
-croissance|growth|نمو
-vieillesse|old age|الشيخوخة
-naissance|birth|ولادة
-écho|echo|صدى
-ombre|shadow|ظل
-reflet|reflection|انعكاس
-équilibre|balance|توازن
-embouteillage|traffic jam|ازدحام مروري
-coup de foudre|love at first sight|حب من أول نظرة
-cauchemar|nightmare|كابوس
-paradoxe|paradox|المفارقة
-ennui|boredom|الملل
-fraternité|brotherhood|الأخوّة
-laïcité|secularism|العلمانية
-révolution|revolution|الثورة
-mondialisation|globalization|العولمة
-inflation|inflation|التضخم
-impôts|taxes|الضرائب
-tremblement de terre|earthquake|زلزال
-mirage|mirage|سراب
-culpabilité|guilt|الشعور بالذنب
-alphabet|alphabet|الأبجدية
-langue (langage)|language|لغة
-traduction|translation|ترجمة
-fierté|pride|الفخر
-mot de passe|password|كلمة السر
-conscience (morale)|conscience|الضمير
-destin|fate|القدر
-hospitalité|hospitality|كرم الضيافة
-patience|patience|صبر
-courage|courage|شجاعة
-paresse|laziness|كسل
-curiosité|curiosity|فضول
-nostalgie|nostalgia|حنين
-rumeur|rumour|إشاعة
-invisible|invisible|خفي
-infini|infinity|اللانهاية
-démarrage en côte|hill start|الانطلاق على منحدر
-ironie|irony|السخرية
-énergie|energy|طاقة
-bonheur|happiness|سعادة`
+O:`stéthoscope|stethoscope|سماعة الطبيب|стетоскоп
+extincteur|fire extinguisher|طفاية حريق|огнетушитель
+lampe|lamp|مصباح|лампа
+ampoule|light bulb|لمبة|лампочка
+parapluie|umbrella|مظلة|зонт
+machine à coudre|sewing machine|ماكينة خياطة|швейная машина
+clé|key|مفتاح|ключ
+téléphone|phone|هاتف|телефон
+ciseaux|scissors|مقص|ножницы
+marteau|hammer|مطرقة|молоток
+imprimante 3D|3D printer|طابعة ثلاثية الأبعاد|3D-принтер
+panneau solaire|solar panel|لوح شمسي|солнечная панель
+éolienne|wind turbine|توربين رياح|ветряк
+bouteille|bottle|زجاجة|бутылка
+tasse|cup|فنجان|чашка
+cuillère|spoon|ملعقة|ложка
+code-barres|barcode|رمز شريطي|штрихкод
+clé USB|USB stick|ذاكرة فلاش|флешка
+distributeur de billets|cash machine|صراف آلي|банкомат
+casserole|saucepan|قدر|кастрюля
+brosse à dents|toothbrush|فرشاة أسنان|зубная щётка
+peigne|comb|مشط|расчёска
+miroir|mirror|مرآة|зеркало
+thermomètre|thermometer|ميزان حرارة|термометр
+parachute|parachute|مظلة هبوط|парашют
+canapé|sofa|أريكة|диван
+disque vinyle|vinyl record|أسطوانة فينيل|виниловая пластинка
+machine à expresso|espresso machine|آلة إسبريسو|кофемашина
+périscope|periscope|منظار الأفق|перископ
+ballon|ball|كرة|мяч
+cerf-volant|kite|طائرة ورقية|воздушный змей
+sous-marin|submarine|غواصة|подводная лодка
+défibrillateur|defibrillator|جهاز إزالة الرجفان|дефибриллятор
+montgolfière|hot-air balloon|منطاد الهواء الساخن|воздушный шар
+métronome|metronome|ميترونوم|метроном
+train|train|قطار|поезд
+engrenage|gears|تروس|шестерёнки
+hélicoptère|helicopter|مروحية|вертолёт
+poulie|pulley|بكرة|блок (шкив)
+crayon|pencil|قلم رصاص|карандаш
+catapulte|catapult|منجنيق|катапульта
+lave-vaisselle|dishwasher|غسالة صحون|посудомоечная машина
+télévision|television|تلفاز|телевизор
+ordinateur|computer|حاسوب|компьютер
+tire-bouchon|corkscrew|فتاحة الفلين|штопор
+sèche-cheveux|hair dryer|مجفف شعر|фен
+piano|piano|بيانو|пианино
+tambour|drum|طبل|барабан
+trompette|trumpet|بوق|труба
+cadeau|present|هدية|подарок
+sapin de Noël|Christmas tree|شجرة عيد الميلاد|ёлка
+perceuse|power drill|مثقاب كهربائي|дрель
+bague|ring|خاتم|кольцо
+échafaudage|scaffolding|سقالة|строительные леса
+grue de chantier|construction crane|رافعة بناء|башенный кран
+trottinette électrique|electric scooter|سكوتر كهربائي|электросамокат
+chaussette|sock|جورب|носок
+gant|glove|قفاز|перчатка
+écharpe|scarf|وشاح|шарф
+manette de jeu|game controller|يد التحكم بالألعاب|джойстик
+drone|drone|طائرة مسيّرة|дрон
+feu tricolore|traffic light|إشارة مرور|светофор
+parcmètre|parking meter|عداد موقف السيارات|паркомат
+coffre-fort|safe|خزنة|сейф
+portefeuille|wallet|محفظة|кошелёк
+pile|battery|بطارية|батарейка
+aimant|magnet|مغناطيس|магнит
+boussole|compass|بوصلة|компас
+loupe|magnifying glass|عدسة مكبرة|лупа
+menottes|handcuffs|أصفاد|наручники
+seau|bucket|دلو|ведро
+balai|broom|مكنسة|метла
+aspirateur|vacuum cleaner|مكنسة كهربائية|пылесос
+réfrigérateur|fridge|ثلاجة|холодильник
+four|oven|فرن|духовка
+grille-pain|toaster|محمصة خبز|тостер
+ventilateur|fan|مروحة|вентилятор
+tente|tent|خيمة|палатка
+passeport|passport|جواز سفر|паспорт
+bouée de sauvetage|lifebuoy|طوق نجاة|спасательный круг
+cadenas|padlock|قفل|навесной замок
+pelle|shovel|مجرفة|лопата
+arrosoir|watering can|إبريق سقي|лейка
+brouette|wheelbarrow|عربة يد|тачка
+scaphandre|diving suit|بدلة غوص|водолазный костюм
+puzzle|jigsaw puzzle|أحجية|пазл
+poupée|doll|دمية|кукла
+robot|robot|روبوت|робот
+trophée|trophy|كأس البطولة|кубок
+médaille|medal|ميدالية|медаль
+sablier|hourglass|ساعة رملية|песочные часы
+télescope|telescope|تلسكوب|телескоп
+microscope|microscope|مجهر|микроскоп
+gâteau|cake|كعكة|торт
+pizza|pizza|بيتزا|пицца
+accordéon|accordion|أكورديون|аккордеон
+sandwich|sandwich|شطيرة|бутерброд
+œuf|egg|بيضة|яйцо
+paratonnerre|lightning rod|مانعة صواعق|громоотвод
+fromage|cheese|جبن|сыр
+chaise|chair|كرسي|стул
+table|table|طاولة|стол
+lunettes|glasses|نظارة|очки
+bougie|candle|شمعة|свеча
+horloge|clock|ساعة حائط|часы (настенные)
+montre|watch|ساعة يد|наручные часы
+fourchette|fork|شوكة|вилка
+couteau|knife|سكين|нож
+assiette|plate|صحن|тарелка
+lit|bed|سرير|кровать
+oreiller|pillow|وسادة|подушка
+fenêtre|window|نافذة|окно
+porte|door|باب|дверь
+échelle|ladder|سلّم|лестница (стремянка)
+vélo|bicycle|دراجة|велосипед
+voiture|car|سيارة|машина
+avion|airplane|طائرة|самолёт
+bateau|boat|قارب|лодка
+fusée|rocket|صاروخ|ракета
+livre|book|كتاب|книга
+enveloppe|envelope|ظرف|конверт
+appareil photo|camera|كاميرا|фотоаппарат
+casque audio|headphones|سماعات رأس|наушники
+guitare|guitar|غيتار|гитара
+couronne|crown|تاج|корона
+collier|necklace|قلادة|ожерелье
+chapeau|hat|قبعة|шляпа
+chaussure|shoe|حذاء|ботинок
+pantalon|trousers|بنطال|брюки
+robe|dress|فستان|платье
+cravate|tie|ربطة عنق|галстук
+sac à dos|backpack|حقيبة ظهر|рюкзак
+valise|suitcase|حقيبة سفر|чемодан
+balance|scales|ميزان|весы
+drapeau|flag|علم|флаг
+ancre|anchor|مرساة|якорь
+dé|dice|نرد|игральная кость
+glace|ice cream|مثلجات|мороженое
+pain|bread|خبز|хлеб`,
+N:`aurore boréale|northern lights|الشفق القطبي|северное сияние
+éclipse de soleil|solar eclipse|كسوف الشمس|солнечное затмение
+glacier|glacier|نهر جليدي|ледник
+marée haute|high tide|المد البحري|прилив
+geyser|geyser|ينبوع حار متفجر|гейзер
+récif de corail|coral reef|شعاب مرجانية|коралловый риф
+mangrove|mangrove|غابة المانغروف|мангровые заросли
+delta d'un fleuve|river delta|دلتا النهر|дельта реки
+photosynthèse|photosynthesis|التمثيل الضوئي|фотосинтез
+chaîne alimentaire|food chain|السلسلة الغذائية|пищевая цепь
+île|island|جزيرة|остров
+désert|desert|صحراء|пустыня
+migration des oiseaux|bird migration|هجرة الطيور|перелёт птиц
+métamorphose|metamorphosis|التحوّل|метаморфоза
+cascade|waterfall|شلال|водопад
+plage|beach|شاطئ|пляж
+pollinisation|pollination|التلقيح|опыление
+grotte|cave|كهف|пещера
+lac|lake|بحيرة|озеро
+océan|ocean|محيط|океан
+iceberg|iceberg|جبل جليدي|айсберг
+tornade|tornado|إعصار|торнадо
+étoile filante|shooting star|شهاب|падающая звезда
+planète|planet|كوكب|планета
+la Terre|the Earth|الأرض|Земля
+ruche|beehive|خلية نحل|улей
+barrage de castor|beaver dam|سد القندس|бобровая плотина
+rose|rose|وردة|роза
+tournesol|sunflower|عباد الشمس|подсолнух
+cactus|cactus|صبار|кактус
+champignon|mushroom|فطر|гриб
+caméléon|chameleon|حرباء|хамелеон
+hippocampe|seahorse|فرس البحر|морской конёк
+graine|seed|بذرة|семя
+palmier|palm tree|نخلة|пальма
+pomme|apple|تفاحة|яблоко
+ornithorynque|platypus|خلد الماء|утконос
+fraise|strawberry|فراولة|клубника
+paresseux (animal)|sloth|حيوان الكسلان|ленивец
+ananas|pineapple|أناناس|ананас
+carotte|carrot|جزرة|морковь
+citron|lemon|ليمونة|лимон
+méduse|jellyfish|قنديل البحر|медуза
+pastèque|watermelon|بطيخ|арбуз
+citrouille|pumpkin|يقطين|тыква
+noix de coco|coconut|جوز الهند|кокос
+chat|cat|قطة|кошка
+chien|dog|كلب|собака
+cheval|horse|حصان|лошадь
+vache|cow|بقرة|корова
+mouton|sheep|خروف|овца
+chèvre|goat|عنزة|коза
+poule|hen|دجاجة|курица
+canard|duck|بطة|утка
+lapin|rabbit|أرنب|кролик
+souris|mouse|فأر|мышь
+lion|lion|أسد|лев
+tigre|tiger|نمر|тигр
+éléphant|elephant|فيل|слон
+girafe|giraffe|زرافة|жираф
+zèbre|zebra|حمار وحشي|зебра
+singe|monkey|قرد|обезьяна
+ours|bear|دب|медведь
+loup|wolf|ذئب|волк
+renard|fox|ثعلب|лиса
+porc-épic|porcupine|النيص|дикобраз
+kangourou|kangaroo|كنغر|кенгуру
+fossile|fossil|أحفورة|окаменелость
+oasis|oasis|واحة|оазис
+stalactite|stalactite|هابطة كلسية|сталактит
+grenouille|frog|ضفدع|лягушка
+avalanche|avalanche|انهيار ثلجي|лавина
+requin|shark|قرش|акула
+baleine|whale|حوت|кит
+dauphin|dolphin|دلفين|дельфин
+pieuvre|octopus|أخطبوط|осьминог
+crabe|crab|سلطعون|краб
+escargot|snail|حلزون|улитка
+sable mouvant|quicksand|رمال متحركة|зыбучие пески
+abeille|bee|نحلة|пчела
+araignée|spider|عنكبوت|паук
+fourmi|ant|نملة|муравей
+coccinelle|ladybird|دعسوقة|божья коровка
+comète|comet|مذنّب|комета
+hibou|owl|بومة|сова
+aigle|eagle|نسر|орёл
+perroquet|parrot|ببغاء|попугай
+pingouin|penguin|بطريق|пингвин
+paon|peacock|طاووس|павлин
+chauve-souris|bat|خفاش|летучая мышь
+dinosaure|dinosaur|ديناصور|динозавр
+coquillage|seashell|صدفة|ракушка
+trou noir|black hole|ثقب أسود|чёрная дыра
+nid|nest|عش|гнездо
+plante carnivore|carnivorous plant|نبات آكل للحشرات|хищное растение
+toile d'araignée|spider web|شبكة عنكبوت|паутина
+bonhomme de neige|snowman|رجل الثلج|снеговик
+flocon de neige|snowflake|ندفة ثلج|снежинка
+igloo|igloo|كوخ ثلجي|иглу
+pyramide|pyramid|هرم|пирамида
+soleil|sun|شمس|солнце
+lune|moon|قمر|луна
+étoile|star|نجمة|звезда
+nuage|cloud|غيمة|облако
+pluie|rain|مطر|дождь
+neige|snow|ثلج|снег
+arc-en-ciel|rainbow|قوس قزح|радуга
+éclair|lightning|برق|молния
+volcan|volcano|بركان|вулкан
+montagne|mountain|جبل|гора
+forêt|forest|غابة|лес
+rivière|river|نهر|река
+vague|wave|موجة|волна
+arbre|tree|شجرة|дерево
+fleur|flower|زهرة|цветок
+feuille|leaf|ورقة شجر|лист
+herbe|grass|عشب|трава
+banane|banana|موزة|банан
+cerise|cherry|كرز|вишня
+raisin|grapes|عنب|виноград
+chameau|camel|جمل|верблюд
+crocodile|crocodile|تمساح|крокодил
+serpent|snake|ثعبان|змея
+tortue|turtle|سلحفاة|черепаха
+poisson|fish|سمكة|рыба
+papillon|butterfly|فراشة|бабочка
+oiseau|bird|طائر|птица
+plume|feather|ريشة|перо
+os|bone|عظمة|кость`,
+A:`négocier|negotiate|التفاوض|вести переговоры
+hésiter|hesitate|التردد|колебаться
+procrastiner|procrastinate|التسويف|откладывать на потом
+démissionner|quit one's job|الاستقالة|уволиться
+déménager|move house|الانتقال إلى بيت جديد|переезжать
+voter|vote|التصويت|голосовать
+manifester|protest (march)|التظاهر|выходить на демонстрацию
+hypnotiser|hypnotize|التنويم المغناطيسي|гипнотизировать
+jongler|juggle|الشعوذة بالكرات|жонглировать
+trinquer|clink glasses|قرع الكؤوس|чокаться
+se disputer|argue|التشاجر|ссориться
+se réconcilier|make up|التصالح|мириться
+cuisiner|cook|طبخ|готовить
+conduire|drive|قيادة السيارة|водить машину
+éplucher des oignons|peel onions|تقشير البصل|чистить лук
+traire une vache|milk a cow|حلب البقرة|доить корову
+tondre un mouton|shear a sheep|جزّ صوف الخروف|стричь овцу
+vendanger|harvest grapes|قطف العنب|собирать виноград
+pétrir la pâte|knead dough|عجن العجين|месить тесто
+faire du stop|hitchhike|طلب التوصيلة|ездить автостопом
+frapper à la porte|knock|طرق الباب|стучать
+faire un créneau|parallel park|الركن الموازي|парковаться задом
+faire la queue|queue up|الوقوف في الطابور|стоять в очереди
+faire un câlin|hug|عناق|обнимать
+faire un massage cardiaque|give CPR|الإنعاش القلبي|делать массаж сердца
+signer un contrat|sign a contract|توقيع عقد|подписывать договор
+faire une piqûre|give an injection|إعطاء حقنة|делать укол
+s'habiller|get dressed|ارتداء الملابس|одеваться
+se réveiller|wake up|استيقاظ|просыпаться
+bâiller|yawn|تثاؤب|зевать
+éternuer|sneeze|عطس|чихать
+siffler|whistle|صفير|свистеть
+se perdre en chemin|get lost|الضياع في الطريق|заблудиться
+chuchoter|whisper|همس|шептать
+avoir le hoquet|have hiccups|الحازوقة|икать
+sentir une odeur|smell|شمّ|нюхать
+goûter|taste|تذوّق|пробовать на вкус
+penser|think|تفكير|думать
+rêver|dream|حلم|мечтать
+grimper|climb|تسلّق|карабкаться
+ramper|crawl|زحف|ползти
+glisser|slip|انزلاق|поскользнуться
+patiner|ice-skate|تزلج على الجليد|кататься на коньках
+skier|ski|تزلج على الثلج|кататься на лыжах
+pêcher|go fishing|صيد السمك|рыбачить
+planter|plant|زراعة|сажать
+arroser|water the plants|سقي النباتات|поливать цветы
+faire le plein|fill up the tank|ملء خزان الوقود|заправлять машину
+coudre|sew|خياطة|шить
+tricoter|knit|حياكة|вязать
+construire|build|بناء|строить
+casser|break|كسر|ломать
+réparer|repair|إصلاح|чинить
+s'évanouir|faint|الإغماء|падать в обморок
+ronfler|snore|الشخير|храпеть
+faire un vœu|make a wish|التمني|загадывать желание
+chercher|search|بحث|искать
+gagner|win|فوز|выигрывать
+perdre|lose|خسارة|проигрывать
+acheter|buy|شراء|покупать
+vendre|sell|بيع|продавать
+tricher|cheat|الغش|жульничать
+envoyer un message|send a text|إرسال رسالة|отправлять сообщение
+se déguiser|dress up in costume|التنكر|наряжаться в костюм
+doubler une voiture|overtake a car|تجاوز سيارة|обгонять машину
+monter à cheval|ride a horse|ركوب الخيل|скакать на лошади
+plonger|dive|غوص|нырять
+surfer|surf|ركوب الأمواج|заниматься сёрфингом
+boxer|box|ملاكمة|боксировать
+télécharger|download|التحميل من الإنترنت|скачивать
+recharger son téléphone|charge one's phone|شحن الهاتف|заряжать телефон
+faire du yoga|do yoga|ممارسة اليوغا|заниматься йогой
+méditer|meditate|التأمل|медитировать
+soulever|lift|رفع|поднимать
+creuser|dig|حفر|копать
+balayer|sweep|كنس|подметать
+repasser|iron|كيّ الملابس|гладить
+faire la vaisselle|wash the dishes|غسل الصحون|мыть посуду
+nourrir|feed|إطعام|кормить
+faire du karaoké|do karaoke|غناء الكاريوكي|петь караоке
+emballer un cadeau|wrap a present|تغليف هدية|упаковывать подарок
+décorer le sapin|decorate the tree|تزيين الشجرة|наряжать ёлку
+voyager|travel|سفر|путешествовать
+camper|camp|تخييم|ходить в поход
+mesurer|measure|قياس|измерять
+rater le bus|miss the bus|فوات الحافلة|опоздать на автобус
+peser|weigh|وزن|взвешивать
+ramer|row|التجديف|грести
+éclater|pop|فرقعة|лопнуть
+fondre|melt|ذوبان|таять
+geler|freeze|تجمّد|замерзать
+bouillir|boil|غليان|кипеть
+verser|pour|سكب|наливать
+mélanger|mix|خلط|смешивать
+jouer aux cartes|play cards|لعب الورق|играть в карты
+se maquiller|put on make-up|التبرّج|краситься
+se raser|shave|حلاقة الذقن|бриться
+tirer à l'arc|shoot an arrow|رمي السهم|стрелять из лука
+hiberner|hibernate|السبات الشتوي|впадать в спячку
+tondre la pelouse|mow the lawn|قصّ العشب|косить газон
+nager|swim|سباحة|плавать
+courir|run|ركض|бегать
+sauter|jump|قفز|прыгать
+danser|dance|رقص|танцевать
+chanter|sing|غناء|петь
+dormir|sleep|نوم|спать
+manger|eat|أكل|есть
+boire|drink|شرب|пить
+pleurer|cry|بكاء|плакать
+rire|laugh|ضحك|смеяться
+lire|read|قراءة|читать
+écrire|write|كتابة|писать
+voler (comme un oiseau)|fly|طيران|летать
+tomber|fall|سقوط|падать
+pousser|push|دفع|толкать
+tirer|pull|سحب|тянуть
+lancer|throw|رمي|бросать
+attraper|catch|إمساك|ловить
+applaudir|clap|تصفيق|хлопать в ладоши
+saluer de la main|wave|تلويح باليد|махать рукой
+se brosser les dents|brush your teeth|تنظيف الأسنان|чистить зубы
+se doucher|take a shower|استحمام|принимать душ
+se laver les mains|wash your hands|غسل اليدين|мыть руки
+crier|shout|صراخ|кричать
+écouter|listen|استماع|слушать
+couper|cut|قصّ|резать
+ouvrir|open|فتح|открывать
+fermer|close|إغلاق|закрывать
+se cacher|hide|اختباء|прятаться
+téléphoner|make a phone call|اتصال هاتفي|звонить по телефону
+prendre une photo|take a photo|التقاط صورة|фотографировать
+faire du vélo|ride a bike|ركوب الدراجة|кататься на велосипеде
+marcher|walk|مشي|идти пешком
+s'asseoir|sit down|جلوس|садиться
+se lever|stand up|وقوف|вставать
+porter|carry|حمل|нести
+souffler les bougies|blow out the candles|إطفاء الشموع|задувать свечи
+compter|count|عدّ|считать
+gonfler un ballon|blow up a balloon|نفخ بالون|надувать шарик
+faire la sieste|take a nap|قيلولة|вздремнуть`,
+P:`médecin|doctor|طبيب|врач
+infirmière|nurse|ممرضة|медсестра
+pompier|firefighter|رجل إطفاء|пожарный
+policier|police officer|شرطي|полицейский
+cuisinier|chef|طاهٍ|шеф-повар
+boulanger|baker|خبّاز|пекарь
+professeur|teacher|معلّم|учитель
+dompteur de lions|lion tamer|مروّض الأسود|укротитель львов
+pilote|pilot|طيّار|пилот
+astronaute|astronaut|رائد فضاء|космонавт
+marin|sailor|بحّار|моряк
+pirate|pirate|قرصان|пират
+soldat|soldier|جندي|солдат
+facteur|postman|ساعي البريد|почтальон
+jardinier|gardener|بستاني|садовник
+agriculteur|farmer|مزارع|фермер
+pêcheur|fisherman|صيّاد سمك|рыбак
+peintre|painter|رسّام|художник
+musicien|musician|موسيقي|музыкант
+chanteur|singer|مغنٍّ|певец
+danseuse|dancer|راقصة|танцор
+acteur|actor|ممثل|актёр
+photographe|photographer|مصوّر|фотограф
+juge|judge|قاضٍ|судья
+retraité|retiree|متقاعد|пенсионер
+adolescent|teenager|مراهق|подросток
+belle-mère|mother-in-law|الحماة|свекровь
+ventriloque|ventriloquist|المتكلم من بطنه|чревовещатель
+chevalier|knight|فارس|рыцарь
+magicien|magician|ساحر|фокусник
+funambule|tightrope walker|السائر على الحبل|канатоходец
+sorcière|witch|ساحرة|ведьма
+réfugié|refugee|لاجئ|беженец
+super-héros|superhero|بطل خارق|супергерой
+Père Noël|Santa Claus|بابا نويل|Дед Мороз
+hôtesse de l'air|flight attendant|مضيفة طيران|стюардесса
+contrôleur de train|ticket inspector|مراقب التذاكر|контролёр
+grand-père|grandfather|جدّ|дедушка
+grand-mère|grandmother|جدّة|бабушка
+mariée|bride|عروس|невеста
+marié|groom|عريس|жених
+jumeaux|twins|توأم|близнецы
+moine|monk|راهب|монах
+sage-femme|midwife|قابلة|акушерка
+voisin|neighbour|جار|сосед
+touriste|tourist|سائح|турист
+détective|detective|محقّق|детектив
+espion|spy|جاسوس|шпион
+scientifique|scientist|عالِم|учёный
+inventeur|inventor|مخترع|изобретатель
+architecte|architect|مهندس معماري|архитектор
+mécanicien|mechanic|ميكانيكي|механик
+plombier|plumber|سبّاك|сантехник
+électricien|electrician|كهربائي|электрик
+coiffeur|hairdresser|حلّاق|парикмахер
+dentiste|dentist|طبيب أسنان|стоматолог
+vétérinaire|vet|طبيب بيطري|ветеринар
+serveur|waiter|نادل|официант
+chauffeur de taxi|taxi driver|سائق أجرة|таксист
+footballeur|footballer|لاعب كرة قدم|футболист
+boxeur|boxer|ملاكم|боксёр
+arbitre|referee|حَكَم|арбитр
+cow-boy|cowboy|راعي بقر|ковбой
+berger|shepherd|راعي غنم|пастух
+explorateur|explorer|مستكشف|исследователь
+alpiniste|mountaineer|متسلّق جبال|альпинист
+plongeur|diver|غوّاص|водолаз
+chef d'orchestre|conductor|قائد أوركسترا|дирижёр
+bibliothécaire|librarian|أمين مكتبة|библиотекарь
+sirène|mermaid|حورية البحر|русалка
+géant|giant|عملاق|великан
+cascadeur|stuntman|ممثل المشاهد الخطرة|каскадёр
+extraterrestre|alien|كائن فضائي|инопланетянин
+momie|mummy|مومياء|мумия
+ninja|ninja|نينجا|ниндзя
+viking|Viking|فايكنغ|викинг
+homme des cavernes|caveman|رجل الكهف|пещерный человек
+bonhomme en pain d'épice|gingerbread man|رجل خبز الزنجبيل|пряничный человечек
+président|president|رئيس|президент
+député|member of parliament|نائب برلماني|депутат
+avocat|lawyer|محامٍ|адвокат
+notaire|notary|كاتب عدل|нотариус
+comptable|accountant|محاسب|бухгалтер
+banquier|banker|مصرفي|банкир
+journaliste|journalist|صحفي|журналист
+traducteur|translator|مترجم|переводчик
+cerveau|brain|دماغ|мозг
+psychologue|psychologist|طبيب نفسي|психолог
+chirurgien|surgeon|جرّاح|хирург
+pharmacien|pharmacist|صيدلي|фармацевт
+squelette|skeleton|هيكل عظمي|скелет
+agent immobilier|real estate agent|وكيل عقاري|риелтор
+archéologue|archaeologist|عالم آثار|археолог
+présentateur météo|weather presenter|مذيع النشرة الجوية|ведущий прогноза погоды
+empreinte digitale|fingerprint|بصمة إصبع|отпечаток пальца
+influenceur|influencer|مؤثر على وسائل التواصل|блогер
+développeur informatique|software developer|مطوّر برمجيات|программист
+hacker|hacker|قرصان إلكتروني|хакер
+guide touristique|tour guide|مرشد سياحي|экскурсовод
+maître-nageur|lifeguard|منقذ سباحة|спасатель
+élève|pupil|تلميذ|школьник
+roi|king|ملك|король
+reine|queen|ملكة|королева
+prince|prince|أمير|принц
+princesse|princess|أميرة|принцесса
+clown|clown|مهرّج|клоун
+fantôme|ghost|شبح|привидение
+bébé|baby|رضيع|младенец
+enfant|child|طفل|ребёнок
+famille|family|عائلة|семья
+ami|friend|صديق|друг
+ange|angel|ملاك|ангел
+main|hand|يد|рука
+pied|foot|قدم|нога
+œil|eye|عين|глаз
+nez|nose|أنف|нос
+oreille|ear|أذن|ухо
+bouche|mouth|فم|рот
+dent|tooth|سن|зуб
+cœur|heart|قلب|сердце
+cheveux|hair|شَعر|волосы
+moustache|moustache|شارب|усы
+barbe|beard|لحية|борода
+genou|knee|ركبة|колено
+doigt|finger|إصبع|палец
+langue (bouche)|tongue|لسان|язык
+sourire|smile|ابتسامة|улыбка
+clin d'œil|wink|غمزة|подмигивание
+pouce levé|thumbs up|إبهام مرفوع|большой палец вверх
+muscle|muscle|عضلة|мышца`,
+D:`solitude|loneliness|الوحدة|одиночество
+amitié|friendship|صداقة|дружба
+liberté|freedom|حرية|свобода
+paix|peace|سلام|мир
+le temps qui passe|time|الوقت|время
+mémoire|memory|ذاكرة|память
+héritage|inheritance|الميراث|наследство
+silence|silence|صمت|тишина
+bruit|noise|ضجيج|шум
+vitesse|speed|سرعة|скорость
+gravité|gravity|جاذبية|гравитация
+électricité|electricity|كهرباء|электричество
+internet|internet|الإنترنت|интернет
+vie privée|privacy|الخصوصية|личная жизнь
+chance|luck|حظ|удача
+justice|justice|عدالة|справедливость
+trahison|betrayal|الخيانة|предательство
+pardon|forgiveness|الصفح|прощение
+compromis|compromise|التسوية|компромисс
+confiance|trust|الثقة|доверие
+jalousie|jealousy|غيرة|ревность
+stress|stress|التوتر|стресс
+gêne|embarrassment|إحراج|смущение
+censure|censorship|الرقابة|цензура
+corruption|corruption|الفساد|коррупция
+propagande|propaganda|الدعاية السياسية|пропаганда
+capitalisme|capitalism|الرأسمالية|капитализм
+bureaucratie|bureaucracy|البيروقراطية|бюрократия
+religion|religion|الدين|религия
+surpopulation|overpopulation|الاكتظاظ السكاني|перенаселение
+constitution|constitution|الدستور|конституция
+démocratie|democracy|الديمقراطية|демократия
+dictature|dictatorship|الديكتاتورية|диктатура
+égalité|equality|المساواة|равенство
+avenir|future|المستقبل|будущее
+passé|past|الماضي|прошлое
+histoire|story|قصة|история
+secret|secret|سر|секрет
+mensonge|lie|كذبة|ложь
+promesse|promise|وعد|обещание
+pollution|pollution|التلوث|загрязнение
+biodiversité|biodiversity|التنوع البيولوجي|биоразнообразие
+coïncidence|coincidence|المصادفة|совпадение
+déjà-vu|déjà vu|ديجا فو|дежавю
+dilemme|dilemma|المعضلة|дилемма
+équipe|team|فريق|команда
+voyage dans le temps|time travel|السفر عبر الزمن|путешествие во времени
+réalité virtuelle|virtual reality|الواقع الافتراضي|виртуальная реальность
+intelligence artificielle|artificial intelligence|الذكاء الاصطناعي|искусственный интеллект
+réchauffement climatique|global warming|الاحتباس الحراري|глобальное потепление
+recyclage|recycling|إعادة التدوير|переработка отходов
+relativité|relativity|النسبية|относительность
+travail|work|عمل|работа
+probabilités|probability|الاحتمالات|вероятность
+évolution (Darwin)|evolution|التطوّر|эволюция
+mathématiques|mathematics|الرياضيات|математика
+poésie|poetry|شِعر|поэзия
+art|art|فن|искусство
+science|science|علم|наука
+croissance|growth|نمو|взросление
+vieillesse|old age|الشيخوخة|старость
+naissance|birth|ولادة|рождение
+écho|echo|صدى|эхо
+ombre|shadow|ظل|тень
+reflet|reflection|انعكاس|отражение
+équilibre|balance|توازن|равновесие
+embouteillage|traffic jam|ازدحام مروري|пробка
+coup de foudre|love at first sight|حب من أول نظرة|любовь с первого взгляда
+cauchemar|nightmare|كابوس|кошмар
+paradoxe|paradox|المفارقة|парадокс
+ennui|boredom|الملل|скука
+fraternité|brotherhood|الأخوّة|братство
+laïcité|secularism|العلمانية|светскость
+révolution|revolution|الثورة|революция
+mondialisation|globalization|العولمة|глобализация
+inflation|inflation|التضخم|инфляция
+impôts|taxes|الضرائب|налоги
+tremblement de terre|earthquake|زلزال|землетрясение
+mirage|mirage|سراب|мираж
+culpabilité|guilt|الشعور بالذنب|вина
+alphabet|alphabet|الأبجدية|алфавит
+langue (langage)|language|لغة|язык
+traduction|translation|ترجمة|перевод
+fierté|pride|الفخر|гордость
+mot de passe|password|كلمة السر|пароль
+conscience (morale)|conscience|الضمير|совесть
+destin|fate|القدر|судьба
+hospitalité|hospitality|كرم الضيافة|гостеприимство
+patience|patience|صبر|терпение
+courage|courage|شجاعة|смелость
+paresse|laziness|كسل|лень
+curiosité|curiosity|فضول|любопытство
+nostalgie|nostalgia|حنين|ностальгия
+rumeur|rumour|إشاعة|слух
+invisible|invisible|خفي|невидимый
+infini|infinity|اللانهاية|бесконечность
+démarrage en côte|hill start|الانطلاق على منحدر|трогание в горку
+ironie|irony|السخرية|ирония
+énergie|energy|طاقة|энергия
+bonheur|happiness|سعادة|счастье
+amour|love|حب|любовь
+idée|idea|فكرة|идея
+musique|music|موسيقى|музыка
+colère|anger|غضب|гнев
+peur|fear|خوف|страх
+joie|joy|فرح|радость
+tristesse|sadness|حزن|грусть
+surprise|surprise|مفاجأة|удивление
+fatigue|tiredness|تعب|усталость
+faim|hunger|جوع|голод
+soif|thirst|عطش|жажда
+froid|cold|برد|холод
+chaleur|heat|حرارة|жара
+anniversaire|birthday|عيد ميلاد|день рождения
+mariage|wedding|زفاف|свадьба
+vacances|holidays|إجازة|каникулы
+week-end|weekend|عطلة نهاية الأسبوع|выходные
+nouvel an|New Year|رأس السنة|Новый год
+réveillon de Noël|Christmas Eve|ليلة عيد الميلاد|Сочельник
+question|question|سؤال|вопрос
+réponse|answer|جواب|ответ
+problème|problem|مشكلة|проблема
+erreur|mistake|خطأ|ошибка
+victoire|victory|انتصار|победа
+argent|money|مال|деньги
+santé|health|صحة|здоровье
+sport|sport|رياضة|спорт
+mal de tête|headache|صداع|головная боль
+mal de mer|seasickness|دوار البحر|морская болезнь
+fête|party|حفلة|праздник
+pique-nique|picnic|نزهة|пикник
+feu d'artifice|fireworks|ألعاب نارية|фейерверк
+coucher de soleil|sunset|غروب الشمس|закат
+lever de soleil|sunrise|شروق الشمس|рассвет
+éclipse|eclipse|كسوف|затмение
+labyrinthe|maze|متاهة|лабиринт
+Wi-Fi|Wi-Fi|واي فاي|Wi-Fi
+selfie|selfie|صورة سيلفي|селфи
+gratte-ciel|skyscraper|ناطحة سحاب|небоскрёб
+pleine lune|full moon|بدر|полнолуние`
 };
 </script>
 
@@ -735,7 +913,7 @@ noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",catL:"Catégorie
 turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone.`,passAny:"✏️ Un joueur de l'équipe dessine.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",relayBtn:"🛟 Prendre le relais",relayHint:"L'écran central ne répond plus. Cet appareil peut devenir l'écran central : la partie reprend là où elle en était.",relayAsk:"Cet appareil devient l'écran central (le plateau). Les autres téléphones continuent normalement. Continuer ?",relayDone:"Un autre appareil a pris le relais : cet écran affiche maintenant le plateau.",updAvail:"Nouvelle version disponible",updNow:"Mettre à jour",hostOld:"⚠️ L'écran central utilise une ancienne version : rechargez-le.",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",scrHost:"📺 Plateau (écran central)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Gardez le doigt appuyé · le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
 sent:"Envoyé…",noStart:"L'écran central n'a pas lancé le chrono. Rechargez la page de l'écran central (ou appuyez sur « Mettre à jour »), puis réessayez.",drawer:"Dessine",see:"VOIR LE MOT",hold:"Dessinateur : gardez le doigt appuyé",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
 won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
-editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
+editHint:"Une ligne par mot : français | anglais | arabe | russe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
 youDraw:"C'est toi qui dessines !",guess:"Devine ce que dessine ton équipe !",watch:"Regarde le plateau",foundMsg:"trouve le mot",missMsg:"n'a pas trouvé. Équipe suivante.",
 gainPts:"pt",invite:"QR",change:"Changer",phoneHint:"Le plateau est sur l'écran central : ce téléphone sert à toute l'équipe.",noPhone:"Cette page ne peut pas se connecter à la partie ici. Jouez sur l'écran principal.",
 saved:"Enregistré",teamWord:"Équipe",found2:"a trouvé",ctl:"Manette",
@@ -749,7 +927,7 @@ noUrl:"Open the page on each phone and type this code.",catL:"Word category",lin
 turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone.`,passAny:"✏️ A team member draws.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",relayBtn:"🛟 Take over",relayHint:"The main screen is not responding. This device can become the main screen: the game resumes where it was.",relayAsk:"This device becomes the main screen (the board). The other phones carry on as usual. Continue?",relayDone:"Another device took over: this screen now shows the board.",updAvail:"New version available",updNow:"Update",hostOld:"⚠️ The main screen runs an old version: reload it.",scr:"Screen",scrBoard:"📺 Board (overview)",scrHost:"📺 Board (main screen)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Keep your finger pressed · the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
 sent:"Sent…",noStart:"The main screen did not start the timer. Reload the main screen page (or press “Update”), then try again.",drawer:"Drawing",see:"SEE THE WORD",hold:"Drawer: keep your finger pressed",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
 won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
-editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
+editHint:"One line per word: French | English | Arabic | Russian. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
 youDraw:"You're drawing!",guess:"Guess what your team is drawing!",watch:"Watch the board",foundMsg:"got the word",missMsg:"missed. Next team.",
 gainPts:"pt",invite:"QR",change:"Change",phoneHint:"The board is on the main screen: your phone is the controller.",noPhone:"This page can't connect to the game here. Play on the main screen.",
 saved:"Saved",teamWord:"Team",found2:"got it",ctl:"Controller",
@@ -757,13 +935,27 @@ connecting:"Connecting to the phone server…",netRetry:"Phone server unreachabl
 lost:"Connection lost, reconnecting…",notFound:"Game not found yet (check the code). Retrying…",export:"Export (words.json)",resume:"Resume game",full:"Full screen",
 viewBtn:"📺 Show the board here (not playing)",viewHint:"For a tablet or screen in the middle of the table: board, die and timer, never the word.",viewTitle:"Board",vexit:"Join a team",wordWait:"The drawer is looking at the word…",
 cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"A",P:"P",D:"H",all:"AP",go:"Start",end:"End"},tn:["Reds","Blues","Greens","Yellows"]},
+ru:{title:"праздничный",hTitle:"Праздничный Pictionary",hSub:"Поле, кубик, слова и таймер на экране. А вы рисуете на бумаге.",host:"Создать игру",join:"Присоединиться",code:"Код",
+teams:"Команды",timer:"Таймер",start:"Начать игру",scan:"Отсканируйте, чтобы присоединиться",noRoom:"Режим одного экрана: вся игра идёт здесь. Рисующий удерживает карточку, чтобы увидеть слово.",
+noUrl:"Откройте страницу на каждом телефоне и введите этот код.",catL:"Категория слова",links:"Связь",lnP2P:"прямая",lnRelay:"ретранслятор",roomOk:"Отсканируйте этот QR-код каждым телефоном (без аккаунта), чтобы использовать его как пульт.",players:"Подключённые телефоны",none:"Пока никого",
+turn:"Ход команды",roll:"Бросить кубик",rolling:"Кубик катится…",moving:"идёт на",cases:"клеток",allPlay:"Играют все!",pickT:"Выберите команду этого телефона",ppl:"Игроки команды (одно имя на строку)",pplGo:"Подтвердить команду",pplNeed:"Добавьте хотя бы одно имя.",noPpl:"игроков пока нет",waitStart:"Игра скоро начнётся…",nextDr:n=>`✏️ Следующий рисует: ${n}`,passTo:n=>`✏️ Рисует ${n}: передайте ему телефон.`,passAny:"✏️ Рисует один из игроков команды.",onPhone:"📱 Слово на телефоне команды: смотрит только рисующий.",apSet:"Испытание «Играют все»",apN:n=>`1 клетка из ${n}`,quit:"Выйти",quitHost:"Выйти из игры и вернуться на главный экран? Игра сохранится: «Продолжить игру» вернёт её.",quitPhone:"Выйти из игры на этом устройстве и вернуться на главный экран?",pplPh:"Игроки: Алиса, Билал…",phonesL:"Подключённые телефоны",relayBtn:"🛟 Взять на себя",relayHint:"Главный экран не отвечает. Это устройство может стать главным экраном: игра продолжится с того же места.",relayAsk:"Это устройство станет главным экраном (полем). Остальные телефоны продолжат как обычно. Продолжить?",relayDone:"Другое устройство взяло игру на себя: этот экран теперь показывает поле.",updAvail:"Доступна новая версия",updNow:"Обновить",hostOld:"⚠️ На главном экране старая версия: перезагрузите его.",scr:"Экран",scrBoard:"📺 Поле (общий вид)",scrHost:"📺 Поле (главный экран)",fold:"Свернуть",unfold:"Развернуть",holdOther:n=>`Держите палец · слово, которое должна объяснить команда ${n}`,allHint:"Один рисующий от каждой команды, слово одно для всех. Первая угадавшая команда выигрывает ход.",
+sent:"Отправлено…",noStart:"Главный экран не запустил таймер. Перезагрузите страницу главного экрана (или нажмите «Обновить») и попробуйте снова.",drawer:"Рисует",see:"ПОКАЗАТЬ СЛОВО",hold:"Рисующий: держите палец",another:"Другое слово",startT:"Запустить таймер",found:"Угадали!",missed:"Не угадали",nobody:"Никто",timeUp:"Время вышло!",
+won:"победила!",again:"Новая игра",words:"Слова",editW:"Изменить слова",save:"Сохранить",reset:"Исходные слова",copy:"Скопировать всё (JSON)",copied:"Скопировано!",close:"Закрыть",
+editHint:"Одна строка на слово: французский | английский | арабский | русский. Слова хранятся на этом устройстве.",pts:"очк.",sq:"клетка",name:"Ваше имя",lang:"Язык",pick:"Выберите команду",waitHost:"Ожидание главного экрана…",
+youDraw:"Рисуете вы!",guess:"Угадайте, что рисует ваша команда!",watch:"Смотрите на поле",foundMsg:"угадала слово",missMsg:"не угадала. Ход следующей команды.",
+gainPts:"очк.",invite:"QR",change:"Сменить",phoneHint:"Поле на главном экране: этот телефон — для всей команды.",noPhone:"Эта страница не может подключиться к игре здесь. Играйте на главном экране.",
+saved:"Сохранено",teamWord:"Команда",found2:"угадала",ctl:"Пульт",
+connecting:"Подключение к серверу телефонов…",netRetry:"Сервер телефонов недоступен, новая попытка… Игра продолжается на этом экране.",newCode:"Этот код уже занят: новый код, отсканируйте QR-код заново.",
+lost:"Связь потеряна, переподключение…",notFound:"Игра пока не найдена (проверьте код). Новая попытка…",export:"Экспорт (words.json)",resume:"Продолжить игру",full:"Во весь экран",
+viewBtn:"📺 Показывать здесь поле (без игры)",viewHint:"Для планшета или экрана в центре стола: поле, кубик и таймер, но никогда не слово.",viewTitle:"Поле",vexit:"Войти в команду",wordWait:"Рисующий смотрит слово…",
+cat:{O:"Вещи",N:"Природа",A:"Действия",P:"Люди",D:"Сложное"},ab:{O:"В",N:"П",A:"Д",P:"Л",D:"С",all:"ВИ",go:"Старт",end:"Финиш"},tn:["Красные","Синие","Зелёные","Жёлтые"]},
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"إنشاء لعبة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
 noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",catL:"فئة الكلمة",links:"الاتصالات",lnP2P:"مباشر",lnRelay:"وسيط",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
 turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف.`,passAny:"✏️ أحد لاعبي الفريق يرسم.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",relayBtn:"🛟 تولَّ القيادة",relayHint:"الشاشة الرئيسية لا تستجيب. يمكن لهذا الجهاز أن يصبح الشاشة الرئيسية: تستأنف اللعبة من حيث توقفت.",relayAsk:"سيصبح هذا الجهاز الشاشة الرئيسية (اللوحة). تستمر الهواتف الأخرى كالمعتاد. متابعة؟",relayDone:"تولّى جهاز آخر القيادة: تعرض هذه الشاشة اللوحة الآن.",updAvail:"إصدار جديد متاح",updNow:"تحديث",hostOld:"⚠️ الشاشة الرئيسية تستخدم إصداراً قديماً: أعيدوا تحميلها.",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",scrHost:"📺 اللوحة (الشاشة الرئيسية)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`أبقِ إصبعك مضغوطاً · الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
 sent:"أُرسل…",noStart:"لم تشغّل الشاشة الرئيسية المؤقت. أعيدوا تحميل صفحة الشاشة الرئيسية (أو اضغطوا «تحديث») ثم أعيدوا المحاولة.",drawer:"يرسم",see:"اعرض الكلمة",hold:"الرسّام: أبقِ إصبعك مضغوطاً",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
 won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
-editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
+editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي | روسي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
 youDraw:"أنت من يرسم!",guess:"خمّن ما يرسمه فريقك!",watch:"انظر إلى اللوحة",foundMsg:"وجد الكلمة",missMsg:"لم يجدها. الفريق التالي.",
 gainPts:"نقطة",invite:"QR",change:"تغيير",phoneHint:"اللوحة على الشاشة الرئيسية، وهاتفك هو جهاز التحكم.",noPhone:"لا يمكن لهذه الصفحة الاتصال باللعبة هنا. العبوا على الشاشة الرئيسية.",
 saved:"تم الحفظ",teamWord:"فريق",found2:"وجد",ctl:"التحكم",
@@ -777,8 +969,9 @@ const t=k=>T[L][k]??T.fr[k];
 const ab=k=>t("ab")[k];   // lettre (ou mot court) affichée sur les cases, selon la langue
 
 /* ---------- mots ---------- */
-const parseW=s=>String(s||"").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]).map(a=>a.slice(0,3));
-const cleanW=a=>Array.isArray(a)?a.filter(w=>Array.isArray(w)&&w.length>=3&&w.slice(0,3).every(x=>typeof x==="string"&&x.trim())).map(w=>w.slice(0,3).map(x=>x.trim())):[];
+// Un mot : [français, anglais, arabe, russe] ; le russe est facultatif.
+const parseW=s=>String(s||"").split("\n").map(l=>l.split("|").map(x=>x.trim())).filter(a=>a.length>=3&&a[0]&&a[1]&&a[2]).map(a=>a.slice(0,a[3]?4:3));
+const cleanW=a=>Array.isArray(a)?a.filter(w=>Array.isArray(w)&&w.length>=3&&w.slice(0,3).every(x=>typeof x==="string"&&x.trim())).map(w=>w.slice(0,typeof w[3]==="string"&&w[3].trim()?4:3).map(x=>x.trim())):[];
 let DEF={};ORDER.forEach(k=>DEF[k]=parseW(WORDS[k]));   // liste intégrée ; remplacée par words.json dès qu'il est chargé
 const EDITS=lsGet("pict-words-v2",{})||{};              // catégories modifiées sur cet appareil (localStorage)
 const DB={},decks={};
@@ -872,7 +1065,7 @@ function tween(d,f,done){anims.push({t0:performance.now(),d,f,done})}
 function stepAnims(now){for(let i=anims.length-1;i>=0;i--){const a=anims[i],k=Math.min(1,(now-a.t0)/a.d);a.f(k);if(k>=1){anims.splice(i,1);a.done&&a.done()}}}
 setInterval(()=>{if(document.hidden)stepAnims(performance.now())},250);   // onglet en arrière-plan : pas d'images, mais le jeu avance
 function canvasTex(draw,w=128,h=w){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"));const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx}
-const canvasFont=()=>L==="ar"?"'Baloo Bhaijaan 2','Baloo 2',sans-serif":"'Baloo 2','Baloo Bhaijaan 2',sans-serif";
+const canvasFont=()=>L==="ar"?"'Baloo Bhaijaan 2','Baloo 2',sans-serif":L==="ru"?"'Nunito','Baloo 2',sans-serif":"'Baloo 2','Baloo Bhaijaan 2',sans-serif";
 function fitText(g,txt,x,y,maxW,size,weight=800){do{g.font=`${weight} ${size}px ${canvasFont()}`;size-=2}while(g.measureText(txt).width>maxW&&size>10);g.fillText(txt,x,y)}
 /* Étiquette d'une case (256 × 256) : lettre de la catégorie dans la langue choisie, numéro en coin. */
 function drawTileLabel(g,ti,i){
@@ -1049,8 +1242,8 @@ const catBadge=c=>c?`<span class="badge" style="background:${CC[c]}">${esc(t("ca
 function wordCard(w,show,lg,label){
   if(!w)return"";
   if(!show)return`<div class="word veil" data-hold="1" role="button" tabindex="0" aria-label="${esc(t("see"))}"><b class="see">👁 ${esc(t("see"))}</b><small>${esc(label||t("hold"))}</small></div>`;
-  const ord=lg==="ar"?[2,0,1]:lg==="en"?[1,0,2]:[0,1,2];
-  return`<div class="word" data-hold="1">${ord.map((i,j)=>`<div class="${j?"w2":"w1"} ${i===2?"ar":""}">${esc(w[i])}</div>`).join("")}</div>`;
+  const ord=lg==="ar"?[2,0,1]:lg==="en"?[1,0,2]:lg==="ru"?[3,0,1]:[0,1,2];   // la langue de l'appareil d'abord, puis deux autres
+  return`<div class="word" data-hold="1">${ord.filter(i=>w[i]).map((i,j)=>`<div class="${j?"w2":"w1"} ${i===2?"ar":""}">${esc(w[i])}</div>`).join("")}</div>`;
 }
 function ringHtml(left,dur){
   const r=66,C=2*Math.PI*r,f=dur?left/dur:0;
@@ -1387,7 +1580,7 @@ function onPhoneData(pid,d){
 }
 function setPlayer(pid,id){
   const tm=Number.isInteger(id.tm)&&id.tm>=0&&id.tm<4?id.tm:-1,i=players.findIndex(p=>p.peer===pid);
-  const v={peer:pid,tm,lg:["fr","en","ar"].includes(id.lg)?id.lg:"fr"};let ch=false;
+  const v={peer:pid,tm,lg:["fr","en","ar","ru"].includes(id.lg)?id.lg:"fr"};let ch=false;
   if(tm<0){if(i<0)return;players.splice(i,1);ch=true}   // écran « plateau seul » ou téléphone sans équipe
   else{
     if(i<0){players.push(v);ch=true}
@@ -1679,7 +1872,7 @@ function renderPhone(){
   const tmsOf=x=>x?(x.ph==="lobby"?(x.lt||[]):x.tm):[];
   // Formulaire : langue, équipe de ce téléphone, prénoms des joueurs de l'équipe
   const joinForm=(tms)=>`<h2>${esc(t("ctl"))}</h2>
-    <label class="msg">${esc(t("lang"))}</label><div class="seg">${[["fr","Français"],["en","English"],["ar","العربية"]].map(([k,v])=>`<button data-a="plang" data-n="${k}" class="${lg===k?"on":""}">${v}</button>`).join("")}</div>
+    <label class="msg">${esc(t("lang"))}</label><div class="seg">${[["fr","Français"],["en","English"],["ar","العربية"],["ru","Русский"]].map(([k,v])=>`<button data-a="plang" data-n="${k}" class="${lg===k?"on":""}">${v}</button>`).join("")}</div>
     <label class="msg">${esc(t("pickT"))}</label>${tms.length?`<div class="btns">${tms.map((x,i)=>`<button data-a="pteam" data-n="${i}" style="background:${x.c};color:#1d0509;${dTm===i?"outline:3px solid #fff":""}">${esc(x.n)}</button>`).join("")}</div>`:`<p class="msg">${esc(t("waitHost"))}</p>`}
     ${dTm>=0&&tms[dTm]?`<label class="msg" for="pPpl">${esc(t("ppl"))}</label><textarea id="pPpl" rows="5" placeholder="Alice&#10;Bilal&#10;Camille" style="font:inherit;font-size:18px;padding:10px;border-radius:12px">${esc(dPpl)}</textarea>
       ${pplErr?`<p class="msg" style="color:#ff8a8a">${esc(t("pplNeed"))}</p>`:""}<button class="big" data-a="psave">${esc(t("pplGo"))}</button>`:""}
@@ -1728,7 +1921,7 @@ function applyLang(){
   $("#qTitle").textContent=t("scan");$("#qClose").textContent=t("close");$("#eTitle").textContent=t("editW");$("#eHint").textContent=t("editHint");
   $("#eSave").textContent=t("save");$("#eCopy").textContent=t("copy");$("#eReset").textContent=t("reset");$("#eClose").textContent=t("close");
   $("#eExport").textContent=t("export");$("#bFull").title=$("#bFull").ariaLabel=t("full");$("#bQuit").title=$("#bQuit").ariaLabel=t("quit");
-  drawLabels();if(document.fonts)document.fonts.load(`800 40px ${canvasFont().split(",")[0]}`,"Aأ").then(drawLabels).catch(()=>{});$("#hResume").textContent=t("resume");renderCats();
+  drawLabels();if(document.fonts)document.fonts.load(`800 40px ${canvasFont().split(",")[0]}`,"AأЖ").then(drawLabels).catch(()=>{});$("#hResume").textContent=t("resume");renderCats();
   if(mode==="host")renderHost();if(mode==="phone")renderPhone();if(!$("#edBox").classList.contains("hide"))edTabs();
 }
 function renderCats(){$("#hCats").innerHTML=ORDER.map(c=>`<span class="cat" style="background:${CC[c]}">${esc(t("cat")[c])} · ${DB[c].length}</span>`).join("")}
