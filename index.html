@@ -102,7 +102,8 @@ body.phone #fab{display:none}   /* le panneau défile plutôt que d'écraser son
 .bdf i{border-radius:50%;place-self:center;width:78%;aspect-ratio:1}.bdf i.on{background:#2a0a10}
 @media (prefers-reduced-motion:reduce){#bigDie.roll,#bigDie.done{animation:none}}
 /* catégorie en très gros */
-.catbig{border-radius:18px;padding:10px 14px;text-align:center;color:#1d0509;font-weight:800;line-height:1.05;font-size:clamp(40px,13vw,76px)}
+.catbig{border-radius:18px;padding:8px 14px 10px;text-align:center;color:#1d0509;font-weight:800;line-height:1.05;font-size:clamp(40px,13vw,76px)}
+.catbig small{display:block;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin-bottom:2px}
 #panel .catbig{font-size:clamp(34px,4vw,52px)}
 .relay{background:#fff6ea;color:#2a0a10;border:4px solid var(--acc);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .relay p{margin:0;font-weight:700;font-size:17px}.relay button{font-size:22px;min-height:64px}
@@ -156,6 +157,7 @@ body.no3d #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;wi
 <style>
 #phone{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:72px 16px 24px;display:flex;flex-direction:column;gap:14px}
 body.phone #cv{display:none}
+body.hteam #bInvite,body.hteam #bWords,body.hteam #bFull,body.hteam #codeChip{display:none!important}   /* écran central en vue d'équipe : en-tête de téléphone */
 #phone .phdie{width:110px;height:110px;margin:0 auto;background:#fff6ea;border-radius:22%;padding:14px}
 #phone .who{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
 #phone .bigword{font-size:clamp(36px,11vw,56px)}
@@ -730,8 +732,8 @@ const LAST=43;
 const T={
 fr:{title:"des fêtes",hTitle:"Pictionary des fêtes",hSub:"Plateau, dé, mots et chrono à l'écran. Vous, vous dessinez sur papier.",host:"Créer une partie",join:"Rejoindre",code:"Code",
 teams:"Équipes",timer:"Chrono",start:"Lancer la partie",scan:"Scannez pour rejoindre",noRoom:"Mode un seul écran : la partie se joue entièrement ici. Le dessinateur maintient la carte pour voir le mot.",
-noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
-turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone.`,passAny:"✏️ Un joueur de l'équipe dessine.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",relayBtn:"🛟 Prendre le relais",relayHint:"L'écran central ne répond plus. Cet appareil peut devenir l'écran central : la partie reprend là où elle en était.",relayAsk:"Cet appareil devient l'écran central (le plateau). Les autres téléphones continuent normalement. Continuer ?",relayDone:"Un autre appareil a pris le relais : cet écran affiche maintenant le plateau.",updAvail:"Nouvelle version disponible",updNow:"Mettre à jour",hostOld:"⚠️ L'écran central utilise une ancienne version : rechargez-le.",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Gardez le doigt appuyé · le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
+noUrl:"Ouvrez la page sur chaque téléphone et tapez ce code.",catL:"Catégorie du mot",links:"Connexions",lnP2P:"directe",lnRelay:"relais",roomOk:"Scannez ce QR code avec chaque téléphone (sans compte) pour s'en servir de manette.",players:"Téléphones connectés",none:"Personne pour l'instant",
+turn:"Au tour de",roll:"Lancer le dé",rolling:"Le dé roule…",moving:"avance de",cases:"cases",allPlay:"Tous jouent !",pickT:"Choisis l'équipe de ce téléphone",ppl:"Joueurs de l'équipe (un prénom par ligne)",pplGo:"Valider l'équipe",pplNeed:"Ajoute au moins un prénom.",noPpl:"pas encore de joueurs",waitStart:"La partie va bientôt commencer…",nextDr:n=>`✏️ Prochain dessinateur : ${n}`,passTo:n=>`✏️ ${n} dessine : passe-lui le téléphone.`,passAny:"✏️ Un joueur de l'équipe dessine.",onPhone:"📱 Le mot est sur le téléphone de l'équipe : seul le dessinateur le regarde.",apSet:"Défi « Tous jouent »",apN:n=>`1 case sur ${n}`,quit:"Quitter",quitHost:"Quitter la partie et revenir à l'accueil ? Elle reste enregistrée : « Reprendre la partie » la relance.",quitPhone:"Quitter la partie sur cet appareil et revenir à l'accueil ?",pplPh:"Joueurs : Alice, Bilal…",phonesL:"Téléphones connectés",relayBtn:"🛟 Prendre le relais",relayHint:"L'écran central ne répond plus. Cet appareil peut devenir l'écran central : la partie reprend là où elle en était.",relayAsk:"Cet appareil devient l'écran central (le plateau). Les autres téléphones continuent normalement. Continuer ?",relayDone:"Un autre appareil a pris le relais : cet écran affiche maintenant le plateau.",updAvail:"Nouvelle version disponible",updNow:"Mettre à jour",hostOld:"⚠️ L'écran central utilise une ancienne version : rechargez-le.",scr:"Écran",scrBoard:"📺 Plateau (vue d'ensemble)",scrHost:"📺 Plateau (écran central)",fold:"Replier",unfold:"Déplier",holdOther:n=>`Gardez le doigt appuyé · le mot que ${n} doit faire deviner`,allHint:"Un dessinateur par équipe, même mot pour tous. La première équipe qui trouve gagne le tour.",
 sent:"Envoyé…",noStart:"L'écran central n'a pas lancé le chrono. Rechargez la page de l'écran central (ou appuyez sur « Mettre à jour »), puis réessayez.",drawer:"Dessine",see:"VOIR LE MOT",hold:"Dessinateur : gardez le doigt appuyé",another:"Autre mot",startT:"Lancer le chrono",found:"Trouvé !",missed:"Raté",nobody:"Personne",timeUp:"Temps écoulé !",
 won:"a gagné !",again:"Nouvelle partie",words:"Mots",editW:"Modifier les mots",save:"Enregistrer",reset:"Mots d'origine",copy:"Copier tout (JSON)",copied:"Copié !",close:"Fermer",
 editHint:"Une ligne par mot : français | anglais | arabe. Les mots sont gardés sur cet appareil.",pts:"pts",sq:"case",name:"Ton prénom",lang:"Langue",pick:"Choisis ton équipe",waitHost:"En attente de l'écran principal…",
@@ -744,8 +746,8 @@ viewBtn:"📺 Afficher le plateau ici (sans jouer)",viewHint:"Pour une tablette 
 cat:{O:"Objets",N:"Nature",A:"Actions",P:"Personnes",D:"Difficile"},ab:{O:"O",N:"N",A:"A",P:"P",D:"D",all:"TJ",go:"Départ",end:"Arrivée"},tn:["Rouges","Bleus","Verts","Jaunes"]},
 en:{title:"party edition",hTitle:"Holiday Pictionary",hSub:"Board, dice, words and timer on screen. You draw on paper.",host:"Create a game",join:"Join",code:"Code",
 teams:"Teams",timer:"Timer",start:"Start the game",scan:"Scan to join",noRoom:"Single-screen mode: the whole game runs here. The drawer holds the card to see the word.",
-noUrl:"Open the page on each phone and type this code.",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
-turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone.`,passAny:"✏️ A team member draws.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",relayBtn:"🛟 Take over",relayHint:"The main screen is not responding. This device can become the main screen: the game resumes where it was.",relayAsk:"This device becomes the main screen (the board). The other phones carry on as usual. Continue?",relayDone:"Another device took over: this screen now shows the board.",updAvail:"New version available",updNow:"Update",hostOld:"⚠️ The main screen runs an old version: reload it.",scr:"Screen",scrBoard:"📺 Board (overview)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Keep your finger pressed · the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
+noUrl:"Open the page on each phone and type this code.",catL:"Word category",links:"Connections",lnP2P:"direct",lnRelay:"relay",roomOk:"Scan this QR code with each phone (no account needed) to use it as a controller.",players:"Connected phones",none:"Nobody yet",
+turn:"Turn:",roll:"Roll the die",rolling:"Rolling…",moving:"moves",cases:"squares",allPlay:"All play!",pickT:"Pick this phone's team",ppl:"Team players (one name per line)",pplGo:"Confirm team",pplNeed:"Add at least one name.",noPpl:"no players yet",waitStart:"The game is about to start…",nextDr:n=>`✏️ Next drawer: ${n}`,passTo:n=>`✏️ ${n} draws: hand them the phone.`,passAny:"✏️ A team member draws.",onPhone:"📱 The word is on the team's phone: only the drawer looks.",apSet:"“All play” challenge",apN:n=>`1 square in ${n}`,quit:"Leave",quitHost:"Leave the game and go back home? It stays saved: “Resume game” brings it back.",quitPhone:"Leave the game on this device and go back home?",pplPh:"Players: Alice, Bilal…",phonesL:"Connected phones",relayBtn:"🛟 Take over",relayHint:"The main screen is not responding. This device can become the main screen: the game resumes where it was.",relayAsk:"This device becomes the main screen (the board). The other phones carry on as usual. Continue?",relayDone:"Another device took over: this screen now shows the board.",updAvail:"New version available",updNow:"Update",hostOld:"⚠️ The main screen runs an old version: reload it.",scr:"Screen",scrBoard:"📺 Board (overview)",scrHost:"📺 Board (main screen)",fold:"Fold",unfold:"Unfold",holdOther:n=>`Keep your finger pressed · the word ${n} must get across`,allHint:"One drawer per team, same word for everyone. First team to guess wins the turn.",
 sent:"Sent…",noStart:"The main screen did not start the timer. Reload the main screen page (or press “Update”), then try again.",drawer:"Drawing",see:"SEE THE WORD",hold:"Drawer: keep your finger pressed",another:"Another word",startT:"Start the timer",found:"Got it!",missed:"Missed",nobody:"Nobody",timeUp:"Time's up!",
 won:"wins!",again:"New game",words:"Words",editW:"Edit words",save:"Save",reset:"Original words",copy:"Copy all (JSON)",copied:"Copied!",close:"Close",
 editHint:"One line per word: French | English | Arabic. Words are kept on this device.",pts:"pts",sq:"square",name:"Your name",lang:"Language",pick:"Pick your team",waitHost:"Waiting for the main screen…",
@@ -758,8 +760,8 @@ viewBtn:"📺 Show the board here (not playing)",viewHint:"For a tablet or scree
 cat:{O:"Objects",N:"Nature",A:"Actions",P:"People",D:"Hard"},ab:{O:"O",N:"N",A:"A",P:"P",D:"H",all:"AP",go:"Start",end:"End"},tn:["Reds","Blues","Greens","Yellows"]},
 ar:{title:"الأعياد",hTitle:"بكشنري الأعياد",hSub:"اللوحة والنرد والكلمات والمؤقت على الشاشة، وأنتم ترسمون على الورق.",host:"إنشاء لعبة",join:"انضمام",code:"الرمز",
 teams:"الفرق",timer:"المؤقت",start:"ابدأ اللعبة",scan:"امسح للانضمام",noRoom:"وضع الشاشة الواحدة: اللعبة كلها هنا. يضغط الرسّام مطولاً على البطاقة لرؤية الكلمة.",
-noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
-turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف.`,passAny:"✏️ أحد لاعبي الفريق يرسم.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",relayBtn:"🛟 تولَّ القيادة",relayHint:"الشاشة الرئيسية لا تستجيب. يمكن لهذا الجهاز أن يصبح الشاشة الرئيسية: تستأنف اللعبة من حيث توقفت.",relayAsk:"سيصبح هذا الجهاز الشاشة الرئيسية (اللوحة). تستمر الهواتف الأخرى كالمعتاد. متابعة؟",relayDone:"تولّى جهاز آخر القيادة: تعرض هذه الشاشة اللوحة الآن.",updAvail:"إصدار جديد متاح",updNow:"تحديث",hostOld:"⚠️ الشاشة الرئيسية تستخدم إصداراً قديماً: أعيدوا تحميلها.",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`أبقِ إصبعك مضغوطاً · الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
+noUrl:"افتح الصفحة على كل هاتف واكتب هذا الرمز.",catL:"فئة الكلمة",links:"الاتصالات",lnP2P:"مباشر",lnRelay:"وسيط",roomOk:"امسحوا رمز QR هذا بكل هاتف (بدون حساب) لاستخدامه كجهاز تحكم.",players:"الهواتف المتصلة",none:"لا أحد حتى الآن",
+turn:"دور",roll:"ارمِ النرد",rolling:"النرد يتدحرج…",moving:"يتقدم",cases:"خانات",allPlay:"الجميع يلعب!",pickT:"اختر فريق هذا الهاتف",ppl:"لاعبو الفريق (اسم في كل سطر)",pplGo:"تأكيد الفريق",pplNeed:"أضف اسماً واحداً على الأقل.",noPpl:"لا لاعبين بعد",waitStart:"ستبدأ اللعبة قريباً…",nextDr:n=>`✏️ الرسّام التالي: ${n}`,passTo:n=>`✏️ ${n} يرسم: أعطه الهاتف.`,passAny:"✏️ أحد لاعبي الفريق يرسم.",onPhone:"📱 الكلمة على هاتف الفريق: الرسّام وحده ينظر إليها.",apSet:"تحدّي «الجميع يلعب»",apN:n=>`خانة من كل ${n}`,quit:"خروج",quitHost:"الخروج من اللعبة والعودة إلى البداية؟ تبقى محفوظة: «استئناف اللعبة» يعيدها.",quitPhone:"الخروج من اللعبة على هذا الجهاز والعودة إلى البداية؟",pplPh:"اللاعبون: علي، بلال…",phonesL:"الهواتف المتصلة",relayBtn:"🛟 تولَّ القيادة",relayHint:"الشاشة الرئيسية لا تستجيب. يمكن لهذا الجهاز أن يصبح الشاشة الرئيسية: تستأنف اللعبة من حيث توقفت.",relayAsk:"سيصبح هذا الجهاز الشاشة الرئيسية (اللوحة). تستمر الهواتف الأخرى كالمعتاد. متابعة؟",relayDone:"تولّى جهاز آخر القيادة: تعرض هذه الشاشة اللوحة الآن.",updAvail:"إصدار جديد متاح",updNow:"تحديث",hostOld:"⚠️ الشاشة الرئيسية تستخدم إصداراً قديماً: أعيدوا تحميلها.",scr:"الشاشة",scrBoard:"📺 اللوحة (نظرة عامة)",scrHost:"📺 اللوحة (الشاشة الرئيسية)",fold:"طيّ",unfold:"توسيع",holdOther:n=>`أبقِ إصبعك مضغوطاً · الكلمة التي على ${n} إيصالها`,allHint:"رسّام واحد لكل فريق، والكلمة نفسها للجميع. أول فريق يخمّن يربح الدور.",
 sent:"أُرسل…",noStart:"لم تشغّل الشاشة الرئيسية المؤقت. أعيدوا تحميل صفحة الشاشة الرئيسية (أو اضغطوا «تحديث») ثم أعيدوا المحاولة.",drawer:"يرسم",see:"اعرض الكلمة",hold:"الرسّام: أبقِ إصبعك مضغوطاً",another:"كلمة أخرى",startT:"ابدأ المؤقت",found:"وجدناها!",missed:"لم نجدها",nobody:"لا أحد",timeUp:"انتهى الوقت!",
 won:"فاز!",again:"لعبة جديدة",words:"الكلمات",editW:"تعديل الكلمات",save:"حفظ",reset:"الكلمات الأصلية",copy:"نسخ الكل (JSON)",copied:"تم النسخ!",close:"إغلاق",
 editHint:"سطر لكل كلمة: فرنسي | إنجليزي | عربي. تُحفظ الكلمات على هذا الجهاز.",pts:"نقاط",sq:"خانة",name:"اسمك",lang:"اللغة",pick:"اختر فريقك",waitHost:"بانتظار الشاشة الرئيسية…",
@@ -867,6 +869,8 @@ function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContex
 /* ---------- 3D ---------- */
 let G=null;const anims=[];
 function tween(d,f,done){anims.push({t0:performance.now(),d,f,done})}
+function stepAnims(now){for(let i=anims.length-1;i>=0;i--){const a=anims[i],k=Math.min(1,(now-a.t0)/a.d);a.f(k);if(k>=1){anims.splice(i,1);a.done&&a.done()}}}
+setInterval(()=>{if(document.hidden)stepAnims(performance.now())},250);   // onglet en arrière-plan : pas d'images, mais le jeu avance
 function canvasTex(draw,w=128,h=w){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"));const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx}
 const canvasFont=()=>L==="ar"?"'Baloo Bhaijaan 2','Baloo 2',sans-serif":"'Baloo 2','Baloo Bhaijaan 2',sans-serif";
 function fitText(g,txt,x,y,maxW,size,weight=800){do{g.font=`${weight} ${size}px ${canvasFont()}`;size-=2}while(g.measureText(txt).width>maxW&&size>10);g.fillText(txt,x,y)}
@@ -934,7 +938,7 @@ function init3D(){
   const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;rn.setSize(w,h,false)});ro.observe(cv);
   let last=performance.now();
   const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
-    for(let i=anims.length-1;i>=0;i--){const a=anims[i],k=Math.min(1,(now-a.t0)/a.d);a.f(k);if(k>=1){anims.splice(i,1);a.done&&a.done()}}
+    stepAnims(now);
     const pa=snow.geometry.attributes.position;for(let i=0;i<n;i++){let y=pa.array[i*3+1]-dt*.5;if(y<0)y=12;pa.array[i*3+1]=y}pa.needsUpdate=true;
     let want=new THREE.Vector3(0,0,.4);
     if(mode==="home"){G.idle+=dt*.12}
@@ -1040,7 +1044,7 @@ function msgText(m){
   if(m.k==="miss")return`${n} ${t("missMsg")}`;
   return"";
 }
-const catBig=c=>c?`<div class="catbig" style="background:${CC[c]}">${esc(t("cat")[c])}</div>`:"";
+const catBig=c=>c?`<div class="catbig" style="background:${CC[c]}"><small>${esc(t("catL"))}</small>${esc(t("cat")[c])}</div>`:"";
 const catBadge=c=>c?`<span class="badge" style="background:${CC[c]}">${esc(t("cat")[c])}</span>`:"";
 function wordCard(w,show,lg,label){
   if(!w)return"";
@@ -1072,7 +1076,26 @@ function nextDrHtml(s){const tm=s.tm[s.turn],r=(s.ros||[])[s.turn]||[];return tm
 // Liste des équipes et de leurs joueurs (téléphones, salon de l'écran « plateau seul »)
 function rosterHtml(tms,rs,dn){return`<div class="plist">${tms.map((x,i)=>{const r=(rs||[])[i]||[];
   return`<span style="display:block;border-radius:10px;border-inline-start:6px solid ${x.c}"><b>${esc(x.n)}</b> : ${r.length?r.map(n=>dn&&dn[i]===n?`<u>✏️ ${esc(n)}</u>`:esc(n)).join(", "):esc(t("noPpl"))}</span>`}).join("")}</div>`}
+/* L'écran qui a créé la partie peut, comme les autres, afficher la vue d'une équipe (menu « Écran ») : il reste l'écran
+   central (il fait tourner la partie et la publie), mais montre l'interface téléphone de cette équipe ; ses appuis
+   sont traités ici même, comme ceux d'un téléphone. */
+let hostTeam=-1;
+function setHostTeam(i){
+  hostTeam=S.tm[i]?i:-1;try{sessionStorage.setItem("pict-hteam",String(hostTeam))}catch(e){}
+  setPlayer(myPid,{tm:hostTeam,lg:L});seenAt[myPid]=Date.now();preveal=false;reveal=false;
+  const asTeam=hostTeam>=0;
+  document.body.className=(asTeam?"phone hteam":"host")+(G?"":" no3d")+(fold&&!asTeam&&!["lobby","win"].includes(S.ph)?" fold":"");
+  $("#hostUi").classList.toggle("hide",asTeam);$("#phone").classList.toggle("hide",!asTeam);
+  if(!asTeam)$("#phone").innerHTML="";
+  scrKey="";renderHost();
+}
+function renderHostTeam(){
+  hostS=packQ(false);me.tm=hostTeam;me.ppl=ros(hostTeam);me.gid=S.gid;me.lg=me.lg||L;phoneState="wait";pnet="ok";canTake=false;
+  $("#fab").classList.add("hide");renderPhone();
+}
 function renderHost(){
+  updScr();
+  if(hostTeam>=0){if(S.tm[hostTeam]&&S.ph!=="lobby"){renderHostTeam();return}setHostTeam(-1);return}
   const P=$("#panel");let h="";
   if(S.ph==="lobby"){
     h=`${updHtml()}<div class="lob"><h3>${esc(t("teams"))}</h3>
@@ -1084,7 +1107,7 @@ function renderHost(){
     <label>${esc(t("apSet"))}</label>
     <div class="seg">${[2,3].map(n=>`<button data-a="ap" data-n="${n}" class="${(S.ap||3)===n?"on":""}">${esc(t("apN")(n))}</button>`).join("")}</div>
     <label>${esc(t("phonesL"))}</label><div class="plist" id="plist">${playersHtml()}</div>
-    <p class="msg" id="roomNote">${esc(netNote())}</p>
+    <p class="msg" id="roomNote">${esc(netNote())}</p><div id="lnBox">${netInfo()}</div>
     <div class="btns"><button data-a="qr" id="lobQr" class="${net==="ready"?"":"hide"}">${esc(t("scan"))}</button><button class="big" data-a="start">${esc(t("start"))}</button></div></div>${legend()}`;
   }else{
     h=teamsHtml();const tm=team(S.turn);
@@ -1231,6 +1254,13 @@ function sbRelay(subs,onMsg){
 function relayStop(){relays.splice(0).forEach(r=>{try{r.end()}catch(e){}})}
 function relayPub(sub,d){const s=JSON.stringify(d);relays.forEach(r=>{if(r.up){try{r.pub(sub,s)}catch(e){}}})}
 const relayUp=()=>relays.some(r=>r.up);
+// Voies actives, pour l'affichage : directe (PeerJS), relais MQTT, Supabase
+function netInfo(){
+  const p2p=mode==="host"?p2pNet==="ready":!!(hconn&&hconn.open);
+  const mq=relays.some(r=>r.up&&r.url!==SB_URL),sb=relays.some(r=>r.up&&r.url===SB_URL);
+  const it=(ok,n)=>`<span style="opacity:${ok?1:.55}">${ok?"✓":"✗"} ${esc(n)}</span>`;
+  return`<p class="msg lninfo" style="font-size:13px;margin:0;display:flex;gap:10px;flex-wrap:wrap">${esc(t("links"))} : ${it(p2p,t("lnP2P"))}${it(mq,t("lnRelay"))}${SB_URL?it(sb,"Supabase"):""}</p>`;
+}
 function relayWake(){relays.forEach(r=>{if(!r.up){try{r.wake()}catch(e){}}})}
 
 /* --- Relais : un autre appareil peut devenir l'écran central ---
@@ -1377,6 +1407,7 @@ function playersChanged(){
 function hostBeat(){
   const now=Date.now();
   conns.forEach(x=>{if(!x.conn.open)return;if(now-x.seen>DEAD_MS)dropConn(x.conn);else send(x.conn,{hb:1})});
+  if(hostTeam>=0)seenAt[myPid]=now;
   relayPub("/h",{s:packQ(false)});   // signe de vie, et rattrapage pour qui aurait manqué un message
   let gone=false;
   for(let i=players.length-1;i>=0;i--)if(now-(seenAt[players[i].peer]||0)>DEAD_MS){players.splice(i,1);gone=true}
@@ -1389,7 +1420,7 @@ function netNote(){
 function refreshNet(){
   if(mode!=="host")return;
   $("#codeChip").style.opacity=net==="ready"?"1":".55";
-  const n=$("#roomNote");if(n)n.textContent=netNote();
+  const n=$("#roomNote");if(n)n.textContent=netNote();const lb=$("#lnBox");if(lb)lb.innerHTML=netInfo();
   const q=$("#lobQr");if(q)q.classList.toggle("hide",net!=="ready");
   if(!$("#qrBox").classList.contains("hide"))showQR();
 }
@@ -1402,6 +1433,8 @@ function startHost(){
   hostRelay();hostPeer();
   clearInterval(hbTimer);hbTimer=setInterval(hostBeat,HB_MS);
   keepAwake();
+  let ht=-1;try{ht=parseInt(sessionStorage.getItem("pict-hteam"),10)}catch(e){}
+  if(ht>=0&&S.tm[ht]&&S.ph!=="lobby")setHostTeam(ht);   // rechargé en vue d'équipe : on y revient
 }
 /* Reprise d'une partie : sauvegarde de cet écran (d.hid = son identifiant d'alors) ou relais pris par un appareil (d.take = écran remplacé).
    Si un autre écran central tient déjà la partie, cet écran le découvre en quelques secondes et s'efface (voir « Relais »). */
@@ -1432,7 +1465,7 @@ let pnet="connecting",hconn=null,lastP2P=0,lastRelay=0,phoneTries=0,phoneRetry=n
 const myPid=(()=>{let v=null;try{v=sessionStorage.getItem("pict-pid")}catch(e){}
   if(!validPid(v)){v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,12);try{sessionStorage.setItem("pict-pid",v)}catch(e){}}return v})();
 const hostAlive=()=>!!(hconn&&hconn.open)||Date.now()-lastRelay<DEAD_MS;
-function sendUp(d){d.pid=myPid;send(hconn,d);relayPub("/p",d)}   // par les deux voies
+function sendUp(d){d.pid=myPid;if(mode==="host"){onPhoneData(myPid,d);return}send(hconn,d);relayPub("/p",d)}   // par les deux voies (écran central en vue d'équipe : ici même)
 // Identité d'un téléphone d'équipe. Les prénoms partent quand on valide l'équipe, ou si l'hôte ne les a plus (rechargé sans sauvegarde).
 const myPpl=()=>cleanPpl(me.ppl);
 function myId(withPpl){
@@ -1478,7 +1511,7 @@ function dialHost(){
 }
 function phoneRelay(){
   relayStop();
-  onRelayChange=()=>{if(relayUp()){relayPub("/p",{pid:myPid,hello:1});sendId()}};
+  onRelayChange=()=>{if(relayUp()){relayPub("/p",{pid:myPid,hello:1});sendId()}if(hostS&&hostS.ph==="lobby"&&!viewOnly){phoneKey="";renderPhone()}};
   relayStart(["/h"],(sub,d)=>onHostData(d,"relay"));
 }
 function onHostData(d,via){
@@ -1519,7 +1552,7 @@ function phoneBeat(){
   const ct=!!hostS&&pnet!=="ok"&&Date.now()-hostSeen>DEAD_MS;if(ct!==canTake){canTake=ct;phoneKey="";renderPhone()}
 }
 function startPhone(c){
-  keepCode=false;mode="phone";code=c;document.body.className="phone";$("#scrSel").classList.remove("hide");
+  keepCode=false;hostTeam=-1;mode="phone";code=c;document.body.className="phone";$("#scrSel").classList.remove("hide");
   if(location.hash!=="#r-"+c)history.replaceState(null,"","#r-"+c);   // un rechargement garde la manette
   $("#home").classList.add("hide");$("#hostUi").classList.add("hide");$("#phone").classList.remove("hide");
   ["#bInvite","#bWords","#bFull"].forEach(s=>$(s).classList.add("hide"));$("#bQuit").classList.remove("hide");$("#codeChip").classList.remove("hide");$("#codeChip").textContent=c.toUpperCase();
@@ -1576,7 +1609,15 @@ function exitView(){
 /* Menu « Écran » de l'en-tête (appareils qui ont rejoint) : vue d'ensemble du plateau, ou téléphone d'une des équipes de la partie. */
 let scrKey="";
 function updScr(){
-  const sel=$("#scrSel");if(!sel||mode!=="phone")return;
+  const sel=$("#scrSel");if(!sel)return;
+  if(mode==="host"){
+    sel.classList.toggle("hide",S.ph==="lobby"||!S.tm.length);if(S.ph==="lobby")return;
+    const key=JSON.stringify(["h",S.tm.map(x=>x.n),hostTeam,L]);if(key===scrKey)return;scrKey=key;
+    sel.setAttribute("aria-label",t("scr"));
+    sel.innerHTML=`<option value="h">${esc(t("scrHost"))}</option>`+S.tm.map((x,i)=>`<option value="${i}">● ${esc(x.n)}</option>`).join("");
+    sel.value=hostTeam>=0?String(hostTeam):"h";return;
+  }
+  if(mode!=="phone")return;
   const tms=hostS?(hostS.ph==="lobby"?(hostS.lt||[]):hostS.tm):[];
   const cur=viewOnly?"v":me.tm>=0&&tms[me.tm]&&phoneState!=="edit"?String(me.tm):dTm>=0&&tms[dTm]?String(dTm):"";
   const key=JSON.stringify([tms.map(x=>x.n),cur,L]);if(key===scrKey)return;scrKey=key;
@@ -1586,6 +1627,7 @@ function updScr(){
 }
 $("#scrSel").addEventListener("change",e=>{
   const v=e.target.value;if(v==="")return;
+  if(mode==="host"){setHostTeam(v==="h"?-1:+v);return}
   if(v==="v"){if(!viewOnly)enterView();return}
   const i=+v,r=(hostS&&(hostS.ros||[])[i])||[];
   if(viewOnly)exitView();
@@ -1603,7 +1645,7 @@ function syncBoard(s){
 }
 function renderView(){
   const P=$("#panel"),s=hostS;
-  let h=(steppedDown?`<div class="allp" role="status">${esc(t("relayDone"))}</div>`:"")+(pnet==="ok"?"":`<div class="allp" role="status">${esc(t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost"))}</div>`)+takeHtml();
+  let h=(steppedDown?`<div class="allp" role="status">${esc(t("relayDone"))}</div>`:"")+(pnet==="ok"?"":`<div class="allp" role="status">${esc(t(pnetMsg()))}</div>`)+takeHtml();
   if(s&&APP_VER&&(!s.v||s.v+1000<APP_VER))h+=`<div class="allp" role="status">${esc(t("hostOld"))}</div>`;
   if(!s||s.ph==="lobby"){
     if(s)syncBoard(s);
@@ -1626,13 +1668,14 @@ function renderView(){
   document.body.classList.toggle("fold",fold&&s.ph!=="win");
 }
 const startBtn=()=>startAsk&&Date.now()-startAsk<4000?`<button class="big" data-a="pstart" aria-busy="true">⏳ ${esc(t("sent"))}</button>`:`<button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button>`;
-const takeHtml=()=>canTake&&hostS?`<div class="relay"><p>${esc(t("relayHint"))}</p><button class="big" data-a="takeover">${esc(t("relayBtn"))}</button></div>`:"";
+const pnetMsg=()=>pnet==="lost"||(pnet==="notfound"&&hostS)?"lost":pnet==="notfound"?"notFound":"waitHost";
+const takeHtml=()=>canTake&&hostS?`<div class="relay"><p>${esc(t("relayHint"))}</p><button class="big" data-a="takeover">${esc(t("relayBtn"))}</button>${netInfo()}</div>`:"";
 function renderPhone(){
   updScr();
   if(viewOnly){renderView();return}
   const P=$("#phone");const lg=me.lg||L;
   if(phoneState==="fail"){P.innerHTML=`<h2>${esc(t("hTitle"))}</h2><p class="msg">${esc(t("noPhone"))}</p>`;return}
-  const s=hostS,netMsg=pnet==="ok"?"":t(pnet==="lost"?"lost":pnet==="notfound"?"notFound":"waitHost");
+  const s=hostS,netMsg=pnet==="ok"?"":t(pnetMsg());
   const tmsOf=x=>x?(x.ph==="lobby"?(x.lt||[]):x.tm):[];
   // Formulaire : langue, équipe de ce téléphone, prénoms des joueurs de l'équipe
   const joinForm=(tms)=>`<h2>${esc(t("ctl"))}</h2>
@@ -1651,9 +1694,9 @@ function renderPhone(){
     P.innerHTML=banner+joinForm(tms);return}
   P.dataset.fk="";
   const my=tms[me.tm],cur=s.tm[s.turn]||my,myTurn=s.turn===me.tm,drawing=s.all||myTurn,dn=s.dn||{};
-  Object.assign(S,{tm:s.tm,turn:s.turn,dur:s.dur,left:s.left});
-  let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px" data-a="pedit">${esc(t("change"))}</button></div>`;
-  if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitStart"))}</p>`;
+  if(mode!=="host")Object.assign(S,{tm:s.tm,turn:s.turn,dur:s.dur,left:s.left});   // l'écran central garde son propre état
+  let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px${mode==="host"?";display:none":""}" data-a="pedit">${esc(t("change"))}</button></div>`;
+  if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitStart"))}</p>${netInfo()}`;
   else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${nextDrHtml(s)}${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
   else if(s.ph==="rolling"||s.ph==="moving")h+=`<h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${s.ph==="moving"?`${dieFace(s.die,"phdie")}`:""}<p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
   else if(["word","draw","judge"].includes(s.ph)){
@@ -1750,9 +1793,9 @@ document.addEventListener("click",e=>{
   }
 });
 const holdOn=e=>{const h=e.target.closest("[data-hold]");if(!h)return;e.preventDefault();
-  if(mode==="host"&&!reveal){reveal=true;renderHost()}
-  else if(mode==="phone"&&!viewOnly&&!preveal){preveal=true;renderPhone()}};
-const holdOff=()=>{if(reveal&&mode==="host"){reveal=false;renderHost()}if(preveal&&mode==="phone"){preveal=false;renderPhone()}};
+  if(mode==="host"&&hostTeam<0&&!reveal){reveal=true;renderHost()}
+  else if((mode==="phone"&&!viewOnly||mode==="host"&&hostTeam>=0)&&!preveal){preveal=true;mode==="host"?renderHost():renderPhone()}};
+const holdOff=()=>{if(reveal&&mode==="host"){reveal=false;renderHost()}if(preveal&&(mode==="phone"||mode==="host")){preveal=false;mode==="host"?renderHost():renderPhone()}};
 // Salon : les noms d'équipe tapés sur l'écran central partent tout de suite vers les téléphones
 document.addEventListener("input",e=>{if(e.target.id==="pPpl")dPpl=e.target.value});
 document.addEventListener("input",e=>{if(mode!=="host"||S.ph!=="lobby"||!/^tp\d$/.test(e.target.id))return;
