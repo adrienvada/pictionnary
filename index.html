@@ -91,6 +91,19 @@ body.phone #fab{display:none}   /* le panneau défile plutôt que d'écraser son
 .team small{color:var(--mut)}
 .team .sc{font-weight:800;font-size:18px;text-align:end;line-height:1.1}
 .badge{display:inline-block;padding:4px 14px;border-radius:999px;color:#1d0509;font-weight:800;font-size:18px}
+/* grand dé */
+#bigDie{position:fixed;z-index:8;left:50%;top:50%;width:min(46vmin,260px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;
+  background:#fff6ea;border-radius:22%;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 -10px 0 rgba(0,0,0,.12);padding:13%}
+#bigDie.roll{animation:bdroll .36s linear infinite}
+#bigDie.done{animation:bdpop .35s ease-out}
+@keyframes bdroll{0%{transform:translate(-50%,-50%) rotate(0) scale(1)}50%{transform:translate(-50%,-56%) rotate(180deg) scale(.92)}100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
+@keyframes bdpop{0%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
+.bdf{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:100%;height:100%;gap:6%}
+.bdf i{border-radius:50%;place-self:center;width:78%;aspect-ratio:1}.bdf i.on{background:#2a0a10}
+@media (prefers-reduced-motion:reduce){#bigDie.roll,#bigDie.done{animation:none}}
+/* catégorie en très gros */
+.catbig{border-radius:18px;padding:10px 14px;text-align:center;color:#1d0509;font-weight:800;line-height:1.05;font-size:clamp(40px,13vw,76px)}
+#panel .catbig{font-size:clamp(34px,4vw,52px)}
 .relay{background:#fff6ea;color:#2a0a10;border:4px solid var(--acc);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .relay p{margin:0;font-weight:700;font-size:17px}.relay button{font-size:22px;min-height:64px}
 .allp{background:#fff;color:var(--red);border-radius:14px;padding:8px 12px;font-weight:800;text-align:center}
@@ -136,12 +149,14 @@ body.no3d #panel{position:relative;top:auto;inset-inline-end:auto;bottom:auto;wi
 <section id="hostUi" class="hide">
   <div id="track" style="margin:72px 12px 0"></div>
   <aside id="panel" aria-live="polite"></aside>
-  <div id="fab" class="hide"></div>
+<div id="fab" class="hide"></div>
 </section>
+<div id="bigDie" class="hide" aria-hidden="true"></div>
 
 <style>
 #phone{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:72px 16px 24px;display:flex;flex-direction:column;gap:14px}
 body.phone #cv{display:none}
+#phone .phdie{width:110px;height:110px;margin:0 auto;background:#fff6ea;border-radius:22%;padding:14px}
 #phone .who{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
 #phone .bigword{font-size:clamp(36px,11vw,56px)}
 .mini{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;direction:ltr;font-size:10px;background:#5b2a8c;border:3px solid #b8862b;border-radius:12px;padding:6px}
@@ -822,6 +837,31 @@ function timeUpSound(){
 }
 // Les navigateurs de téléphone n'autorisent le son qu'après un appui : on « débloque » l'audio au premier contact
 addEventListener("pointerdown",()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}},{passive:true});
+/* Grand dé au centre de l'écran (écran central, plateau seul et téléphones) : il roule ~1,4 s puis montre le résultat. */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieFace=(v,cls="")=>`<div class="bdf ${cls}">${[...Array(9)].map((_,i)=>`<i class="${PIPS[v].includes(i)?"on":""}"></i>`).join("")}</div>`;
+let bdTimer=null;
+function bigDie(v){
+  const el=$("#bigDie");if(!el||!PIPS[v])return;
+  rollSound();clearInterval(bdTimer);clearTimeout(el._h);
+  el.classList.remove("hide","done");el.classList.add("roll");
+  let n=0;const t0=Date.now();
+  bdTimer=setInterval(()=>{n=1+(n+1+Math.floor(Math.random()*4))%6;el.innerHTML=dieFace(n);
+    if(Date.now()-t0>1350){clearInterval(bdTimer);el.innerHTML=dieFace(v);el.classList.remove("roll");el.classList.add("done");el._h=setTimeout(()=>el.classList.add("hide"),1500)}},90);
+}
+/* Son du dé : petits chocs de plus en plus espacés, comme un dé qui roule puis s'arrête (léger). */
+function rollSound(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+    const len=Math.floor(AC.sampleRate*.03),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);
+    let t=AC.currentTime+.02,gap=.05;
+    for(let i=0;i<13&&t<AC.currentTime+1.35;i++){
+      const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+      src.buffer=buf;f.type="bandpass";f.frequency.value=1800+Math.random()*1400;f.Q.value=2.5;g.gain.value=.22*(1-i/16);
+      src.connect(f).connect(g).connect(AC.destination);src.start(t);t+=gap*(.8+Math.random()*.4);gap*=1.22;
+    }
+  }catch(e){}
+}
 function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.25,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
 /* ---------- 3D ---------- */
@@ -954,8 +994,8 @@ function startGame(){
   S.tm=names.map((n,i)=>({n,c:TEAMC[i],p:0,s:0,k:0}));S.turn=0;S.ph="roll";S.m=null;S.win=-1;S.w=null;setPawns();full();
 }
 function doRoll(){
-  if(S.ph!=="roll")return;beep(300,.05);
-  S.die=1+Math.floor(Math.random()*6);S.ph="rolling";S.m=null;full();
+  if(S.ph!=="roll")return;
+  S.die=1+Math.floor(Math.random()*6);S.ph="rolling";S.m=null;full();bigDie(S.die);
   animDie(S.die,()=>{S.ph="moving";const tm=S.tm[S.turn],to=Math.min(LAST,tm.p+S.die);S.m={k:"move",ti:S.turn,n:S.die};full();
     const step=()=>{if(tm.p>=to){land();return}const a=tm.p;tm.p++;pub();hop(S.turn,a,tm.p,step)};setTimeout(step,250)});
 }
@@ -1000,6 +1040,7 @@ function msgText(m){
   if(m.k==="miss")return`${n} ${t("missMsg")}`;
   return"";
 }
+const catBig=c=>c?`<div class="catbig" style="background:${CC[c]}">${esc(t("cat")[c])}</div>`:"";
 const catBadge=c=>c?`<span class="badge" style="background:${CC[c]}">${esc(t("cat")[c])}</span>`:"";
 function wordCard(w,show,lg,label){
   if(!w)return"";
@@ -1051,7 +1092,7 @@ function renderHost(){
     else if(S.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
     else if(S.ph==="moving")h+=`<div class="die">${S.die}</div><div class="msg" style="text-align:center">${msgText(S.m)}</div>`;
     else if(S.ph==="word"||S.ph==="draw"||S.ph==="judge"){
-      h+=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${catBadge(S.cat)}<b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p}</span></div>`;
+      h+=catBig(S.cat)+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p}</span></div>`;
       if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
       h+=drawerNames();
       if(S.ph!=="word")h+=S.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,S.dur)}`:ringHtml(S.left,S.dur);
@@ -1072,8 +1113,8 @@ const wordHere=()=>(S.all?S.tm.map((_,i)=>i):[S.turn]).some(i=>!players.some(p=>
 function tileBadge(p){const ti=TILES[p];return ti&&ti.cat?catBadge(ti.cat)+(ti.all?` <b title="${esc(t("allPlay"))}">★</b>`:""):""}
 function compactHtml(){
   const tm=team(S.turn),word=["word","draw","judge"].includes(S.ph);
-  let h=foldBtn()+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dot" style="background:${tm.c}"></span><b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p} · ${tm.s} ${t("pts")}</span>${word?catBadge(S.cat):tileBadge(tm.p)}</div>`;
-  if(word){if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}</div>`;h+=drawerNames();
+  let h=foldBtn()+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="dot" style="background:${tm.c}"></span><b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p} · ${tm.s} ${t("pts")}</span>${word?"":tileBadge(tm.p)}</div>`;
+  if(word){h+=catBig(S.cat);if(S.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}</div>`;h+=drawerNames();
     if(S.ph!=="word")h+=S.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>`:ringHtml(S.left,S.dur);
     if(mode==="host"&&wordHere())h+=wordCard(S.w,reveal,L)}
   else if(S.ph==="moving"||S.ph==="rolling")h+=`<div class="die" style="font-size:40px">${S.ph==="moving"?S.die:"?"}</div>`;
@@ -1121,9 +1162,9 @@ const QS=new URLSearchParams(location.search);   // options de test : ?relay=ws:
 const RELAY_URLS=(QS.get("relay")||"wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt").split(",");
 const RELAY_TOPIC="adrienvada-pict/v1/";
 /* Supabase Realtime (projet du site adrienvada.fr) : troisième voie, par le port HTTPS habituel (canal « pict-<code> »).
-   Clé publique (publishable), faite pour être dans une page. Désactivée tant que SB_ON est faux ; ?sb=1 l'active,
-   ?sb=0 la coupe, ?sb=ws://… pointe vers un autre serveur (tests). */
-const SB_ON=false;
+   Clé publique (publishable), faite pour être dans une page. ?sb=0 la coupe,
+   ?sb=ws://… pointe vers un autre serveur (tests). */
+const SB_ON=true;
 const SB_KEY="sb_publishable_TODW6NdmDly8eR9UxjG-6g_eyAa4gjB";
 const SB_Q=QS.get("sb")||"";
 const SB_URL=/^wss?:\/\//.test(SB_Q)?SB_Q:(SB_Q==="1"||(SB_ON&&SB_Q!=="0"))?"wss://omekkqjinvppadsoinvj.supabase.co/realtime/v1/websocket":"";
@@ -1458,7 +1499,8 @@ function onHostData(d,via){
   const prev=hostS;hostS=d.s;setAp(hostS.ap);
   // Nouvelle partie (autre identifiant) : on oublie l'équipe et les prénoms de la précédente, on repart du choix de l'équipe
   if(!viewOnly&&hostS.gid&&me.gid!==hostS.gid){if(me.tm>=0||(me.ppl||[]).length){me.tm=-1;me.ppl=[];dTm=-1;dPpl="";phoneState="wait"}me.gid=hostS.gid;lsSet("pict-me",me)}
-  if(prev&&prev.ph==="draw"&&hostS.ph==="judge"){buzz([300,120,300]);timeUpSound()}   // fin du chrono : vibration et son
+  if(prev&&prev.ph==="draw"&&hostS.ph==="judge"){buzz([300,120,300]);timeUpSound()}
+  if(prev&&prev.ph!=="rolling"&&hostS.ph==="rolling")bigDie(hostS.die);   // chaque écran voit le dé rouler   // fin du chrono : vibration et son
   if(!viewOnly&&prev&&prev.ph!=="word"&&hostS.ph==="word"&&(hostS.all||hostS.turn===me.tm))buzz(200);   // à notre équipe de dessiner
   const key=JSON.stringify({...hostS,left:0,q:0});
   if(key!==phoneKey){phoneKey=key;renderPhone()}else updPhoneTimer();
@@ -1555,7 +1597,7 @@ function syncBoard(s){
   Object.assign(S,{ph:s.ph,turn:s.turn,die:s.die,cat:s.cat,all:s.all,left:s.left,dur:s.dur,m:s.m,win:s.win,dn:s.dn||{},ap:s.ap||3,nd:s.nd||0,ros:s.ros||[]});
   if(!G||tm.length!==prevTm.length||tm.some((x,i)=>x.c!==prevTm[i].c)){S.tm=tm;setPawns()}
   else{tm.forEach((x,i)=>{const a=prevTm[i].p;if(x.p===a+1)hop(i,a,x.p,()=>{});else if(x.p!==a&&G.pawns[i])G.pawns[i].position.copy(pawnXYZ(i,x.p))});S.tm=tm}
-  if(s.ph==="rolling"&&prevPh!=="rolling")animDie(s.die,()=>{});
+  if(s.ph==="rolling"&&prevPh!=="rolling")animDie(s.die,()=>{});   // le grand dé est lancé par onHostData
 }
 function renderView(){
   const P=$("#panel"),s=hostS;
@@ -1572,7 +1614,7 @@ function renderView(){
   else if(s.ph==="rolling")h+=`<h3>${esc(t("rolling"))}</h3><div class="die">?</div>`;
   else if(s.ph==="moving")h+=`<div class="die">${s.die}</div><div class="msg" style="text-align:center">${msgText(s.m)}</div>`;
   else if(["word","draw","judge"].includes(s.ph)){
-    h+=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${catBadge(s.cat)}<b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p}</span></div>`;
+    h+=catBig(s.cat)+`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:${tm.c}">${esc(tm.n)}</b><span class="msg">${t("sq")} ${tm.p}</span></div>`;
     if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
     h+=drawerNames();
     h+=s.ph==="word"?`<p class="msg">${esc(t("wordWait"))}</p>`:s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>${ringHtml(0,s.dur)}`:ringHtml(s.left,s.dur);
@@ -1610,9 +1652,9 @@ function renderPhone(){
   let h=banner+`<div class="who"><span class="dot" style="background:${my.c}"></span>${esc(my.n)}<button style="margin-inline-start:auto;font-size:14px" data-a="pedit">${esc(t("change"))}</button></div>`;
   if(s.ph==="lobby")h+=`<p class="msg">${esc(t("phoneHint"))}</p><p>${esc(t("waitStart"))}</p>`;
   else if(s.ph==="roll")h+=`<div class="msg">${msgText(s.m)}</div><h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${nextDrHtml(s)}${myTurn?`<button class="big" data-a="proll">🎲 ${esc(t("roll"))}</button>`:`<p class="msg">${esc(t("watch"))}</p>`}`;
-  else if(s.ph==="rolling"||s.ph==="moving")h+=`<div class="die">${s.ph==="moving"?s.die:"?"}</div><p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
+  else if(s.ph==="rolling"||s.ph==="moving")h+=`<h3 style="color:${cur.c}">${esc(t("turn"))} ${esc(cur.n)}</h3>${s.ph==="moving"?`${dieFace(s.die,"phdie")}`:""}<p class="msg" style="text-align:center">${msgText(s.m)||esc(t("rolling"))}</p>`;
   else if(["word","draw","judge"].includes(s.ph)){
-    h+=`<div>${catBadge(s.cat)}</div>`;if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
+    h+=catBig(s.cat);if(s.all)h+=`<div class="allp">★ ${esc(t("allPlay"))}<small>${esc(t("allHint"))}</small></div>`;
     if(s.ph!=="word")h+=s.ph==="judge"?`<h3 style="text-align:center;color:#ef233c">${esc(t("timeUp"))}</h3>`:ringHtml(s.left,s.dur);
     // Équipe qui dessine : le mot reste caché, le dessinateur maintient la carte pour le voir
     if(drawing&&s.w)h+=`<p class="msg">${esc(dn[me.tm]?t("passTo")(dn[me.tm]):t("passAny"))}</p>`+wordCard(s.w,preveal,lg);
@@ -1621,9 +1663,9 @@ function renderPhone(){
     if(s.ph==="word")h+=`<div class="btns">${drawing?`<button data-a="pskip">↻ ${esc(t("another"))}</button>`:""}<button class="big" data-a="pstart">⏱ ${esc(t("startT"))}</button></div>`;
     if(s.ph!=="word"&&drawing)h+=`<div class="btns"><button class="ok" data-a="pfound">✓ ${esc(t("found"))}</button>${!s.all&&myTurn?`<button class="no" data-a="pmiss">✗ ${esc(t("missed"))}</button>`:""}</div>`;
   }else if(s.ph==="win"){const w=s.tm[s.win]||my;h+=`<h2 style="color:${w.c};text-align:center">★ ${esc(w.n)} ${esc(t("won"))}</h2>`}
-  h+=rosterHtml(tms,s.ros,["word","draw","judge"].includes(s.ph)?dn:null);
-  h+=`<div id="ptrack"></div>`;
-  P.innerHTML=h;renderTrack($("#ptrack"),false);
+  // Interface simple : le plateau est sur l'écran central ; la liste des joueurs seulement avant la partie
+  if(s.ph==="lobby")h+=rosterHtml(tms,s.ros,null);
+  P.innerHTML=h;
 }
 
 /* ---------- éditeur de mots ---------- */
