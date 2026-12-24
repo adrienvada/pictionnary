@@ -92,8 +92,8 @@ body.phone #fab{display:none}   /* le panneau défile plutôt que d'écraser son
 .team .sc{font-weight:800;font-size:18px;text-align:end;line-height:1.1}
 .badge{display:inline-block;padding:4px 14px;border-radius:999px;color:#1d0509;font-weight:800;font-size:18px}
 /* grand dé */
-#bigDie{position:fixed;z-index:8;left:50%;top:50%;width:min(46vmin,260px);height:min(46vmin,260px);box-sizing:border-box;transform:translate(-50%,-50%);pointer-events:none;
-  background:#fff6ea;border-radius:22%;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 -10px 0 rgba(0,0,0,.12);padding:13%}
+#bigDie{--bd:min(46vmin,260px);position:fixed;z-index:8;left:50%;top:50%;width:var(--bd);height:var(--bd);box-sizing:border-box;transform:translate(-50%,-50%);pointer-events:none;
+  background:#fff6ea;border-radius:22%;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 -10px 0 rgba(0,0,0,.12);padding:calc(var(--bd) * .13)}   /* marge en px : en %, elle se calculerait sur la largeur de l'écran et écraserait les points sur un ordinateur */
 #bigDie.roll{animation:bdroll .36s linear infinite}
 #bigDie.done{animation:bdpop .35s ease-out}
 @keyframes bdroll{0%{transform:translate(-50%,-50%) rotate(0) scale(1)}50%{transform:translate(-50%,-56%) rotate(180deg) scale(.92)}100%{transform:translate(-50%,-50%) rotate(360deg) scale(1)}}
