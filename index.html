@@ -206,76 +206,76 @@ body.phone #cv{display:none}
 /* Liste de mots intégrée (repli si words.json ne se charge pas) : français | anglais | arabe, une ligne par mot.
    La liste de référence est words.json ; les modifications faites dans le jeu restent sur l'appareil. */
 const WORDS={
-O:`chaise|chair|كرسي
-table|table|طاولة
+O:`stéthoscope|stethoscope|سماعة الطبيب
+extincteur|fire extinguisher|طفاية حريق
 lampe|lamp|مصباح
 ampoule|light bulb|لمبة
 parapluie|umbrella|مظلة
-lunettes|glasses|نظارة
+machine à coudre|sewing machine|ماكينة خياطة
 clé|key|مفتاح
 téléphone|phone|هاتف
 ciseaux|scissors|مقص
 marteau|hammer|مطرقة
-bougie|candle|شمعة
-horloge|clock|ساعة حائط
-montre|watch|ساعة يد
+imprimante 3D|3D printer|طابعة ثلاثية الأبعاد
+panneau solaire|solar panel|لوح شمسي
+éolienne|wind turbine|توربين رياح
 bouteille|bottle|زجاجة
 tasse|cup|فنجان
 cuillère|spoon|ملعقة
-fourchette|fork|شوكة
-couteau|knife|سكين
-assiette|plate|صحن
+code-barres|barcode|رمز شريطي
+clé USB|USB stick|ذاكرة فلاش
+distributeur de billets|cash machine|صراف آلي
 casserole|saucepan|قدر
 brosse à dents|toothbrush|فرشاة أسنان
 peigne|comb|مشط
 miroir|mirror|مرآة
-lit|bed|سرير
-oreiller|pillow|وسادة
+thermomètre|thermometer|ميزان حرارة
+parachute|parachute|مظلة هبوط
 canapé|sofa|أريكة
-fenêtre|window|نافذة
-porte|door|باب
-échelle|ladder|سلّم
+disque vinyle|vinyl record|أسطوانة فينيل
+machine à expresso|espresso machine|آلة إسبريسو
+périscope|periscope|منظار الأفق
 ballon|ball|كرة
 cerf-volant|kite|طائرة ورقية
-vélo|bicycle|دراجة
-voiture|car|سيارة
-avion|airplane|طائرة
-bateau|boat|قارب
+sous-marin|submarine|غواصة
+défibrillateur|defibrillator|جهاز إزالة الرجفان
+montgolfière|hot-air balloon|منطاد الهواء الساخن
+métronome|metronome|ميترونوم
 train|train|قطار
-fusée|rocket|صاروخ
+engrenage|gears|تروس
 hélicoptère|helicopter|مروحية
-livre|book|كتاب
+poulie|pulley|بكرة
 crayon|pencil|قلم رصاص
-enveloppe|envelope|ظرف
-appareil photo|camera|كاميرا
+catapulte|catapult|منجنيق
+lave-vaisselle|dishwasher|غسالة صحون
 télévision|television|تلفاز
 ordinateur|computer|حاسوب
-casque audio|headphones|سماعات رأس
-guitare|guitar|غيتار
+tire-bouchon|corkscrew|فتاحة الفلين
+sèche-cheveux|hair dryer|مجفف شعر
 piano|piano|بيانو
 tambour|drum|طبل
 trompette|trumpet|بوق
 cadeau|present|هدية
 sapin de Noël|Christmas tree|شجرة عيد الميلاد
-couronne|crown|تاج
+perceuse|power drill|مثقاب كهربائي
 bague|ring|خاتم
-collier|necklace|قلادة
-chapeau|hat|قبعة
-chaussure|shoe|حذاء
+échafaudage|scaffolding|سقالة
+grue de chantier|construction crane|رافعة بناء
+trottinette électrique|electric scooter|سكوتر كهربائي
 chaussette|sock|جورب
 gant|glove|قفاز
 écharpe|scarf|وشاح
-pantalon|trousers|بنطال
-robe|dress|فستان
-cravate|tie|ربطة عنق
-sac à dos|backpack|حقيبة ظهر
-valise|suitcase|حقيبة سفر
+manette de jeu|game controller|يد التحكم بالألعاب
+drone|drone|طائرة مسيّرة
+feu tricolore|traffic light|إشارة مرور
+parcmètre|parking meter|عداد موقف السيارات
+coffre-fort|safe|خزنة
 portefeuille|wallet|محفظة
 pile|battery|بطارية
 aimant|magnet|مغناطيس
 boussole|compass|بوصلة
 loupe|magnifying glass|عدسة مكبرة
-balance|scales|ميزان
+menottes|handcuffs|أصفاد
 seau|bucket|دلو
 balai|broom|مكنسة
 aspirateur|vacuum cleaner|مكنسة كهربائية
@@ -284,13 +284,13 @@ four|oven|فرن
 grille-pain|toaster|محمصة خبز
 ventilateur|fan|مروحة
 tente|tent|خيمة
-drapeau|flag|علم
-ancre|anchor|مرساة
+passeport|passport|جواز سفر
+bouée de sauvetage|lifebuoy|طوق نجاة
 cadenas|padlock|قفل
 pelle|shovel|مجرفة
 arrosoir|watering can|إبريق سقي
 brouette|wheelbarrow|عربة يد
-dé|dice|نرد
+scaphandre|diving suit|بدلة غوص
 puzzle|jigsaw puzzle|أحجية
 poupée|doll|دمية
 robot|robot|روبوت
@@ -301,28 +301,28 @@ télescope|telescope|تلسكوب
 microscope|microscope|مجهر
 gâteau|cake|كعكة
 pizza|pizza|بيتزا
-glace|ice cream|مثلجات
+accordéon|accordion|أكورديون
 sandwich|sandwich|شطيرة
 œuf|egg|بيضة
-pain|bread|خبز
+paratonnerre|lightning rod|مانعة صواعق
 fromage|cheese|جبن`,
-N:`soleil|sun|شمس
-lune|moon|قمر
-étoile|star|نجمة
-nuage|cloud|غيمة
-pluie|rain|مطر
-neige|snow|ثلج
-arc-en-ciel|rainbow|قوس قزح
-éclair|lightning|برق
-volcan|volcano|بركان
-montagne|mountain|جبل
+N:`aurore boréale|northern lights|الشفق القطبي
+éclipse de soleil|solar eclipse|كسوف الشمس
+glacier|glacier|نهر جليدي
+marée haute|high tide|المد البحري
+geyser|geyser|ينبوع حار متفجر
+récif de corail|coral reef|شعاب مرجانية
+mangrove|mangrove|غابة المانغروف
+delta d'un fleuve|river delta|دلتا النهر
+photosynthèse|photosynthesis|التمثيل الضوئي
+chaîne alimentaire|food chain|السلسلة الغذائية
 île|island|جزيرة
 désert|desert|صحراء
-forêt|forest|غابة
-rivière|river|نهر
+migration des oiseaux|bird migration|هجرة الطيور
+métamorphose|metamorphosis|التحوّل
 cascade|waterfall|شلال
 plage|beach|شاطئ
-vague|wave|موجة
+pollinisation|pollination|التلقيح
 grotte|cave|كهف
 lac|lake|بحيرة
 océan|ocean|محيط
@@ -331,24 +331,24 @@ tornade|tornado|إعصار
 étoile filante|shooting star|شهاب
 planète|planet|كوكب
 la Terre|the Earth|الأرض
-arbre|tree|شجرة
-fleur|flower|زهرة
+ruche|beehive|خلية نحل
+barrage de castor|beaver dam|سد القندس
 rose|rose|وردة
 tournesol|sunflower|عباد الشمس
 cactus|cactus|صبار
 champignon|mushroom|فطر
-feuille|leaf|ورقة شجر
-herbe|grass|عشب
+caméléon|chameleon|حرباء
+hippocampe|seahorse|فرس البحر
 graine|seed|بذرة
 palmier|palm tree|نخلة
 pomme|apple|تفاحة
-banane|banana|موزة
+ornithorynque|platypus|خلد الماء
 fraise|strawberry|فراولة
-cerise|cherry|كرز
+paresseux (animal)|sloth|حيوان الكسلان
 ananas|pineapple|أناناس
 carotte|carrot|جزرة
 citron|lemon|ليمونة
-raisin|grapes|عنب
+méduse|jellyfish|قنديل البحر
 pastèque|watermelon|بطيخ
 citrouille|pumpkin|يقطين
 noix de coco|coconut|جوز الهند
@@ -371,25 +371,25 @@ singe|monkey|قرد
 ours|bear|دب
 loup|wolf|ذئب
 renard|fox|ثعلب
-chameau|camel|جمل
+porc-épic|porcupine|النيص
 kangourou|kangaroo|كنغر
-crocodile|crocodile|تمساح
-serpent|snake|ثعبان
-tortue|turtle|سلحفاة
+fossile|fossil|أحفورة
+oasis|oasis|واحة
+stalactite|stalactite|هابطة كلسية
 grenouille|frog|ضفدع
-poisson|fish|سمكة
+avalanche|avalanche|انهيار ثلجي
 requin|shark|قرش
 baleine|whale|حوت
 dauphin|dolphin|دلفين
 pieuvre|octopus|أخطبوط
 crabe|crab|سلطعون
 escargot|snail|حلزون
-papillon|butterfly|فراشة
+sable mouvant|quicksand|رمال متحركة
 abeille|bee|نحلة
 araignée|spider|عنكبوت
 fourmi|ant|نملة
 coccinelle|ladybird|دعسوقة
-oiseau|bird|طائر
+comète|comet|مذنّب
 hibou|owl|بومة
 aigle|eagle|نسر
 perroquet|parrot|ببغاء
@@ -398,49 +398,49 @@ paon|peacock|طاووس
 chauve-souris|bat|خفاش
 dinosaure|dinosaur|ديناصور
 coquillage|seashell|صدفة
-plume|feather|ريشة
+trou noir|black hole|ثقب أسود
 nid|nest|عش
-os|bone|عظمة
+plante carnivore|carnivorous plant|نبات آكل للحشرات
 toile d'araignée|spider web|شبكة عنكبوت
 bonhomme de neige|snowman|رجل الثلج
 flocon de neige|snowflake|ندفة ثلج
 igloo|igloo|كوخ ثلجي
 pyramide|pyramid|هرم`,
-A:`nager|swim|سباحة
-courir|run|ركض
-sauter|jump|قفز
-danser|dance|رقص
-chanter|sing|غناء
-dormir|sleep|نوم
-manger|eat|أكل
-boire|drink|شرب
-pleurer|cry|بكاء
-rire|laugh|ضحك
-lire|read|قراءة
-écrire|write|كتابة
+A:`négocier|negotiate|التفاوض
+hésiter|hesitate|التردد
+procrastiner|procrastinate|التسويف
+démissionner|quit one's job|الاستقالة
+déménager|move house|الانتقال إلى بيت جديد
+voter|vote|التصويت
+manifester|protest (march)|التظاهر
+hypnotiser|hypnotize|التنويم المغناطيسي
+jongler|juggle|الشعوذة بالكرات
+trinquer|clink glasses|قرع الكؤوس
+se disputer|argue|التشاجر
+se réconcilier|make up|التصالح
 cuisiner|cook|طبخ
 conduire|drive|قيادة السيارة
-voler (comme un oiseau)|fly|طيران
-tomber|fall|سقوط
-pousser|push|دفع
-tirer|pull|سحب
-lancer|throw|رمي
-attraper|catch|إمساك
+éplucher des oignons|peel onions|تقشير البصل
+traire une vache|milk a cow|حلب البقرة
+tondre un mouton|shear a sheep|جزّ صوف الخروف
+vendanger|harvest grapes|قطف العنب
+pétrir la pâte|knead dough|عجن العجين
+faire du stop|hitchhike|طلب التوصيلة
 frapper à la porte|knock|طرق الباب
-applaudir|clap|تصفيق
-saluer de la main|wave|تلويح باليد
+faire un créneau|parallel park|الركن الموازي
+faire la queue|queue up|الوقوف في الطابور
 faire un câlin|hug|عناق
-se brosser les dents|brush your teeth|تنظيف الأسنان
-se doucher|take a shower|استحمام
-se laver les mains|wash your hands|غسل اليدين
+faire un massage cardiaque|give CPR|الإنعاش القلبي
+signer un contrat|sign a contract|توقيع عقد
+faire une piqûre|give an injection|إعطاء حقنة
 s'habiller|get dressed|ارتداء الملابس
 se réveiller|wake up|استيقاظ
 bâiller|yawn|تثاؤب
 éternuer|sneeze|عطس
 siffler|whistle|صفير
-crier|shout|صراخ
+se perdre en chemin|get lost|الضياع في الطريق
 chuchoter|whisper|همس
-écouter|listen|استماع
+avoir le hoquet|have hiccups|الحازوقة
 sentir une odeur|smell|شمّ
 goûter|taste|تذوّق
 penser|think|تفكير
@@ -453,47 +453,47 @@ skier|ski|تزلج على الثلج
 pêcher|go fishing|صيد السمك
 planter|plant|زراعة
 arroser|water the plants|سقي النباتات
-couper|cut|قصّ
+faire le plein|fill up the tank|ملء خزان الوقود
 coudre|sew|خياطة
 tricoter|knit|حياكة
 construire|build|بناء
 casser|break|كسر
 réparer|repair|إصلاح
-ouvrir|open|فتح
-fermer|close|إغلاق
-se cacher|hide|اختباء
+s'évanouir|faint|الإغماء
+ronfler|snore|الشخير
+faire un vœu|make a wish|التمني
 chercher|search|بحث
 gagner|win|فوز
 perdre|lose|خسارة
 acheter|buy|شراء
 vendre|sell|بيع
-téléphoner|make a phone call|اتصال هاتفي
+tricher|cheat|الغش
 envoyer un message|send a text|إرسال رسالة
-prendre une photo|take a photo|التقاط صورة
-faire du vélo|ride a bike|ركوب الدراجة
+se déguiser|dress up in costume|التنكر
+doubler une voiture|overtake a car|تجاوز سيارة
 monter à cheval|ride a horse|ركوب الخيل
 plonger|dive|غوص
 surfer|surf|ركوب الأمواج
 boxer|box|ملاكمة
-marcher|walk|مشي
-s'asseoir|sit down|جلوس
-se lever|stand up|وقوف
-porter|carry|حمل
+télécharger|download|التحميل من الإنترنت
+recharger son téléphone|charge one's phone|شحن الهاتف
+faire du yoga|do yoga|ممارسة اليوغا
+méditer|meditate|التأمل
 soulever|lift|رفع
 creuser|dig|حفر
 balayer|sweep|كنس
 repasser|iron|كيّ الملابس
 faire la vaisselle|wash the dishes|غسل الصحون
 nourrir|feed|إطعام
-souffler les bougies|blow out the candles|إطفاء الشموع
+faire du karaoké|do karaoke|غناء الكاريوكي
 emballer un cadeau|wrap a present|تغليف هدية
 décorer le sapin|decorate the tree|تزيين الشجرة
 voyager|travel|سفر
 camper|camp|تخييم
 mesurer|measure|قياس
-compter|count|عدّ
+rater le bus|miss the bus|فوات الحافلة
 peser|weigh|وزن
-gonfler un ballon|blow up a balloon|نفخ بالون
+ramer|row|التجديف
 éclater|pop|فرقعة
 fondre|melt|ذوبان
 geler|freeze|تجمّد
@@ -504,7 +504,7 @@ jouer aux cartes|play cards|لعب الورق
 se maquiller|put on make-up|التبرّج
 se raser|shave|حلاقة الذقن
 tirer à l'arc|shoot an arrow|رمي السهم
-faire la sieste|take a nap|قيلولة
+hiberner|hibernate|السبات الشتوي
 tondre la pelouse|mow the lawn|قصّ العشب`,
 P:`médecin|doctor|طبيب
 infirmière|nurse|ممرضة
@@ -513,7 +513,7 @@ policier|police officer|شرطي
 cuisinier|chef|طاهٍ
 boulanger|baker|خبّاز
 professeur|teacher|معلّم
-élève|pupil|تلميذ
+dompteur de lions|lion tamer|مروّض الأسود
 pilote|pilot|طيّار
 astronaute|astronaut|رائد فضاء
 marin|sailor|بحّار
@@ -530,26 +530,26 @@ danseuse|dancer|راقصة
 acteur|actor|ممثل
 photographe|photographer|مصوّر
 juge|judge|قاضٍ
-roi|king|ملك
-reine|queen|ملكة
-prince|prince|أمير
-princesse|princess|أميرة
+retraité|retiree|متقاعد
+adolescent|teenager|مراهق
+belle-mère|mother-in-law|الحماة
+ventriloque|ventriloquist|المتكلم من بطنه
 chevalier|knight|فارس
 magicien|magician|ساحر
-clown|clown|مهرّج
+funambule|tightrope walker|السائر على الحبل
 sorcière|witch|ساحرة
-fantôme|ghost|شبح
+réfugié|refugee|لاجئ
 super-héros|superhero|بطل خارق
 Père Noël|Santa Claus|بابا نويل
-bébé|baby|رضيع
-enfant|child|طفل
+hôtesse de l'air|flight attendant|مضيفة طيران
+contrôleur de train|ticket inspector|مراقب التذاكر
 grand-père|grandfather|جدّ
 grand-mère|grandmother|جدّة
 mariée|bride|عروس
 marié|groom|عريس
 jumeaux|twins|توأم
-famille|family|عائلة
-ami|friend|صديق
+moine|monk|راهب
+sage-femme|midwife|قابلة
 voisin|neighbour|جار
 touriste|tourist|سائح
 détective|detective|محقّق
@@ -577,90 +577,90 @@ chef d'orchestre|conductor|قائد أوركسترا
 bibliothécaire|librarian|أمين مكتبة
 sirène|mermaid|حورية البحر
 géant|giant|عملاق
-ange|angel|ملاك
+cascadeur|stuntman|ممثل المشاهد الخطرة
 extraterrestre|alien|كائن فضائي
 momie|mummy|مومياء
 ninja|ninja|نينجا
 viking|Viking|فايكنغ
 homme des cavernes|caveman|رجل الكهف
 bonhomme en pain d'épice|gingerbread man|رجل خبز الزنجبيل
-main|hand|يد
-pied|foot|قدم
-œil|eye|عين
-nez|nose|أنف
-oreille|ear|أذن
-bouche|mouth|فم
-dent|tooth|سن
-cœur|heart|قلب
+président|president|رئيس
+député|member of parliament|نائب برلماني
+avocat|lawyer|محامٍ
+notaire|notary|كاتب عدل
+comptable|accountant|محاسب
+banquier|banker|مصرفي
+journaliste|journalist|صحفي
+traducteur|translator|مترجم
 cerveau|brain|دماغ
-cheveux|hair|شَعر
-moustache|moustache|شارب
-barbe|beard|لحية
+psychologue|psychologist|طبيب نفسي
+chirurgien|surgeon|جرّاح
+pharmacien|pharmacist|صيدلي
 squelette|skeleton|هيكل عظمي
-genou|knee|ركبة
-doigt|finger|إصبع
-langue (bouche)|tongue|لسان
+agent immobilier|real estate agent|وكيل عقاري
+archéologue|archaeologist|عالم آثار
+présentateur météo|weather presenter|مذيع النشرة الجوية
 empreinte digitale|fingerprint|بصمة إصبع
-sourire|smile|ابتسامة
-clin d'œil|wink|غمزة
-pouce levé|thumbs up|إبهام مرفوع
-muscle|muscle|عضلة
+influenceur|influencer|مؤثر على وسائل التواصل
+développeur informatique|software developer|مطوّر برمجيات
+hacker|hacker|قرصان إلكتروني
+guide touristique|tour guide|مرشد سياحي
 maître-nageur|lifeguard|منقذ سباحة`,
-D:`amour|love|حب
+D:`solitude|loneliness|الوحدة
 amitié|friendship|صداقة
 liberté|freedom|حرية
 paix|peace|سلام
 le temps qui passe|time|الوقت
 mémoire|memory|ذاكرة
-idée|idea|فكرة
+héritage|inheritance|الميراث
 silence|silence|صمت
 bruit|noise|ضجيج
 vitesse|speed|سرعة
 gravité|gravity|جاذبية
 électricité|electricity|كهرباء
 internet|internet|الإنترنت
-musique|music|موسيقى
+vie privée|privacy|الخصوصية
 chance|luck|حظ
 justice|justice|عدالة
-colère|anger|غضب
-peur|fear|خوف
-joie|joy|فرح
-tristesse|sadness|حزن
+trahison|betrayal|الخيانة
+pardon|forgiveness|الصفح
+compromis|compromise|التسوية
+confiance|trust|الثقة
 jalousie|jealousy|غيرة
-surprise|surprise|مفاجأة
+stress|stress|التوتر
 gêne|embarrassment|إحراج
-fatigue|tiredness|تعب
-faim|hunger|جوع
-soif|thirst|عطش
-froid|cold|برد
-chaleur|heat|حرارة
-anniversaire|birthday|عيد ميلاد
-mariage|wedding|زفاف
-vacances|holidays|إجازة
-week-end|weekend|عطلة نهاية الأسبوع
-nouvel an|New Year|رأس السنة
-réveillon de Noël|Christmas Eve|ليلة عيد الميلاد
+censure|censorship|الرقابة
+corruption|corruption|الفساد
+propagande|propaganda|الدعاية السياسية
+capitalisme|capitalism|الرأسمالية
+bureaucratie|bureaucracy|البيروقراطية
+religion|religion|الدين
+surpopulation|overpopulation|الاكتظاظ السكاني
+constitution|constitution|الدستور
+démocratie|democracy|الديمقراطية
+dictature|dictatorship|الديكتاتورية
+égalité|equality|المساواة
 avenir|future|المستقبل
 passé|past|الماضي
 histoire|story|قصة
 secret|secret|سر
 mensonge|lie|كذبة
 promesse|promise|وعد
-question|question|سؤال
-réponse|answer|جواب
-problème|problem|مشكلة
-erreur|mistake|خطأ
-victoire|victory|انتصار
+pollution|pollution|التلوث
+biodiversité|biodiversity|التنوع البيولوجي
+coïncidence|coincidence|المصادفة
+déjà-vu|déjà vu|ديجا فو
+dilemme|dilemma|المعضلة
 équipe|team|فريق
 voyage dans le temps|time travel|السفر عبر الزمن
 réalité virtuelle|virtual reality|الواقع الافتراضي
 intelligence artificielle|artificial intelligence|الذكاء الاصطناعي
 réchauffement climatique|global warming|الاحتباس الحراري
 recyclage|recycling|إعادة التدوير
-argent|money|مال
+relativité|relativity|النسبية
 travail|work|عمل
-santé|health|صحة
-sport|sport|رياضة
+probabilités|probability|الاحتمالات
+évolution (Darwin)|evolution|التطوّر
 mathématiques|mathematics|الرياضيات
 poésie|poetry|شِعر
 art|art|فن
@@ -675,24 +675,24 @@ reflet|reflection|انعكاس
 embouteillage|traffic jam|ازدحام مروري
 coup de foudre|love at first sight|حب من أول نظرة
 cauchemar|nightmare|كابوس
-mal de tête|headache|صداع
-mal de mer|seasickness|دوار البحر
-fête|party|حفلة
-pique-nique|picnic|نزهة
-feu d'artifice|fireworks|ألعاب نارية
-coucher de soleil|sunset|غروب الشمس
-lever de soleil|sunrise|شروق الشمس
-éclipse|eclipse|كسوف
+paradoxe|paradox|المفارقة
+ennui|boredom|الملل
+fraternité|brotherhood|الأخوّة
+laïcité|secularism|العلمانية
+révolution|revolution|الثورة
+mondialisation|globalization|العولمة
+inflation|inflation|التضخم
+impôts|taxes|الضرائب
 tremblement de terre|earthquake|زلزال
 mirage|mirage|سراب
-labyrinthe|maze|متاهة
+culpabilité|guilt|الشعور بالذنب
 alphabet|alphabet|الأبجدية
 langue (langage)|language|لغة
 traduction|translation|ترجمة
-Wi-Fi|Wi-Fi|واي فاي
+fierté|pride|الفخر
 mot de passe|password|كلمة السر
-selfie|selfie|صورة سيلفي
-gratte-ciel|skyscraper|ناطحة سحاب
+conscience (morale)|conscience|الضمير
+destin|fate|القدر
 hospitalité|hospitality|كرم الضيافة
 patience|patience|صبر
 courage|courage|شجاعة
@@ -703,7 +703,7 @@ rumeur|rumour|إشاعة
 invisible|invisible|خفي
 infini|infinity|اللانهاية
 démarrage en côte|hill start|الانطلاق على منحدر
-pleine lune|full moon|بدر
+ironie|irony|السخرية
 énergie|energy|طاقة
 bonheur|happiness|سعادة`
 };
