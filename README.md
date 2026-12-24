@@ -7,7 +7,7 @@ En ligne : https://adrienvada.fr/pictionnary/
 ## Jouer
 
 1. **Écran central** (télé, ordinateur, tablette ou téléphone posé à l'horizontale au milieu de la table) : ouvrir la page,
-   **Ouvrir le plateau**, régler les équipes, le chrono et la fréquence des défis « Tous jouent » (1 tour sur 2 ou sur 3).
+   **Créer une partie**, régler les équipes et leurs joueurs, le chrono et la fréquence des cases défi (1 case sur 2 ou sur 3).
    Il affiche le plateau 3D, le dé, le chrono et les équipes, jamais le mot. Bouton ⛶ pour le plein écran.
 2. **Un téléphone par équipe** : scanner le QR code (aucun compte), choisir l'équipe et saisir les prénoms de ses joueurs.
 3. **Lancer la partie**. L'application désigne le dessinateur, à tour de rôle dans chaque équipe. Le mot n'apparaît
@@ -24,10 +24,23 @@ En ligne : https://adrienvada.fr/pictionnary/
 
 ## Réseau
 
-Deux voies en parallèle, l'écran central restant la seule autorité (état complet à chaque changement, numéroté) :
+Plusieurs voies en parallèle, l'écran central restant la seule autorité (état complet à chaque changement, numéroté) :
 - PeerJS `adrienvada-pict-<code>` (serveur public `0.peerjs.com`), liaison directe WebRTC ;
-- relais MQTT sur WebSocket (brokers publics HiveMQ `:8884` et EMQX `:8084`), pour les réseaux où WebRTC ne passe pas.
+- relais MQTT sur WebSocket (brokers publics HiveMQ `:8884` et EMQX `:8084`), pour les réseaux où WebRTC ne passe pas ;
+- Supabase Realtime (projet du site adrienvada.fr, canal `pict-<code>`) : relais par le port HTTPS habituel. Activé par
+  défaut (`SB_ON` dans `index.html`) ; `?sb=0` le coupe.
 
-Options de test : `?relay=ws://…,ws://…` (autres brokers), `?p2p=0` (relais seul).
+**Prendre le relais.** Si l'écran central s'éteint (batterie…), les téléphones et les écrans « plateau seul » affichent
+au bout d'environ 15 s le bouton **🛟 Prendre le relais** : l'appareil qui appuie devient l'écran central, avec le même
+code, et la partie reprend là où elle en était (un chrono interrompu passe à « Temps écoulé », on juge le mot).
+Si l'ancien écran revient, il s'efface tout seul et affiche le plateau.
+
+Options de test : `?relay=ws://…,ws://…` (autres brokers), `?p2p=0` (relais seul), `?sb=0` (sans Supabase),
+`?sb=ws://…` (autre serveur Realtime, pour les tests).
 
 Test local : `python3 -m http.server` à la racine, puis http://localhost:8000/ (le QR code pointe alors vers l'adresse locale).
+
+## Mots
+
+`words.json` : 100 mots par catégorie (français | anglais | arabe). La page [`mots.html`](https://adrienvada.fr/pictionnary/mots.html)
+liste tous les mots avec une case à cocher pour repérer ceux qui sont trop simples à dessiner, puis copie la liste.

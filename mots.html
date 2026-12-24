@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mots trop simples · Pictionary des fêtes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a0a10;--ink:#fff6ea;--mut:#e6cbbd;--line:rgba(255,246,234,.16);--acc:#ffc531}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#2a0a10;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-size:22px;line-height:1.1}
+p{margin:0;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search]{flex:1 1 160px;font:inherit;color:inherit;background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:6px 14px;background:rgba(255,246,234,.12);color:inherit;font-weight:700}
+button.go{background:var(--acc);color:#2a0a10}
+.count{font-weight:800;color:#ef233c}
+main{max-width:900px;margin:0 auto;padding:10px 14px 120px}
+h2{margin:22px 0 8px;font-size:24px;padding:4px 14px;border-radius:12px;color:#1d0509;display:flex;justify-content:space-between;align-items:center}
+h2 small{font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,246,234,.06);cursor:pointer;user-select:none}
+label:has(input:checked){background:#ef233c;color:#fff}
+label input{width:24px;height:24px;accent-color:#fff;flex:none}
+label b{font-size:19px}
+label span{font-size:14px;opacity:.75}
+.hide{display:none!important}
+#out{position:fixed;inset:auto 0 0 0;z-index:3;background:#fff6ea;color:#2a0a10;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+#out b{font-size:18px}
+textarea{width:100%;min-height:140px;font:inherit;font-size:15px;border-radius:12px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mots trop simples à dessiner</h1>
+  <p>Cochez les mots à remplacer, puis « Copier la liste ». Vos choix restent gardés sur cet appareil.</p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Chercher un mot…" aria-label="Chercher un mot">
+    <button id="onlySel" aria-pressed="false">Voir les cochés</button>
+    <button id="clear">Tout décocher</button>
+  </div>
+</header>
+<main id="list"><p>Chargement des mots…</p></main>
+<div id="out">
+  <b><span class="count" id="n">0</span> mot(s) coché(s)</b>
+  <button class="go" id="copy">Copier la liste</button>
+</div>
+<script>
+{
+const CATS={O:["Objets","#4aa3e8"],N:["Nature","#ff7a2e"],A:["Actions","#c79a62"],P:["Personnes","#ffd23f"],D:["Difficile","#2fbf71"]};
+const KEY="pict-trop-simple";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sel=new Set();try{sel=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...sel]))}catch(e){}};
+const $=s=>document.querySelector(s);
+let W={},only=false;
+
+function render(){
+  $("#list").innerHTML=Object.keys(CATS).filter(k=>W[k]).map(k=>{
+    const [name,col]=CATS[k];
+    return `<section data-cat="${k}"><h2 style="background:${col}">${esc(name)} <small>${W[k].length} mots</small></h2><div class="grid">${
+      W[k].map(w=>{const id=k+"|"+w[0];return `<label data-s="${esc((w[0]+" "+w[1]).toLowerCase())}"><input type="checkbox" value="${esc(id)}" ${sel.has(id)?"checked":""}><b>${esc(w[0])}</b><span>${esc(w[1])}</span></label>`}).join("")
+    }</div></section>`}).join("");
+  filter();count();
+}
+function filter(){
+  const q=$("#q").value.trim().toLowerCase();
+  document.querySelectorAll("#list label").forEach(l=>{
+    const on=l.querySelector("input").checked;
+    l.classList.toggle("hide",(q&&!l.dataset.s.includes(q))||(only&&!on));
+  });
+  document.querySelectorAll("#list section").forEach(s=>s.classList.toggle("hide",!s.querySelector("label:not(.hide)")));
+}
+function count(){$("#n").textContent=sel.size}
+function listText(){
+  const by={};[...sel].forEach(id=>{const i=id.indexOf("|");(by[id.slice(0,i)]=by[id.slice(0,i)]||[]).push(id.slice(i+1))});
+  return "Mots trop simples à remplacer :\n"+Object.keys(CATS).filter(k=>by[k]).map(k=>`${CATS[k][0]} : ${by[k].join(", ")}`).join("\n");
+}
+document.addEventListener("change",e=>{const c=e.target;if(c.type!=="checkbox")return;c.checked?sel.add(c.value):sel.delete(c.value);save();count();if(only)filter()});
+$("#q").addEventListener("input",filter);
+$("#onlySel").addEventListener("click",e=>{only=!only;e.target.setAttribute("aria-pressed",only);e.target.textContent=only?"Voir tous les mots":"Voir les cochés";filter()});
+$("#clear").addEventListener("click",()=>{if(!sel.size||!confirm("Décocher tous les mots ?"))return;sel.clear();save();render()});
+$("#copy").addEventListener("click",async e=>{
+  if(!sel.size){alert("Aucun mot coché.");return}
+  const txt=listText(),b=e.target;
+  try{await navigator.clipboard.writeText(txt);b.textContent="Copié ✓";setTimeout(()=>b.textContent="Copier la liste",1500)}
+  catch(x){let ta=$("#outTxt");if(!ta){ta=document.createElement("textarea");ta.id="outTxt";$("#list").prepend(ta)}ta.value=txt;ta.select();window.scrollTo(0,0)}
+});
+fetch("words.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{W=d;render()}).catch(()=>{$("#list").innerHTML="<p>Impossible de charger words.json.</p>"});
+}
+</script>
+</body>
+</html>
