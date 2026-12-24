@@ -42,5 +42,5 @@ Test local : `python3 -m http.server` à la racine, puis http://localhost:8000/ 
 
 ## Mots
 
-`words.json` : 678 mots, de 129 à 140 par catégorie, faciles et difficiles (français | anglais | arabe | russe). La page [`mots.html`](https://adrienvada.fr/pictionnary/mots.html)
+`words.json` : 100 mots par catégorie, plutôt difficiles (français | anglais | arabe | russe). La page [`mots.html`](https://adrienvada.fr/pictionnary/mots.html)
 liste tous les mots avec une case à cocher pour repérer ceux qui sont trop simples à dessiner, puis copie la liste.
