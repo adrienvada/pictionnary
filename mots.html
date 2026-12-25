@@ -63,6 +63,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...sel]))}catch(e){
 const $=s=>document.querySelector(s);
 let W={},only=false;
 // Compteur d'utilisation tenu par l'écran central (même appareil, même navigateur)
+const wkey=s=>String(s).replace(/\s*\([^)]*\)/g,"").trim();
 let USE={};try{USE=JSON.parse(localStorage.getItem("pict-used-v1")||"{}")||{}}catch(e){}
 // … et compteur partagé dans la base (s'il existe) : le plus grand des deux
 fetch("https://omekkqjinvppadsoinvj.supabase.co/rest/v1/pict_mots?select=mot,n&limit=5000",{headers:{apikey:"sb_publishable_TODW6NdmDly8eR9UxjG-6g_eyAa4gjB"}})
@@ -72,10 +73,10 @@ function render(){
   $("#list").innerHTML=Object.keys(CATS).filter(k=>W[k]).map(k=>{
     const [name,col]=CATS[k];
     return `<section data-cat="${k}"><h2 style="background:${col}">${esc(name)} <small>${W[k].length} mots</small></h2><div class="grid">${
-      W[k].map(w=>{const id=k+"|"+w[0];return `<label data-s="${esc((w[0]+" "+w[1]).toLowerCase())}"><input type="checkbox" value="${esc(id)}" ${sel.has(id)?"checked":""}><b>${esc(w[0])}</b><span>${esc(w[1])}</span>${USE[w[0]]?`<em title="Nombre de fois tiré sur cet appareil">×${USE[w[0]]}</em>`:""}</label>`}).join("")
+      W[k].map(w=>{const id=k+"|"+w[0];return `<label data-s="${esc((w[0]+" "+w[1]).toLowerCase())}"><input type="checkbox" value="${esc(id)}" ${sel.has(id)?"checked":""}><b>${esc(w[0])}</b><span>${esc(w[1])}</span>${USE[wkey(w[0])]?`<em title="Nombre de fois tiré sur cet appareil">×${USE[wkey(w[0])]}</em>`:""}</label>`}).join("")
     }</div></section>`}).join("");
   filter();count();
-  const all=Object.values(W).flat(),used=all.filter(w=>USE[w[0]]).length;
+  const all=Object.values(W).flat(),used=all.filter(w=>USE[wkey(w[0])]).length;
   $("#useInfo").textContent=used?`${used} mot(s) sur ${all.length} déjà tirés (×N = nombre de fois, toutes parties confondues). Le jeu tire toujours d'abord les mots les moins utilisés.`:"Aucun mot encore tiré sur cet appareil. Le jeu tire toujours d'abord les mots les moins utilisés.";
 }
 function filter(){
