@@ -64,6 +64,9 @@ const $=s=>document.querySelector(s);
 let W={},only=false;
 // Compteur d'utilisation tenu par l'écran central (même appareil, même navigateur)
 let USE={};try{USE=JSON.parse(localStorage.getItem("pict-used-v1")||"{}")||{}}catch(e){}
+// … et compteur partagé dans la base (s'il existe) : le plus grand des deux
+fetch("https://omekkqjinvppadsoinvj.supabase.co/rest/v1/pict_mots?select=mot,n&limit=5000",{headers:{apikey:"sb_publishable_TODW6NdmDly8eR9UxjG-6g_eyAa4gjB"}})
+  .then(r=>r.ok?r.json():[]).then(rows=>{if(!Array.isArray(rows)||!rows.length)return;rows.forEach(r=>{if(r.n>(USE[r.mot]||0))USE[r.mot]=r.n});if(Object.keys(W).length)render()}).catch(()=>{});
 
 function render(){
   $("#list").innerHTML=Object.keys(CATS).filter(k=>W[k]).map(k=>{
@@ -73,7 +76,7 @@ function render(){
     }</div></section>`}).join("");
   filter();count();
   const all=Object.values(W).flat(),used=all.filter(w=>USE[w[0]]).length;
-  $("#useInfo").textContent=used?`${used} mot(s) sur ${all.length} déjà tirés sur cet appareil (×N = nombre de fois). Le jeu tire toujours d'abord les mots les moins utilisés.`:"Aucun mot encore tiré sur cet appareil. Le jeu tire toujours d'abord les mots les moins utilisés.";
+  $("#useInfo").textContent=used?`${used} mot(s) sur ${all.length} déjà tirés (×N = nombre de fois, toutes parties confondues). Le jeu tire toujours d'abord les mots les moins utilisés.`:"Aucun mot encore tiré sur cet appareil. Le jeu tire toujours d'abord les mots les moins utilisés.";
 }
 function filter(){
   const q=$("#q").value.trim().toLowerCase();
@@ -92,7 +95,7 @@ document.addEventListener("change",e=>{const c=e.target;if(c.type!=="checkbox")r
 $("#q").addEventListener("input",filter);
 $("#onlySel").addEventListener("click",e=>{only=!only;e.target.setAttribute("aria-pressed",only);e.target.textContent=only?"Voir tous les mots":"Voir les cochés";filter()});
 $("#clear").addEventListener("click",()=>{if(!sel.size||!confirm("Décocher tous les mots ?"))return;sel.clear();save();render()});
-$("#resetUse").addEventListener("click",()=>{if(!Object.keys(USE).length||!confirm("Remettre à zéro le compteur d'utilisation des mots sur cet appareil ? Les mots déjà sortis pourront retomber."))return;USE={};try{localStorage.removeItem("pict-used-v1")}catch(e){}render()});
+$("#resetUse").addEventListener("click",()=>{if(!Object.keys(USE).length||!confirm("Remettre à zéro le compteur d'utilisation des mots sur cet appareil ? (Le compteur partagé dans la base n'est pas effacé.)"))return;USE={};try{localStorage.removeItem("pict-used-v1")}catch(e){}render()});
 $("#copy").addEventListener("click",async e=>{
   if(!sel.size){alert("Aucun mot coché.");return}
   const txt=listText(),b=e.target;

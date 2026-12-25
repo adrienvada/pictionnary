@@ -835,6 +835,7 @@ function drawWord(c){
   const n=w=>USE[w[0]]||0,min=Math.min(...list.map(n)),cand=list.filter(w=>n(w)===min);
   const w=cand[Math.floor(Math.random()*cand.length)];
   USE[w[0]]=n(w)+1;lsSet("pict-used-v1",USE);
+  dbw("/rpc/pict_mot_tire",{m:w[0]});   // base partagée (sans attendre ; ignoré hors ligne)
   return w;
 }
 
@@ -1241,6 +1242,28 @@ const RELAY_TOPIC="adrienvada-pict/v1/";
 const SB_ON=true;
 const SB_KEY="sb_publishable_TODW6NdmDly8eR9UxjG-6g_eyAa4gjB";
 const SB_Q=QS.get("sb")||"";
+/* Compteur des mots partagé dans la base Supabase (table pict_mots, voir supabase/pict_mots.sql).
+   Tant que la table n'existe pas (404) ou sans réseau, seul le compteur de l'appareil sert. */
+const DBW="https://omekkqjinvppadsoinvj.supabase.co/rest/v1";
+let dbwOn=SB_Q===""||SB_Q==="1";   // pas pendant les tests (?sb=0 ou faux serveur ?sb=ws://…)
+async function dbw(path,body){
+  if(!dbwOn)return null;
+  try{
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(DBW+path,{method:body?"POST":"GET",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,signal:ctl.signal});clearTimeout(to);
+    if([401,403,404].includes(r.status)){dbwOn=false;return null}   // table absente ou refus : on n'insiste pas
+    if(!r.ok)return null;
+    const txt=await r.text();return txt?JSON.parse(txt):true;
+  }catch(e){return null}
+}
+// Au lancement de l'écran central : compteurs de la base ∪ ceux de l'appareil (le plus grand gagne), dans les deux sens
+async function syncUse(){
+  const rows=await dbw("/pict_mots?select=mot,n&limit=5000");if(!Array.isArray(rows))return false;
+  const remote={};rows.forEach(r=>{remote[r.mot]=r.n;if(r.n>(USE[r.mot]||0))USE[r.mot]=r.n});lsSet("pict-used-v1",USE);
+  const up={};Object.keys(USE).forEach(k=>{if((USE[k]||0)>(remote[k]||0))up[k]=USE[k]});
+  if(Object.keys(up).length)await dbw("/rpc/pict_mots_fusion",{d:up});
+  return true;
+}
 const SB_URL=/^wss?:\/\//.test(SB_Q)?SB_Q:(SB_Q==="1"||(SB_ON&&SB_Q!=="0"))?"wss://omekkqjinvppadsoinvj.supabase.co/realtime/v1/websocket":"";
 const USE_P2P=QS.get("p2p")!=="0";
 let peer=null,hbTimer=null;
@@ -1477,6 +1500,7 @@ function refreshNet(){
 }
 function updCode(){$("#codeChip").textContent=code.toUpperCase();if(!$("#qrBox").classList.contains("hide"))showQR()}
 function startHost(){
+  syncUse();
   mode="host";viewOnly=false;document.body.className="host"+(G?"":" no3d");
   $("#home").classList.add("hide");$("#hostUi").classList.remove("hide");$("#phone").classList.add("hide");
   ["#bInvite","#bWords","#codeChip","#bQuit"].forEach(s=>$(s).classList.remove("hide"));$("#bFull").classList.toggle("hide",!canFull);updCode();

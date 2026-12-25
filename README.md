@@ -42,5 +42,5 @@ Test local : `python3 -m http.server` à la racine, puis http://localhost:8000/ 
 
 ## Mots
 
-`words.json` : 100 mots par catégorie, plutôt difficiles (français | anglais | arabe | russe). L’écran central compte combien de fois chaque mot est tiré (sur l’appareil) et tire toujours d’abord les moins utilisés : un mot ne revient qu’une fois tous les autres de sa catégorie sortis. La page [`mots.html`](https://adrienvada.fr/pictionnary/mots.html)
+`words.json` : 100 mots par catégorie, plutôt difficiles (français | anglais | arabe | russe). L’écran central compte combien de fois chaque mot est tiré (sur l’appareil) et tire toujours d’abord les moins utilisés : un mot ne revient qu’une fois tous les autres de sa catégorie sortis. Si la table `pict_mots` existe dans le projet Supabase (script [`supabase/pict_mots.sql`](supabase/pict_mots.sql), à coller une fois dans le SQL Editor), ce compteur est partagé entre tous les appareils et toutes les parties. La page [`mots.html`](https://adrienvada.fr/pictionnary/mots.html)
 liste tous les mots avec une case à cocher pour repérer ceux qui sont trop simples à dessiner, puis copie la liste.
