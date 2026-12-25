@@ -826,7 +826,17 @@ function exportWords(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function drawWord(c){if(!decks[c]||!decks[c].length)decks[c]=shuffle(DB[c].map((_,i)=>i));return DB[c][decks[c].pop()]||DB[c][0]}
+/* Compteur d'utilisation des mots (clé : le mot français), gardé sur l'écran central d'une partie à l'autre.
+   On tire toujours parmi les mots les moins utilisés : un mot déjà sorti ne revient qu'une fois tous les autres
+   de sa catégorie sortis autant de fois. « Autre mot » compte aussi (le dessinateur l'a vu). */
+const USE=lsGet("pict-used-v1",{})||{};
+function drawWord(c){
+  const list=DB[c]||[];if(!list.length)return null;
+  const n=w=>USE[w[0]]||0,min=Math.min(...list.map(n)),cand=list.filter(w=>n(w)===min);
+  const w=cand[Math.floor(Math.random()*cand.length)];
+  USE[w[0]]=n(w)+1;lsSet("pict-used-v1",USE);
+  return w;
+}
 
 /* ---------- plateau ---------- */
 const TILES=[...Array(LAST+1)].map((_,i)=>i===0?{s:1}:i===LAST?{f:1}:{cat:ORDER[(i-1)%5],all:i%3===0});
