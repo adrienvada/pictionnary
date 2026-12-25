@@ -28,6 +28,8 @@ label:has(input:checked){background:#ef233c;color:#fff}
 label input{width:24px;height:24px;accent-color:#fff;flex:none}
 label b{font-size:19px}
 label span{font-size:14px;opacity:.75}
+label em{margin-inline-start:auto;font-style:normal;font-size:13px;font-weight:700;background:rgba(255,197,49,.2);color:#ffc531;border-radius:999px;padding:1px 8px;flex:none}
+#useInfo{font-size:14px;opacity:.85;margin:6px 0 0}
 .hide{display:none!important}
 #out{position:fixed;inset:auto 0 0 0;z-index:3;background:#fff6ea;color:#2a0a10;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
 #out b{font-size:18px}
@@ -42,7 +44,9 @@ textarea{width:100%;min-height:140px;font:inherit;font-size:15px;border-radius:1
     <input type="search" id="q" placeholder="Chercher un mot…" aria-label="Chercher un mot">
     <button id="onlySel" aria-pressed="false">Voir les cochés</button>
     <button id="clear">Tout décocher</button>
+    <button id="resetUse">Remettre les compteurs à zéro</button>
   </div>
+  <p id="useInfo"></p>
 </header>
 <main id="list"><p>Chargement des mots…</p></main>
 <div id="out">
@@ -58,14 +62,18 @@ let sel=new Set();try{sel=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}c
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...sel]))}catch(e){}};
 const $=s=>document.querySelector(s);
 let W={},only=false;
+// Compteur d'utilisation tenu par l'écran central (même appareil, même navigateur)
+let USE={};try{USE=JSON.parse(localStorage.getItem("pict-used-v1")||"{}")||{}}catch(e){}
 
 function render(){
   $("#list").innerHTML=Object.keys(CATS).filter(k=>W[k]).map(k=>{
     const [name,col]=CATS[k];
     return `<section data-cat="${k}"><h2 style="background:${col}">${esc(name)} <small>${W[k].length} mots</small></h2><div class="grid">${
-      W[k].map(w=>{const id=k+"|"+w[0];return `<label data-s="${esc((w[0]+" "+w[1]).toLowerCase())}"><input type="checkbox" value="${esc(id)}" ${sel.has(id)?"checked":""}><b>${esc(w[0])}</b><span>${esc(w[1])}</span></label>`}).join("")
+      W[k].map(w=>{const id=k+"|"+w[0];return `<label data-s="${esc((w[0]+" "+w[1]).toLowerCase())}"><input type="checkbox" value="${esc(id)}" ${sel.has(id)?"checked":""}><b>${esc(w[0])}</b><span>${esc(w[1])}</span>${USE[w[0]]?`<em title="Nombre de fois tiré sur cet appareil">×${USE[w[0]]}</em>`:""}</label>`}).join("")
     }</div></section>`}).join("");
   filter();count();
+  const all=Object.values(W).flat(),used=all.filter(w=>USE[w[0]]).length;
+  $("#useInfo").textContent=used?`${used} mot(s) sur ${all.length} déjà tirés sur cet appareil (×N = nombre de fois). Le jeu tire toujours d'abord les mots les moins utilisés.`:"Aucun mot encore tiré sur cet appareil. Le jeu tire toujours d'abord les mots les moins utilisés.";
 }
 function filter(){
   const q=$("#q").value.trim().toLowerCase();
@@ -84,6 +92,7 @@ document.addEventListener("change",e=>{const c=e.target;if(c.type!=="checkbox")r
 $("#q").addEventListener("input",filter);
 $("#onlySel").addEventListener("click",e=>{only=!only;e.target.setAttribute("aria-pressed",only);e.target.textContent=only?"Voir tous les mots":"Voir les cochés";filter()});
 $("#clear").addEventListener("click",()=>{if(!sel.size||!confirm("Décocher tous les mots ?"))return;sel.clear();save();render()});
+$("#resetUse").addEventListener("click",()=>{if(!Object.keys(USE).length||!confirm("Remettre à zéro le compteur d'utilisation des mots sur cet appareil ? Les mots déjà sortis pourront retomber."))return;USE={};try{localStorage.removeItem("pict-used-v1")}catch(e){}render()});
 $("#copy").addEventListener("click",async e=>{
   if(!sel.size){alert("Aucun mot coché.");return}
   const txt=listText(),b=e.target;
